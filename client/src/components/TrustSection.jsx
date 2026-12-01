@@ -81,7 +81,7 @@ const TrustSection = ({ onSelectCategory }) => {
       badge: 'Sec 139(9) Defect-Free',
       badgeClass: 'badge-statutory',
       caption: 'Pre-dispatch partner review eliminating defective notices & ASMT-10 mismatches.',
-      verifiedText: 'Statutory Checklist Verified',
+      verifiedText: 'Pre-Filing Verified',
       dossier: {
         title: 'CBDT & GSTN Portal Acceptance Ledger (1,840+ Annual Filings)',
         telemetry: '99.82% Machine Verification Score • 0 Defective Return Orders Under Sec 139(9)',
@@ -111,7 +111,7 @@ const TrustSection = ({ onSelectCategory }) => {
       badge: 'Nil Adverse Orders',
       badgeClass: 'badge-statutory',
       caption: 'Defended across Sec 143(3), 148 & GST audit scrutiny with zero additions.',
-      verifiedText: '100% Capital Preserved',
+      verifiedText: 'Capital Preserved',
       dossier: {
         title: 'Statutory Assessment & Scrutiny Defense Ledger (₹15.42 Crore Protected)',
         telemetry: '100% Tax Capital Preserved • Zero High-Pitched Additions Upheld in Appeals',
@@ -171,7 +171,7 @@ const TrustSection = ({ onSelectCategory }) => {
       badge: 'Gujarat Active',
       badgeClass: 'badge-statutory',
       caption: 'Manufacturing units, corporate LLPs, partnership firms & growth MSMEs.',
-      verifiedText: 'Continuous Retainers',
+      verifiedText: 'Active Retainers',
       dossier: {
         title: 'Gujarat Enterprise Governance Network (250+ Retained Corporate Entities)',
         telemetry: 'Active Corporate LLPs, Manufacturing Private Limiteds & Export Units',
@@ -316,7 +316,7 @@ const TrustSection = ({ onSelectCategory }) => {
                 <span>{copiedLink ? "Link Copied" : "Share Docket"}</span>
               </button>
               <div className="ledger-header-badge">
-                <i className="fas fa-shield-check"></i>
+                <i className="fas fa-shield-halved" aria-hidden="true"></i>
                 <span className="ledger-badge-text-full">Institutional Standard</span>
                 <span className="ledger-badge-text-mobile">Verified Standard</span>
               </div>
@@ -340,14 +340,14 @@ const TrustSection = ({ onSelectCategory }) => {
                     <i className={item.icon}></i>
                   </span>
                   <span className="metric-tile-kicker">{item.kicker}</span>
-                  <span className="metric-inspect-pill">
-                    <i className={`fas fa-chevron-${activeMetricIdx === idx ? 'up' : 'down'}`}></i>
+                  <span className="metric-inspect-pill" aria-hidden="true">
+                    0{idx + 1}
                   </span>
                 </div>
                 <div className="metric-header-row">
                   <span className="metric-large-num">{item.num}</span>
                   <span className={`metric-pill-tag ${item.badgeClass}`}>
-                    <i className="fas fa-shield-check metric-pill-icon" aria-hidden="true"></i>
+                    <i className="fas fa-circle-check metric-pill-icon" aria-hidden="true"></i>
                     {item.badge}
                   </span>
                 </div>
@@ -381,7 +381,7 @@ const TrustSection = ({ onSelectCategory }) => {
                 </div>
                 <div className="dossier-tray-actions">
                   <span className="dossier-telemetry-pill">
-                    <i className="fas fa-shield-check"></i>
+                    <i className="fas fa-circle-check" aria-hidden="true"></i>
                     <span>{trustMetrics[activeMetricIdx].dossier.telemetry}</span>
                   </span>
                   <button
@@ -538,11 +538,11 @@ const TrustSection = ({ onSelectCategory }) => {
                 title="Click to verify cryptographic SHA-256 vault checksum"
               >
                 <div className="vault-file-mini-icon">
-                  <i className={vaultVerified ? "fas fa-shield-check" : "fas fa-file-pdf"}></i>
+                  <i className={vaultVerified ? "fas fa-circle-check" : "fas fa-file-pdf"} aria-hidden="true"></i>
                 </div>
                 <div className="vault-file-meta">
                   <strong>GSTR-2B_Reconciled_Audit_Ledger.pdf</strong>
-                  <span>{vaultVerified ? 'Statutory Audit Hash: Verified • Bank Grade Security' : 'Verified Secure Ledger &bull; 1-Click Direct Download'}</span>
+                  <span>{vaultVerified ? 'Statutory Audit Hash: Verified \u2022 Bank Grade Security' : 'Verified Secure Ledger \u2022 1-Click Direct Download'}</span>
                 </div>
                 <span className={`vault-status-badge ${vaultVerified ? 'badge-verified' : ''}`}>
                   {vaultVerified ? 'VERIFIED ✓' : 'SECURE'}
@@ -663,15 +663,20 @@ const TrustSection = ({ onSelectCategory }) => {
 
               <div className="hub-credentials-strip">
                 <div className="hub-cred-card">
-                  <div className="hub-cred-stars">
-                    <i className="fas fa-star"></i>
-                    <i className="fas fa-star"></i>
-                    <i className="fas fa-star"></i>
-                    <i className="fas fa-star"></i>
-                    <i className="fas fa-star"></i>
-                  </div>
+                  <span className="hub-cred-badge-icon gold">
+                    <i className="fas fa-star" aria-hidden="true"></i>
+                  </span>
                   <div className="hub-cred-info">
-                    <span className="hub-cred-val">4.9 / 5.0</span>
+                    <div className="hub-cred-val-row">
+                      <span className="hub-cred-val">4.98 / 5.0</span>
+                      <span className="hub-cred-stars" aria-label="Rated 4.98 out of 5">
+                        <i className="fas fa-star" aria-hidden="true"></i>
+                        <i className="fas fa-star" aria-hidden="true"></i>
+                        <i className="fas fa-star" aria-hidden="true"></i>
+                        <i className="fas fa-star" aria-hidden="true"></i>
+                        <i className="fas fa-star" aria-hidden="true"></i>
+                      </span>
+                    </div>
                     <span className="hub-cred-tag">200+ Gujarat Retainers</span>
                   </div>
                 </div>
@@ -738,9 +743,9 @@ const TrustSection = ({ onSelectCategory }) => {
                   title="Direct WhatsApp Advisory with Senior Advisor"
                   aria-label="Direct WhatsApp Consultation"
                 >
-                  <span className="wa-pulse-dot" aria-hidden="true"></span>
-                  <i className="fab fa-whatsapp"></i>
+                  <i className="fab fa-whatsapp" aria-hidden="true"></i>
                   <span>WhatsApp Advisory Desk</span>
+                  <span className="wa-pulse-dot" aria-hidden="true"></span>
                 </a>
               </div>
             </div>
@@ -772,18 +777,18 @@ const TrustSection = ({ onSelectCategory }) => {
                 className="hub-practice-chip chip-tax"
                 onClick={() => handlePracticeClick('tax')}
               >
-                <div className="chip-icon-box box-tax">
-                  <i className="fas fa-file-invoice-dollar"></i>
+                <div className="chip-top-bar">
+                  <div className="chip-icon-box box-tax">
+                    <i className="fas fa-file-invoice-dollar" aria-hidden="true"></i>
+                  </div>
+                  <span className="chip-pill-tag tag-emerald">ITR 1–7</span>
+                  <div className="chip-arrow-box">
+                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
+                  </div>
                 </div>
                 <div className="chip-meta">
-                  <div className="chip-header-line">
-                    <strong className="chip-title">Direct &amp; Income Tax</strong>
-                    <span className="chip-pill-tag tag-emerald">ITR 1–7</span>
-                  </div>
+                  <strong className="chip-title">Direct &amp; Income Tax</strong>
                   <span className="chip-sub">Sec 44AD/ADA &bull; Capital Gains &bull; Scrutiny</span>
-                </div>
-                <div className="chip-arrow-box">
-                  <i className="fas fa-chevron-right"></i>
                 </div>
               </button>
 
@@ -792,18 +797,18 @@ const TrustSection = ({ onSelectCategory }) => {
                 className="hub-practice-chip chip-gst"
                 onClick={() => handlePracticeClick('tax')}
               >
-                <div className="chip-icon-box box-gst">
-                  <i className="fas fa-receipt"></i>
+                <div className="chip-top-bar">
+                  <div className="chip-icon-box box-gst">
+                    <i className="fas fa-receipt" aria-hidden="true"></i>
+                  </div>
+                  <span className="chip-pill-tag tag-gold">GSTR 1 &bull; 3B</span>
+                  <div className="chip-arrow-box">
+                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
+                  </div>
                 </div>
                 <div className="chip-meta">
-                  <div className="chip-header-line">
-                    <strong className="chip-title">GST Filing &amp; Scrutiny</strong>
-                    <span className="chip-pill-tag tag-gold">GSTR 1 &bull; 3B</span>
-                  </div>
+                  <strong className="chip-title">GST Filing &amp; Scrutiny</strong>
                   <span className="chip-sub">ITC 2B Recon &bull; ASMT-10 Defense &bull; Refunds</span>
-                </div>
-                <div className="chip-arrow-box">
-                  <i className="fas fa-chevron-right"></i>
                 </div>
               </button>
 
@@ -812,18 +817,18 @@ const TrustSection = ({ onSelectCategory }) => {
                 className="hub-practice-chip chip-startup"
                 onClick={() => handlePracticeClick('startup')}
               >
-                <div className="chip-icon-box box-startup">
-                  <i className="fas fa-landmark"></i>
+                <div className="chip-top-bar">
+                  <div className="chip-icon-box box-startup">
+                    <i className="fas fa-landmark" aria-hidden="true"></i>
+                  </div>
+                  <span className="chip-pill-tag tag-indigo">SPICe+</span>
+                  <div className="chip-arrow-box">
+                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
+                  </div>
                 </div>
                 <div className="chip-meta">
-                  <div className="chip-header-line">
-                    <strong className="chip-title">Pvt Ltd &amp; LLP Setup</strong>
-                    <span className="chip-pill-tag tag-indigo">SPICe+</span>
-                  </div>
+                  <strong className="chip-title">Pvt Ltd &amp; LLP Setup</strong>
                   <span className="chip-sub">MCA 2 DINs &bull; PAN/TAN &bull; MoA/AoA Drafting</span>
-                </div>
-                <div className="chip-arrow-box">
-                  <i className="fas fa-chevron-right"></i>
                 </div>
               </button>
 
@@ -832,18 +837,18 @@ const TrustSection = ({ onSelectCategory }) => {
                 className="hub-practice-chip chip-audit"
                 onClick={() => handlePracticeClick('accounting')}
               >
-                <div className="chip-icon-box box-audit">
-                  <i className="fas fa-shield-halved"></i>
+                <div className="chip-top-bar">
+                  <div className="chip-icon-box box-audit">
+                    <i className="fas fa-shield-halved" aria-hidden="true"></i>
+                  </div>
+                  <span className="chip-pill-tag tag-cyan">Sec 44AB</span>
+                  <div className="chip-arrow-box">
+                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
+                  </div>
                 </div>
                 <div className="chip-meta">
-                  <div className="chip-header-line">
-                    <strong className="chip-title">Statutory Audits &amp; ROC</strong>
-                    <span className="chip-pill-tag tag-cyan">Sec 44AB</span>
-                  </div>
-                  <span className="chip-sub">AOC-4 &bull; MGT-7 &bull; Director KYC &bull; Annual Filing</span>
-                </div>
-                <div className="chip-arrow-box">
-                  <i className="fas fa-chevron-right"></i>
+                  <strong className="chip-title">Statutory Audits &amp; ROC</strong>
+                  <span className="chip-sub">AOC-4 &bull; MGT-7 &bull; Director KYC &bull; Filings</span>
                 </div>
               </button>
             </div>

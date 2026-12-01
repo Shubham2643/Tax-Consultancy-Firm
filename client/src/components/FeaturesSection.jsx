@@ -458,64 +458,91 @@ const FeaturesSection = () => {
             6. BOTTOM QUANTITATIVE BENCHMARKS & CTA RIBBON (Target Master Standard)
             ============================================================ */}
         <div className="features-trust-ribbon">
-          {/* 4 Quantitative Milestone Columns */}
+          {/* 4 Harmonic Institutional KPI Bento Cards */}
           <div className="trust-stats-grid">
             {/* Stat 1: Years Practice */}
-            <div className="trust-stat-box">
-              <div className="stat-icon-wrapper">
-                <i className="fa-solid fa-calendar-check" aria-hidden="true"></i>
+            <div className="trust-stat-box stat-gold">
+              <div className="trust-stat-head">
+                <div className="stat-icon-wrapper">
+                  <i className="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                </div>
+                <span className="trust-stat-badge">EST. TENURE</span>
               </div>
-              <span className="trust-stat-number">4+</span>
-              <span className="trust-stat-label">YEARS PRACTICE &amp; ADVISORY</span>
+              <div className="trust-stat-body">
+                <span className="trust-stat-number">4+</span>
+                <span className="trust-stat-label">YEARS PRACTICE &amp; ADVISORY</span>
+              </div>
             </div>
 
             {/* Stat 2: Active Retainers */}
-            <div className="trust-stat-box">
-              <div className="stat-icon-wrapper">
-                <i className="fa-solid fa-building-shield" aria-hidden="true"></i>
+            <div className="trust-stat-box stat-sapphire">
+              <div className="trust-stat-head">
+                <div className="stat-icon-wrapper">
+                  <i className="fa-solid fa-building-shield" aria-hidden="true"></i>
+                </div>
+                <span className="trust-stat-badge">CLIENT BASE</span>
               </div>
-              <span className="trust-stat-number">200+</span>
-              <span className="trust-stat-label">ACTIVE CORPORATE RETAINERS</span>
+              <div className="trust-stat-body">
+                <span className="trust-stat-number">200+</span>
+                <span className="trust-stat-label">ACTIVE CORPORATE RETAINERS</span>
+              </div>
             </div>
 
             {/* Stat 3: Tax Legally Saved */}
-            <div className="trust-stat-box">
-              <div className="stat-icon-wrapper">
-                <i className="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+            <div className="trust-stat-box stat-emerald">
+              <div className="trust-stat-head">
+                <div className="stat-icon-wrapper">
+                  <i className="fa-solid fa-sack-dollar" aria-hidden="true"></i>
+                </div>
+                <span className="trust-stat-badge">CAPITAL SAVED</span>
               </div>
-              <span className="trust-stat-number">₹4.2 Cr+</span>
-              <span className="trust-stat-label">TAX LEGALLY SAVED FOR CLIENTS</span>
+              <div className="trust-stat-body">
+                <span className="trust-stat-number">₹4.2 Cr+</span>
+                <span className="trust-stat-label">TAX LEGALLY SAVED FOR CLIENTS</span>
+              </div>
             </div>
 
             {/* Stat 4: Compliance Record */}
-            <div className="trust-stat-box">
-              <div className="stat-icon-wrapper">
-                <i className="fa-solid fa-shield-heart" aria-hidden="true"></i>
+            <div className="trust-stat-box stat-violet">
+              <div className="trust-stat-head">
+                <div className="stat-icon-wrapper">
+                  <i className="fa-solid fa-shield-heart" aria-hidden="true"></i>
+                </div>
+                <span className="trust-stat-badge">AUDIT SLA</span>
               </div>
-              <span className="trust-stat-number">99.8%</span>
-              <span className="trust-stat-label">STATUTORY COMPLIANCE RECORD</span>
+              <div className="trust-stat-body">
+                <span className="trust-stat-number">99.8%</span>
+                <span className="trust-stat-label">STATUTORY COMPLIANCE RECORD</span>
+              </div>
             </div>
           </div>
 
-          {/* Clean Horizontal Hairline Divider */}
-          <div className="trust-ribbon-divider" aria-hidden="true"></div>
-
-          {/* Bottom Dual-Action Strategic CTA */}
+          {/* Integrated Executive Strategy CTA Console */}
           <div className="trust-cta-row">
             <div className="trust-cta-text">
+              <span className="trust-cta-eyebrow">
+                <span className="trust-cta-dot" aria-hidden="true"></span>
+                PARTNER STRATEGY DESK • CONFIDENTIAL REVIEW
+              </span>
               <h4>Ready to insulate your enterprise from notices &amp; overpaid taxes?</h4>
               <p>Schedule a confidential 1-on-1 strategy session with our senior corporate practitioners.</p>
             </div>
 
             <div className="trust-cta-buttons">
               <Link to="/contact" className="btn-stat-primary" aria-label="Schedule Partner Review">
-                <i className="fa-solid fa-calendar-check btn-stat-calendar-icon" aria-hidden="true"></i>
-                <span>Schedule Partner Review</span>
+                <span className="btn-stat-calendar-wrap" aria-hidden="true">
+                  <i className="fa-solid fa-calendar-check btn-stat-calendar-icon"></i>
+                </span>
+                <span className="btn-stat-label">Schedule Partner Review</span>
+                <span className="btn-stat-arrow-wrap" aria-hidden="true">
+                  <i className="fa-solid fa-arrow-right btn-stat-arrow-icon"></i>
+                </span>
               </Link>
 
               <button type="button" className="btn-stat-whatsapp" onClick={handleWhatsAppChat} aria-label="Direct Advisory Chat">
                 <i className="fa-brands fa-whatsapp btn-stat-wa-icon" aria-hidden="true"></i>
-                <span>Direct Advisory Chat</span>
+                <span className="btn-stat-label">Direct Advisory Chat</span>
+                <span className="btn-stat-wa-dot" aria-hidden="true"></span>
               </button>
             </div>
           </div>
