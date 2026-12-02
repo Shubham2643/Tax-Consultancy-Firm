@@ -195,7 +195,8 @@ const FeaturesSection = () => {
                 className={`mode-btn ${activeTab === 'pillars' ? 'active' : ''}`}
                 onClick={() => setActiveTab('pillars')}
               >
-                <i className="fa-solid fa-cubes"></i>
+                <span className="mode-index">01</span>
+                <i className="fa-solid fa-cubes" aria-hidden="true"></i>
                 <span>3 Core Strategic Pillars</span>
               </button>
 
@@ -206,7 +207,8 @@ const FeaturesSection = () => {
                 className={`mode-btn ${activeTab === 'comparison' ? 'active' : ''}`}
                 onClick={() => setActiveTab('comparison')}
               >
-                <i className="fa-solid fa-scale-balanced"></i>
+                <span className="mode-index">02</span>
+                <i className="fa-solid fa-scale-balanced" aria-hidden="true"></i>
                 <span>Why Switch to Us (Comparison Matrix)</span>
               </button>
 
@@ -217,7 +219,8 @@ const FeaturesSection = () => {
                 className={`mode-btn ${activeTab === 'calculator' ? 'active' : ''}`}
                 onClick={() => setActiveTab('calculator')}
               >
-                <i className="fa-solid fa-calculator"></i>
+                <span className="mode-index">03</span>
+                <i className="fa-solid fa-calculator" aria-hidden="true"></i>
                 <span>Tax Alpha Estimator</span>
               </button>
             </div>
@@ -225,19 +228,19 @@ const FeaturesSection = () => {
         </header>
 
         {/* ============================================================
-            3. TAB 1: CORE STRATEGIC PILLARS (BENTO ARCHITECTURE)
+            3. TAB 1: CORE STRATEGIC PILLARS (SOVEREIGN BENTO ARCHITECTURE)
             ============================================================ */}
         {activeTab === 'pillars' && (
           <div className="tab-pane-content fade-in" role="tabpanel">
             {loading && rawFeatures.length === 0 ? (
               <div className="features-bento-grid">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="skeleton skeleton-card" style={{ height: '420px', borderRadius: '20px' }}></div>
+                  <div key={i} className="skeleton skeleton-card" style={{ height: '420px', borderRadius: '18px' }}></div>
                 ))}
               </div>
             ) : error && rawFeatures.length === 0 ? (
               <div className="features-error-card">
-                <i className="fas fa-exclamation-circle"></i>
+                <i className="fas fa-exclamation-circle" aria-hidden="true"></i>
                 <p>Failed to load firm advantages. Please refresh the page.</p>
               </div>
             ) : (
@@ -251,25 +254,28 @@ const FeaturesSection = () => {
         )}
 
         {/* ============================================================
-            4. TAB 2: WHY SWITCH TO US (COMPARATIVE MATRIX)
+            4. TAB 2: WHY SWITCH TO US (COMPARATIVE MATRIX VAULT)
             ============================================================ */}
         {activeTab === 'comparison' && (
           <div className="tab-pane-content comparison-pane fade-in" role="tabpanel">
             <div className="comparison-card-wrapper">
               <div className="comparison-header">
                 <div className="comp-hdr-info">
-                  <span className="comp-eyebrow">HEAD-TO-HEAD INSTITUTIONAL AUDIT</span>
+                  <span className="comp-eyebrow">
+                    <span className="comp-eyebrow-dot" aria-hidden="true"></span>
+                    <span>HEAD-TO-HEAD INSTITUTIONAL AUDIT</span>
+                  </span>
                   <h3 className="comp-title">Traditional Accounting vs. Shree Chamunda Associates</h3>
                   <p className="comp-desc">
                     See how our proactive fiduciary architecture delivers tangible tax savings, partner access, and complete audit immunity compared to legacy firms.
                   </p>
                 </div>
                 <div className="comp-badge-box">
-                  <span className="badge-champ"><i className="fa-solid fa-award"></i> The Chamunda Standard</span>
+                  <span className="badge-champ"><i className="fa-solid fa-award" aria-hidden="true"></i> The Chamunda Standard</span>
                 </div>
               </div>
 
-              {/* Responsive Comparison Table */}
+              {/* Recessed Comparison Table Floor */}
               <div className="comparison-table-scroll">
                 <table className="comparison-table">
                   <thead>
@@ -279,7 +285,7 @@ const FeaturesSection = () => {
                       <th className="th-big4">Typical Big 4 / Large Agency</th>
                       <th className="th-chamunda">
                         <div className="chamunda-th-brand">
-                          <i className="fa-solid fa-shield-check"></i>
+                          <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
                           <span>Shree Chamunda Associates</span>
                         </div>
                       </th>
@@ -293,19 +299,19 @@ const FeaturesSection = () => {
                         </td>
                         <td className="td-traditional">
                           <div className="cell-flex">
-                            <i className="fa-solid fa-circle-xmark text-rose"></i>
+                            <i className="fa-solid fa-circle-xmark text-rose" aria-hidden="true"></i>
                             <span>{row.traditional}</span>
                           </div>
                         </td>
                         <td className="td-big4">
                           <div className="cell-flex">
-                            <i className="fa-solid fa-triangle-exclamation text-amber"></i>
+                            <i className="fa-solid fa-triangle-exclamation text-amber" aria-hidden="true"></i>
                             <span>{row.big4}</span>
                           </div>
                         </td>
                         <td className="td-chamunda">
                           <div className="cell-flex">
-                            <i className="fa-solid fa-circle-check text-emerald"></i>
+                            <i className="fa-solid fa-circle-check text-emerald" aria-hidden="true"></i>
                             <span>{row.chamunda}</span>
                           </div>
                         </td>
@@ -315,17 +321,24 @@ const FeaturesSection = () => {
                 </table>
               </div>
 
-              {/* Bottom Matrix Guarantee Note */}
+              {/* Bottom Matrix Guarantee Console */}
               <div className="comparison-matrix-footer">
                 <div className="matrix-assurance-left">
-                  <i className="fa-solid fa-handshake-simple text-gold"></i>
+                  <span className="matrix-assurance-icon" aria-hidden="true">
+                    <i className="fa-solid fa-handshake-simple"></i>
+                  </span>
                   <span>
                     <strong>100% Scope-Locked Guarantee:</strong> All retainer agreements include written SLAs and zero unexpected billable hour inflation.
                   </span>
                 </div>
-                <Link to="/contact" className="btn-matrix-switch">
-                  <span>Switch Your Retainer Mandate</span>
-                  <i className="fa-solid fa-arrow-right"></i>
+                <Link to="/contact" className="btn-matrix-switch" aria-label="Switch Your Retainer Mandate">
+                  <span className="btn-exec-icon-wrap" aria-hidden="true">
+                    <i className="fa-solid fa-right-left"></i>
+                  </span>
+                  <span className="btn-exec-text">Switch Your Retainer Mandate</span>
+                  <span className="btn-exec-arrow-wrap" aria-hidden="true">
+                    <i className="fa-solid fa-arrow-right"></i>
+                  </span>
                 </Link>
               </div>
             </div>
@@ -333,7 +346,7 @@ const FeaturesSection = () => {
         )}
 
         {/* ============================================================
-            5. TAB 3: TAX ALPHA ESTIMATOR (INTERACTIVE MINI CALCULATOR)
+            5. TAB 3: TAX ALPHA ESTIMATOR (SOVEREIGN INTERACTIVE CALCULATOR)
             ============================================================ */}
         {activeTab === 'calculator' && (
           <div className="tab-pane-content calculator-pane fade-in" role="tabpanel">
@@ -341,15 +354,21 @@ const FeaturesSection = () => {
               <div className="estimator-grid">
                 {/* Left Configurator Column */}
                 <div className="estimator-controls-col">
-                  <span className="estimator-eyebrow">INTERACTIVE STATUTORY ROI ESTIMATOR</span>
-                  <h3 className="estimator-title">Estimate Your Entity's Annual Tax Savings</h3>
+                  <span className="estimator-eyebrow">
+                    <span className="comp-eyebrow-dot" aria-hidden="true"></span>
+                    <span>INTERACTIVE STATUTORY ROI ESTIMATOR</span>
+                  </span>
+                  <h3 className="estimator-title">Estimate Your Entity&apos;s Annual Tax Savings</h3>
                   <p className="estimator-desc">
                     Select your business profile and turnover tier to see estimated legitimate tax savings, penalty defense, and recommended advisory track.
                   </p>
 
-                  {/* Turnover Selector */}
-                  <div className="control-group">
-                    <label className="control-label">Annual Enterprise Turnover / Gross Receipts:</label>
+                  {/* Turnover Selector Panel */}
+                  <div className="control-group estimator-control-panel">
+                    <div className="control-hdr-line">
+                      <span className="control-step-num">01</span>
+                      <label className="control-label">Annual Enterprise Turnover / Gross Receipts:</label>
+                    </div>
                     <div className="slab-chips-row">
                       {TURNOVER_SLABS.map((slab) => (
                         <button
@@ -358,23 +377,29 @@ const FeaturesSection = () => {
                           className={`slab-chip-btn ${selectedTurnover === slab.id ? 'active' : ''}`}
                           onClick={() => setSelectedTurnover(slab.id)}
                         >
-                          <span className="chip-indicator"></span>
+                          <span className="chip-indicator" aria-hidden="true"></span>
                           <span className="chip-text">{slab.range}</span>
+                          {selectedTurnover === slab.id && (
+                            <i className="fa-solid fa-circle-check slab-active-check" aria-hidden="true"></i>
+                          )}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {/* Entity Type Selector */}
-                  <div className="control-group">
-                    <label className="control-label">Entity Commercial Structure:</label>
+                  {/* Entity Type Selector Panel */}
+                  <div className="control-group estimator-control-panel">
+                    <div className="control-hdr-line">
+                      <span className="control-step-num">02</span>
+                      <label className="control-label">Entity Commercial Structure:</label>
+                    </div>
                     <div className="entity-pills-row">
                       <button
                         type="button"
                         className={`entity-pill-btn ${entityType === 'corporate' ? 'active' : ''}`}
                         onClick={() => setEntityType('corporate')}
                       >
-                        <i className="fa-solid fa-building"></i>
+                        <i className="fa-solid fa-building" aria-hidden="true"></i>
                         <span>Private Limited / LLP</span>
                       </button>
                       <button
@@ -382,7 +407,7 @@ const FeaturesSection = () => {
                         className={`entity-pill-btn ${entityType === 'msme' ? 'active' : ''}`}
                         onClick={() => setEntityType('msme')}
                       >
-                        <i className="fa-solid fa-industry"></i>
+                        <i className="fa-solid fa-industry" aria-hidden="true"></i>
                         <span>MSME / Manufacturer</span>
                       </button>
                       <button
@@ -390,14 +415,16 @@ const FeaturesSection = () => {
                         className={`entity-pill-btn ${entityType === 'individual' ? 'active' : ''}`}
                         onClick={() => setEntityType('individual')}
                       >
-                        <i className="fa-solid fa-user-tie"></i>
+                        <i className="fa-solid fa-user-tie" aria-hidden="true"></i>
                         <span>Director / Professional</span>
                       </button>
                     </div>
                   </div>
 
                   <div className="estimator-strategy-note">
-                    <i className="fa-solid fa-lightbulb text-gold"></i>
+                    <span className="strategy-icon-badge" aria-hidden="true">
+                      <i className="fa-solid fa-lightbulb"></i>
+                    </span>
                     <div>
                       <strong>Recommended Statutory Strategy:</strong>
                       <p>{activeSlab.strategy}</p>
@@ -409,13 +436,15 @@ const FeaturesSection = () => {
                 <div className="estimator-results-col">
                   <div className="results-display-card">
                     <div className="results-top-badge">
-                      <span className="res-ping"></span>
+                      <span className="res-ping" aria-hidden="true"></span>
                       <span>POTENTIAL ANNUAL TAX ALPHA</span>
                     </div>
 
                     <div className="res-amount-block">
-                      <span className="res-currency">₹</span>
-                      <strong className="res-figure">{activeSlab.savings}</strong>
+                      <div className="res-figure-row">
+                        <span className="res-currency">₹</span>
+                        <strong className="res-figure">{activeSlab.savings}</strong>
+                      </div>
                       <span className="res-sub">Average Legitimate Tax Saved Annually</span>
                     </div>
 
@@ -433,18 +462,28 @@ const FeaturesSection = () => {
                     </div>
 
                     <div className="res-mandate-box">
-                      <span className="mandate-lbl">Recommended Engagement Track:</span>
+                      <span className="mandate-lbl">Recommended Engagement Track</span>
                       <strong className="mandate-name">{activeSlab.recommended}</strong>
                     </div>
 
                     <div className="res-action-buttons">
-                      <Link to="/contact" className="btn-res-primary">
-                        <span>Lock This Strategy With Partner</span>
-                        <i className="fa-solid fa-arrow-right"></i>
+                      <Link to="/contact" className="btn-res-primary" aria-label="Lock This Strategy With Partner">
+                        <span className="btn-exec-icon-wrap" aria-hidden="true">
+                          <i className="fa-solid fa-lock"></i>
+                        </span>
+                        <span className="btn-exec-text">Lock This Strategy With Partner</span>
+                        <span className="btn-exec-arrow-wrap" aria-hidden="true">
+                          <i className="fa-solid fa-arrow-right"></i>
+                        </span>
                       </Link>
-                      <button type="button" className="btn-res-wa" onClick={handleWhatsAppChat}>
-                        <i className="fa-brands fa-whatsapp"></i>
-                        <span>WhatsApp Partner Review</span>
+                      <button type="button" className="btn-res-wa" onClick={handleWhatsAppChat} aria-label="WhatsApp Partner Review">
+                        <span className="btn-wa-icon-wrap" aria-hidden="true">
+                          <i className="fa-brands fa-whatsapp"></i>
+                        </span>
+                        <span className="btn-wa-text">WhatsApp Partner Review</span>
+                        <span className="btn-wa-dot-wrap" aria-hidden="true">
+                          <span className="btn-wa-dot"></span>
+                        </span>
                       </button>
                     </div>
                   </div>
