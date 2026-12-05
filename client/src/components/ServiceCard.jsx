@@ -77,7 +77,7 @@ const ServiceCard = ({ service }) => {
   const getTurnaroundText = () => {
     if (timeline && timeline.trim()) {
       let t = timeline.trim();
-      if (/monthly\s*cycle/i.test(t)) return '3 Days / Mo';
+      if (/monthly\s*cycle/i.test(t)) return '3 Days / Month';
       if (/monthly\s*\/\s*ongoing/i.test(t)) return 'Ongoing Monthly';
       if (/working\s*days?/i.test(t)) {
         t = t.replace(/working\s*days?/i, 'Business Days');

@@ -820,7 +820,7 @@
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
   display: flex;
   flex-direction: column;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease, box-shadow 0.24s ease;
   position: relative;
   overflow: hidden;
   text-align: left;
@@ -830,7 +830,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 26px 24px 22px 24px;
+  padding: 24px 24px 22px 24px;
   position: relative;
   z-index: 2;
 }
@@ -838,22 +838,23 @@
 .card-top-beam {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #f8b400, #ffc425);
-  opacity: 0.9;
-  transition: all 0.3s ease;
+  left: 22px;
+  right: 22px;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent 0%, #d97706 25%, #fbbf24 50%, #d97706 75%, transparent 100%);
+  opacity: 0.55;
+  transition: opacity 0.24s ease, box-shadow 0.24s ease;
+  pointer-events: none;
   z-index: 3;
 }
 
 .service-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-3px);
   box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .service-card:hover .card-top-beam {
-  height: 4.5px;
   opacity: 1;
 }
 
@@ -862,7 +863,8 @@
    -------------------------------------------- */
 /* 1. STARTUP / BUSINESS SETUP (Indigo Jewel) */
 .service-card.card-cat-startup .card-top-beam {
-  background: linear-gradient(90deg, #4338ca, #818cf8);
+  background: linear-gradient(90deg, transparent 0%, #4338ca 22%, #818cf8 50%, #4338ca 78%, transparent 100%);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.35);
 }
 .service-card.card-cat-startup:hover {
   border-color: rgba(99, 102, 241, 0.35);
@@ -882,7 +884,8 @@
 
 /* 2. REGISTRATIONS / LICENSES (Emerald Jewel) */
 .service-card.card-cat-registration .card-top-beam {
-  background: linear-gradient(90deg, #047857, #34d399);
+  background: linear-gradient(90deg, transparent 0%, #059669 22%, #34d399 50%, #059669 78%, transparent 100%);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
 }
 .service-card.card-cat-registration:hover {
   border-color: rgba(16, 185, 129, 0.35);
@@ -902,7 +905,8 @@
 
 /* 3. TAX & COMPLIANCE (Warm Amber / Gold Jewel) */
 .service-card.card-cat-tax .card-top-beam {
-  background: linear-gradient(90deg, #b45309, #fbbf24);
+  background: linear-gradient(90deg, transparent 0%, #b45309 22%, #fbbf24 50%, #b45309 78%, transparent 100%);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.38);
 }
 .service-card.card-cat-tax:hover {
   border-color: rgba(245, 158, 11, 0.35);
@@ -922,7 +926,8 @@
 
 /* 4. AUDIT & ACCOUNTS (Sapphire / Cyan Jewel) */
 .service-card.card-cat-accounting .card-top-beam {
-  background: linear-gradient(90deg, #0369a1, #38bdf8);
+  background: linear-gradient(90deg, transparent 0%, #0284c7 22%, #38bdf8 50%, #0284c7 78%, transparent 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
 }
 .service-card.card-cat-accounting:hover {
   border-color: rgba(56, 189, 248, 0.35);
@@ -973,18 +978,18 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 5px;
+  gap: 6px;
 }
 
 .service-category-tag {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 9.8px;
   font-weight: 750;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 9px;
+  letter-spacing: 0.55px;
+  padding: 3.5px 10px;
   border-radius: 999px;
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
@@ -1000,15 +1005,15 @@
 .service-tat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5.5px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #475569;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  padding: 2px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.2px;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  padding: 0 3px;
+  border-radius: 0;
+  letter-spacing: 0.15px;
   white-space: nowrap;
 }
 
@@ -1034,19 +1039,18 @@
 
 /* Card Body */
 .service-card-body {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .service-card-title {
-  font-size: 1.22rem;
+  font-size: clamp(1.06rem, 1.3vw, 1.18rem);
   font-weight: 800;
   color: #071324;
-  margin: 0 0 6px 0;
-  line-height: 1.32;
-  letter-spacing: -0.35px;
-  min-height: 3rem;
-  display: flex;
-  align-items: flex-start;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+  min-height: 0;
+  display: block;
 }
 
 .service-card-title a {
@@ -1079,11 +1083,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   background: #f8fafc;
   border: 1px solid #edf2f7;
   border-radius: 10px;
-  padding: 6px 11px;
+  padding: 6.5px 11px;
   margin-bottom: 16px;
 }
 
@@ -1096,6 +1101,7 @@
   font-weight: 650;
   color: #475569;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .compliance-statute i,
@@ -1432,8 +1438,8 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
   }
-  .service-card {
-    padding: 24px 20px;
+  .service-card-inner {
+    padding: 22px 20px 20px 20px;
   }
 }
 
@@ -1687,7 +1693,7 @@
   }
   .service-tat-pill {
     font-size: 10px;
-    padding: 2px 7px;
+    padding: 0 2px;
   }
   .service-card-title {
     font-size: 1.18rem;
@@ -1772,7 +1778,7 @@
     font-size: 12.5px;
     line-height: 1.48;
   }
-  .service-card {
+  .service-card-inner {
     padding: 18px 15px;
   }
   .service-card-title {
@@ -1799,8 +1805,10 @@
     font-size: 10.5px !important;
   }
   .service-card {
-    padding: 14px 10px !important;
     border-radius: 14px !important;
+  }
+  .service-card-inner {
+    padding: 15px 12px !important;
   }
   .service-card-title {
     font-size: 1.02rem !important;
@@ -2068,6 +2076,22 @@
     0 0 26px rgba(56, 189, 248, 0.15) !important;
 }
 
+[data-theme='dark'] .service-card.card-cat-tax:hover {
+  border-color: rgba(251, 191, 36, 0.5) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 46px -12px rgba(0, 0, 0, 0.72),
+    0 0 26px rgba(245, 158, 11, 0.16) !important;
+}
+
+[data-theme='dark'] .service-card .card-top-beam {
+  opacity: 0.72;
+}
+
+[data-theme='dark'] .service-card:hover .card-top-beam {
+  opacity: 1;
+}
+
 [data-theme='dark'] .service-icon-tile {
   background: rgba(248, 180, 0, 0.12) !important;
   border-color: rgba(248, 180, 0, 0.35) !important;
@@ -2145,9 +2169,9 @@
 }
 
 [data-theme='dark'] .service-tat-pill {
-  background: rgba(4, 10, 20, 0.65) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #e2e8f0 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #94a3b8 !important;
 }
 
 [data-theme='dark'] .service-compliance-strip,

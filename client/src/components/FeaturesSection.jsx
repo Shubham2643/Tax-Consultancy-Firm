@@ -511,7 +511,7 @@ const FeaturesSection = () => {
               </div>
               <div className="trust-stat-body">
                 <span className="trust-stat-number">4+</span>
-                <span className="trust-stat-label">YEARS PRACTICE &amp; ADVISORY</span>
+                <span className="trust-stat-label">Years Practice &amp; Advisory</span>
               </div>
             </div>
 
@@ -525,7 +525,7 @@ const FeaturesSection = () => {
               </div>
               <div className="trust-stat-body">
                 <span className="trust-stat-number">250+</span>
-                <span className="trust-stat-label">ACTIVE CORPORATE RETAINERS</span>
+                <span className="trust-stat-label">Active Corporate Retainers</span>
               </div>
             </div>
 
@@ -539,7 +539,7 @@ const FeaturesSection = () => {
               </div>
               <div className="trust-stat-body">
                 <span className="trust-stat-number">₹4.2 Cr+</span>
-                <span className="trust-stat-label">TAX LEGALLY SAVED FOR CLIENTS</span>
+                <span className="trust-stat-label">Tax Legally Saved for Clients</span>
               </div>
             </div>
 
@@ -553,7 +553,7 @@ const FeaturesSection = () => {
               </div>
               <div className="trust-stat-body">
                 <span className="trust-stat-number">99.8%</span>
-                <span className="trust-stat-label">STATUTORY COMPLIANCE RECORD</span>
+                <span className="trust-stat-label">Statutory Compliance Record</span>
               </div>
             </div>
           </div>
