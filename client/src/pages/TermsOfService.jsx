@@ -1,6 +1,12 @@
+import useSEO from '../hooks/useSEO';
 import './LegalPages.css';
 
 const TermsOfService = () => {
+  useSEO({
+    title: 'Terms of Service | Shree Chamunda Associates',
+    description: 'Professional service delivery standards, monthly retainer billing terms, and client representations.',
+  });
+
   return (
     <div className="legal-page fade-in">
       <div className="legal-hero">

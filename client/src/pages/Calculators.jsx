@@ -869,7 +869,7 @@ const Calculators = () => {
       {/* ============================================================
           2. UNIFIED SUITE CONTROL DECK & WORKSPACE
           ============================================================ */}
-      <main className="container calc-main-container">
+      <div className="container calc-main-container">
         {/* Print-Only Branded Practice Letterhead */}
         <header className="calc-print-letterhead" aria-hidden="true">
           <div className="print-lh-brand">
@@ -2258,7 +2258,7 @@ const Calculators = () => {
                     <i className="fa-solid fa-print" aria-hidden="true"></i>
                     <span>Print TDS Voucher</span>
                   </button>
-                  <Link to="/services/tds-return-filing" className="btn-calc-action consult">
+                  <Link to="/services/tds-return" className="btn-calc-action consult">
                     <i className="fa-solid fa-file-contract" aria-hidden="true"></i>
                     <span>File 24Q / 26Q Return</span>
                   </Link>
@@ -2577,7 +2577,7 @@ const Calculators = () => {
             </a>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

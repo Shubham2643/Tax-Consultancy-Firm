@@ -20,6 +20,11 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
   const [preferredSlot, setPreferredSlot] = useState('morning'); // 'morning' | 'afternoon' | 'evening'
   const [urgency, setUrgency] = useState('standard'); // 'standard' | 'priority' | 'urgent'
   const [refId, setRefId] = useState('');
+  const [submissionMeta, setSubmissionMeta] = useState({
+    email: '',
+    type: 'inquiry',
+    emailStatus: null,
+  });
 
   // Dynamically compute the next 5 upcoming business days (Mon–Sat, skipping Sundays)
   const businessDays = useMemo(() => {
@@ -120,6 +125,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
       success: false,
       error: null,
     });
+    setSubmissionMeta({ email: '', type: 'inquiry', emailStatus: null });
   };
 
   const handleSubmit = async (e) => {
@@ -186,9 +192,15 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
     };
 
     try {
-      await submitContact(payload);
-      const generatedRef = `SCA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const res = await submitContact(payload);
+      const serverRef = res?.data?._id ? `SCA-${res.data._id.slice(-6).toUpperCase()}` : null;
+      const generatedRef = serverRef || `SCA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
       setRefId(generatedRef);
+      setSubmissionMeta({
+        email: payload.email,
+        type: activeTab,
+        emailStatus: res?.emailStatus || null,
+      });
       setStatus({ submitting: false, success: true, error: null });
     } catch (err) {
       const errMsg = err.response?.data?.message || err.message || 'Submission failed. Please try again.';
@@ -269,11 +281,38 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
 
             <div className="success-header-text">
               <span className="success-kicker">TRANSMISSION CONFIRMED</span>
-              <h3>Inquiry Dispatched to Senior Partners</h3>
+              <h3>
+                {submissionMeta.type === 'consultation'
+                  ? 'You Have Successfully Sent Your Consultation Request to Shree Chamunda Associates'
+                  : 'You Have Successfully Sent Your Inquiry to Shree Chamunda Associates'}
+              </h3>
               <p>
-                Your request has been prioritized and routed to our Senior Direct Tax &amp; GST Compliance Division.
+                Your request has been logged and prioritized by our Senior Direct Tax &amp; GST Compliance Division.
               </p>
             </div>
+
+            {submissionMeta.emailStatus && (
+              <div className={`success-email-banner ${submissionMeta.emailStatus.clientSent ? 'delivered' : 'pending'}`}>
+                <i className={`fas ${submissionMeta.emailStatus.clientSent ? 'fa-envelope-circle-check' : 'fa-circle-info'}`} aria-hidden="true"></i>
+                <div>
+                  {submissionMeta.emailStatus.clientSent ? (
+                    <>
+                      <strong>Confirmation Email Delivered</strong>
+                      <span>
+                        A receipt confirming your inquiry to Shree Chamunda Associates has been sent to <strong>{submissionMeta.email}</strong>. Please check Spam/Promotions if not in Primary.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>Inquiry Saved &bull; Instant Email Confirmation Pending</strong>
+                      <span>
+                        Your request is saved in our portal, but automated email delivery is currently unavailable. Please tap WhatsApp below for immediate confirmation.
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Reference Tracking Ticket */}
             <div className="success-ticket-box">

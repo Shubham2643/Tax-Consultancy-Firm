@@ -122,7 +122,9 @@ const FeaturesSection = () => {
         .replace(/Direct Senior Partner Advisory Desk/gi, 'Senior Partner Advisory Desk')
         .replace(/\bCA\b/g, 'Partner')
         .replace(/Chartered Accountants?/gi, 'Senior Tax Advisors'),
-      description: conciseDescs[i % 3],
+      description: (f.description || conciseDescs[i % 3])
+        .replace(/\bCA\b/g, 'Partner')
+        .replace(/Chartered Accountants?/gi, 'Senior Tax Advisors'),
     };
   });
 
@@ -137,7 +139,7 @@ const FeaturesSection = () => {
 
   const handleWhatsAppChat = () => {
     const text = 'Hello Shree Chamunda Associates, I would like to consult with a senior partner regarding strategic tax planning and corporate compliance retainers.';
-    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -522,7 +524,7 @@ const FeaturesSection = () => {
                 <span className="trust-stat-badge">CLIENT BASE</span>
               </div>
               <div className="trust-stat-body">
-                <span className="trust-stat-number">200+</span>
+                <span className="trust-stat-number">250+</span>
                 <span className="trust-stat-label">ACTIVE CORPORATE RETAINERS</span>
               </div>
             </div>

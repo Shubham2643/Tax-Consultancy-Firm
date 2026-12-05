@@ -1,6 +1,31 @@
 const express = require('express');
 const router = express.Router();
+const fs = require('fs');
+const path = require('path');
 const { authenticate, authorize } = require('../middleware/auth');
+
+const UPLOADS_DIR = path.resolve(__dirname, '..', 'uploads');
+
+function isSafeUploadPath(targetPath) {
+  const resolved = path.resolve(targetPath);
+  return resolved.startsWith(UPLOADS_DIR + path.sep) || resolved === UPLOADS_DIR;
+}
+
+function pickDefined(source, allowedKeys) {
+  const result = {};
+  for (const key of allowedKeys) {
+    if (source[key] !== undefined) {
+      result[key] = source[key];
+    }
+  }
+  return result;
+}
+
+function parseBlogTags(tags) {
+  if (Array.isArray(tags)) return tags.map((t) => String(t).trim()).filter(Boolean);
+  if (typeof tags === 'string') return tags.split(',').map((t) => t.trim()).filter(Boolean);
+  return undefined;
+}
 const ContactInquiry = require('../models/ContactInquiry');
 const UserDocument = require('../models/UserDocument');
 const BlogPost = require('../models/BlogPost');
@@ -44,7 +69,7 @@ router.put('/inquiries/:id', async (req, res, next) => {
     const inquiry = await ContactInquiry.findByIdAndUpdate(
       req.params.id,
       { status },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!inquiry) {
@@ -167,12 +192,13 @@ router.get('/users', async (req, res, next) => {
 // POST /api/admin/blogs - Create a new blog post
 router.post('/blogs', async (req, res, next) => {
   try {
-    const { title, slug, category, excerpt, summary, content, bannerImage, image, author } = req.body;
+    const { title, slug, category, excerpt, summary, content, bannerImage, image, author, readTime, tags, isActive } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({ success: false, message: 'Title and content are required' });
     }
 
+    const parsedTags = parseBlogTags(tags);
     const blog = await BlogPost.create({
       title,
       slug: slug || title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-'),
@@ -181,7 +207,9 @@ router.post('/blogs', async (req, res, next) => {
       content,
       image: image || bannerImage || '/assets/banner_screenshot.png',
       author: author || 'Admin',
-      isActive: true,
+      ...(readTime ? { readTime } : {}),
+      ...(parsedTags !== undefined ? { tags: parsedTags } : {}),
+      isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
 
     res.status(201).json({ success: true, data: blog });
@@ -193,14 +221,32 @@ router.post('/blogs', async (req, res, next) => {
 // PUT /api/admin/blogs/:id - Update a blog post
 router.put('/blogs/:id', async (req, res, next) => {
   try {
-    const updateData = { ...req.body };
-    if (updateData.excerpt) updateData.summary = updateData.excerpt;
-    if (updateData.bannerImage) updateData.image = updateData.bannerImage;
-    if (updateData.isActive === undefined && updateData.isPublished !== undefined) {
-      updateData.isActive = updateData.isPublished;
+    const updateData = pickDefined(req.body, [
+      'title',
+      'slug',
+      'category',
+      'summary',
+      'content',
+      'image',
+      'author',
+      'readTime',
+      'isActive',
+    ]);
+    if (req.body.excerpt !== undefined && updateData.summary === undefined) {
+      updateData.summary = req.body.excerpt;
+    }
+    if (req.body.bannerImage !== undefined && updateData.image === undefined) {
+      updateData.image = req.body.bannerImage;
+    }
+    if (updateData.isActive === undefined && req.body.isPublished !== undefined) {
+      updateData.isActive = Boolean(req.body.isPublished);
+    }
+    const parsedTags = parseBlogTags(req.body.tags);
+    if (parsedTags !== undefined) {
+      updateData.tags = parsedTags;
     }
 
-    const blog = await BlogPost.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const blog = await BlogPost.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
     if (!blog) {
       return res.status(404).json({ success: false, message: 'Blog post not found' });
     }
@@ -248,6 +294,15 @@ router.delete('/inquiries/:id', async (req, res, next) => {
   try {
     const inq = await ContactInquiry.findByIdAndDelete(req.params.id);
     if (!inq) return res.status(404).json({ success: false, message: 'Inquiry not found' });
+
+    if (req.io) {
+      req.io.to('admin').emit('inquiry_deleted', { inquiryId: inq._id });
+      const clientUser = await User.findOne({ email: inq.email }).select('_id');
+      if (clientUser) {
+        req.io.to(`user:${clientUser._id}`).emit('inquiry_deleted', { inquiryId: inq._id });
+      }
+    }
+
     res.json({ success: true, message: 'Inquiry deleted successfully' });
   } catch (err) {
     next(err);
@@ -260,16 +315,23 @@ router.delete('/documents/:id', async (req, res, next) => {
     const doc = await UserDocument.findByIdAndDelete(req.params.id);
     if (!doc) return res.status(404).json({ success: false, message: 'Document not found' });
 
-    // Clean up physical file on disk
+    // Clean up physical file on disk safely inside UPLOADS_DIR
     if (doc.filePath) {
-      const fs = require('fs');
-      const path = require('path');
-      const relativePath = doc.filePath.replace(/^(\/|\\)+/, '');
-      const fullPath = path.resolve(__dirname, '..', relativePath);
-      try {
-        await fs.promises.unlink(fullPath);
-      } catch (fileErr) {
-        // File might not exist, proceed
+      const targetFile = path.basename(doc.filePath);
+      const fullPath = path.join(UPLOADS_DIR, targetFile);
+      if (isSafeUploadPath(fullPath)) {
+        try {
+          await fs.promises.unlink(fullPath);
+        } catch {
+          // File might not exist, proceed
+        }
+      }
+    }
+
+    if (req.io) {
+      req.io.to('admin').emit('document_deleted', { documentId: doc._id });
+      if (doc.userId) {
+        req.io.to(`user:${doc.userId.toString()}`).emit('document_deleted', { documentId: doc._id });
       }
     }
 
@@ -363,7 +425,7 @@ router.put('/services/:id', async (req, res, next) => {
     if (eligibility !== undefined) updateData.eligibility = eligibility;
     if (keyBenefits !== undefined) updateData.keyBenefits = keyBenefits;
 
-    const service = await Service.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const service = await Service.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
     if (!service) return res.status(404).json({ success: false, message: 'Service not found' });
     res.json({ success: true, data: service });
   } catch (err) {
@@ -393,7 +455,8 @@ router.get('/faqs', async (req, res, next) => {
 
 router.post('/faqs', async (req, res, next) => {
   try {
-    const faq = await FAQ.create(req.body);
+    const faqData = pickDefined(req.body, ['question', 'answer', 'category', 'order', 'isActive']);
+    const faq = await FAQ.create(faqData);
     res.status(201).json({ success: true, data: faq });
   } catch (err) {
     next(err);
@@ -402,7 +465,8 @@ router.post('/faqs', async (req, res, next) => {
 
 router.put('/faqs/:id', async (req, res, next) => {
   try {
-    const faq = await FAQ.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const faqData = pickDefined(req.body, ['question', 'answer', 'category', 'order', 'isActive']);
+    const faq = await FAQ.findByIdAndUpdate(req.params.id, faqData, { new: true, runValidators: true });
     if (!faq) return res.status(404).json({ success: false, message: 'FAQ not found' });
     res.json({ success: true, data: faq });
   } catch (err) {
@@ -432,7 +496,8 @@ router.get('/pricing', async (req, res, next) => {
 
 router.post('/pricing', async (req, res, next) => {
   try {
-    const plan = await PricingPlan.create(req.body);
+    const planData = pickDefined(req.body, ['name', 'price', 'period', 'features', 'isPopular', 'order', 'isActive']);
+    const plan = await PricingPlan.create(planData);
     res.status(201).json({ success: true, data: plan });
   } catch (err) {
     next(err);
@@ -441,7 +506,8 @@ router.post('/pricing', async (req, res, next) => {
 
 router.put('/pricing/:id', async (req, res, next) => {
   try {
-    const plan = await PricingPlan.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const planData = pickDefined(req.body, ['name', 'price', 'period', 'features', 'isPopular', 'order', 'isActive']);
+    const plan = await PricingPlan.findByIdAndUpdate(req.params.id, planData, { new: true, runValidators: true });
     if (!plan) return res.status(404).json({ success: false, message: 'Plan not found' });
     res.json({ success: true, data: plan });
   } catch (err) {
@@ -474,11 +540,28 @@ router.get('/settings', async (req, res, next) => {
 
 router.put('/settings', async (req, res, next) => {
   try {
+    const allowedSettings = pickDefined(req.body, [
+      'heroTitle',
+      'heroSubtitle',
+      'heroDescription',
+      'phone',
+      'email',
+      'address',
+      'workingHours',
+      'companyDescription',
+      'trustMainText',
+      'trustDescription',
+      'trustDescription2',
+      'socialLinks',
+      'offerItems',
+      'quickLinks',
+      'importantLinks',
+    ]);
     let settings = await SiteSettings.findOne();
     if (!settings) {
-      settings = await SiteSettings.create(req.body);
+      settings = await SiteSettings.create(allowedSettings);
     } else {
-      settings = await SiteSettings.findByIdAndUpdate(settings._id, req.body, { new: true });
+      settings = await SiteSettings.findByIdAndUpdate(settings._id, allowedSettings, { new: true, runValidators: true });
     }
     res.json({ success: true, data: settings });
   } catch (err) {
@@ -550,7 +633,9 @@ router.post('/invoices', async (req, res, next) => {
       status: 'unpaid',
     });
 
-    // Emit to the specific client's room
+    await invoice.populate('client', 'name email phone');
+
+    // Emit to the specific client's room and admin room
     if (req.io) {
       req.io.to(`user:${client}`).emit('invoice_created', invoice);
       req.io.to('admin').emit('invoice_created', invoice);
@@ -582,9 +667,12 @@ router.delete('/invoices/:id', async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Invoice not found' });
     }
 
-    // Emit to admin room
+    // Emit to admin and client rooms
     if (req.io) {
       req.io.to('admin').emit('invoice_deleted', { invoiceId: invoice._id });
+      if (invoice.client) {
+        req.io.to(`user:${invoice.client.toString()}`).emit('invoice_deleted', { invoiceId: invoice._id });
+      }
     }
 
     res.json({ success: true, message: 'Invoice deleted successfully' });

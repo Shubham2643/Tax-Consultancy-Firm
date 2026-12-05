@@ -120,6 +120,7 @@ router.post('/verify-signature', authenticate, async (req, res, next) => {
 
     // Dispatch live websocket update to user and admin rooms
     if (req.io) {
+      await invoice.populate('client', 'name email phone');
       req.io.to(`user:${req.user._id}`).emit('invoice_paid', invoice);
       req.io.to('admin').emit('invoice_paid', invoice);
     }
@@ -180,6 +181,22 @@ router.post('/webhook', async (req, res, next) => {
       }
 
       if (invoice && invoice.status !== 'paid') {
+        const expectedPaise = Math.round(invoice.amount * 100);
+        const capturedAmount = paymentEntity?.amount ?? orderEntity?.amount_paid;
+        const capturedCurrency = paymentEntity?.currency || orderEntity?.currency || 'INR';
+
+        if (capturedCurrency !== 'INR' || (typeof capturedAmount === 'number' && capturedAmount < expectedPaise)) {
+          console.warn(`⚠️ Webhook payment mismatch for invoice ${invoice.invoiceNumber}: got ${capturedAmount} ${capturedCurrency}, expected ${expectedPaise} INR.`);
+          return res.status(200).json({ status: 'ignored', received: true });
+        }
+
+        if (paymentId) {
+          const duplicate = await Invoice.findOne({ razorpayPaymentId: paymentId, _id: { $ne: invoice._id } });
+          if (duplicate) {
+            return res.status(200).json({ status: 'duplicate_payment_ignored', received: true });
+          }
+        }
+
         invoice.status = 'paid';
         invoice.paidAt = invoice.paidAt || new Date();
         if (orderId) invoice.razorpayOrderId = orderId;
@@ -187,7 +204,9 @@ router.post('/webhook', async (req, res, next) => {
         await invoice.save();
 
         if (req.io) {
-          req.io.to(`user:${invoice.client.toString()}`).emit('invoice_paid', invoice);
+          const clientId = invoice.client.toString();
+          await invoice.populate('client', 'name email phone');
+          req.io.to(`user:${clientId}`).emit('invoice_paid', invoice);
           req.io.to('admin').emit('invoice_paid', invoice);
         }
         console.log(`✅ Webhook updated invoice ${invoice.invoiceNumber} to paid.`);

@@ -1,6 +1,12 @@
+import useSEO from '../hooks/useSEO';
 import './LegalPages.css';
 
 const PrivacyPolicy = () => {
+  useSEO({
+    title: 'Privacy Policy | Shree Chamunda Associates',
+    description: 'How Shree Chamunda Associates protects and handles sensitive business records, financial statements, and statutory client files.',
+  });
+
   return (
     <div className="legal-page fade-in">
       <div className="legal-hero">

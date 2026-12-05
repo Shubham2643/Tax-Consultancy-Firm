@@ -4,7 +4,7 @@ const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const API = axios.create({
   baseURL: `${BACKEND_URL}/api`,
-  timeout: 10000,
+  timeout: 25000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -57,6 +57,12 @@ export const getNavMenu = async () => {
 // Contact Form Submission
 export const submitContact = async (formData) => {
   const response = await API.post('/contact', formData);
+  return response.data;
+};
+
+// Newsletter Subscription
+export const subscribeNewsletter = async (email) => {
+  const response = await API.post('/contact/newsletter', { email });
   return response.data;
 };
 

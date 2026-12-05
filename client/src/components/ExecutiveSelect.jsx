@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import './ExecutiveSelect.css';
 
-export const PRACTICE_CATEGORIES = [
+const PRACTICE_CATEGORIES = [
   {
     category: 'Direct Taxation & Scrutiny Defense',
     icon: 'fa-scale-balanced',

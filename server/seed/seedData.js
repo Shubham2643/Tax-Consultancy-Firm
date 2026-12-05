@@ -332,7 +332,7 @@ const seedData = async () => {
           { label: 'PF Return', href: '/services/pf-return' },
           { label: 'TDS Return', href: '/services/tds-return' },
           { label: 'E-way Bill', href: '/services/e-way-bill' },
-          { label: 'PF & ESIC Return', href: '/services/pf-&-esic-return' },
+          { label: 'PF & ESIC Return', href: '/services/pf-and-esic-return' },
         ],
         isActive: true,
       },
@@ -380,7 +380,7 @@ const seedData = async () => {
       phone: "+91 95109 84735",
       email: "shreechamundaassociates0905@gmail.com",
       address: "612, Hill Town Square, MG Road, near Ganesh Opera, Nikol, Ahmedabad, Gujarat - 380049",
-      workingHours: "Mon-Sat: 10.00 AM-7.00 PM",
+      workingHours: "Mon-Sat: 10:00 AM - 7:00 PM",
       companyDescription:
         "Shree Chamunda Associates is a well reputed company providing complete solutions for Tax Services.",
       socialLinks: {
@@ -504,7 +504,7 @@ const seedData = async () => {
       {
         title: 'Union Budget 2026: Key Tax Reforms & Slab Changes Explained',
         summary: 'The finance minister announced critical updates to personal income tax brackets, corporate compliances, and standard deductions for 2026. Read our full analysis of how it impacts your tax liabilities.',
-        content: 'The Union Budget for the fiscal year 2026 has introduced some of the most historic restructuring of personal income tax slabs and business compliance procedures in recent years. Aimed at bolstering capital market investments and giving tax relief to the middle class, the reforms warrant immediate changes to tax saving strategies.\n\n### New Personal Income Tax Slabs for 2026\nUnder the revised default New Tax Regime, the standard deduction has been increased from ₹50,000 to ₹75,000. Here are the updated tax slabs:\n- **Up to ₹3,000,000**: Nil\n- **₹300,001 to ₹700,000**: 5%\n- **₹700,001 to ₹1,000,000**: 10%\n- **₹1,000,001 to ₹1,200,000**: 15%\n- **₹1,200,001 to ₹1,500,000**: 20%\n- **Above ₹1,500,000**: 30%\n\nThis new structure translates to an automatic savings of up to ₹17,500 for salaried employees earning above ₹7 Lakhs.\n\n### Rationalization of Capital Gains Tax\nFor long-term capital gains (LTCG), the holding period definitions have been simplified. The LTCG tax rate for equity shares is adjusted to 12.5% (up from 10%), but the annual exemption limit has been increased from ₹1.25 Lakhs to ₹1.5 Lakhs. Short-term capital gains (STCG) on equity will now be taxed at a flat 20%.\n\n### Corporate Tax & Compliance Simplification\nThe corporate tax rate for foreign companies operating in India has been reduced from 40% to 35% to invite overseas investments. Furthermore, the threshold limit for presumptive taxation for MSME retailers (Section 44AD) has been raised to ₹3 Crores, provided digital transactions account for 95% of total turnover.',
+        content: 'The Union Budget for the fiscal year 2026 has introduced some of the most historic restructuring of personal income tax slabs and business compliance procedures in recent years. Aimed at bolstering capital market investments and giving tax relief to the middle class, the reforms warrant immediate changes to tax saving strategies.\n\n### New Personal Income Tax Slabs for 2026\nUnder the revised default New Tax Regime, the standard deduction has been increased from ₹50,000 to ₹75,000. Here are the updated tax slabs:\n- **Up to ₹3,00,000**: Nil\n- **₹300,001 to ₹700,000**: 5%\n- **₹700,001 to ₹1,000,000**: 10%\n- **₹1,000,001 to ₹1,200,000**: 15%\n- **₹1,200,001 to ₹1,500,000**: 20%\n- **Above ₹1,500,000**: 30%\n\nThis new structure translates to an automatic savings of up to ₹17,500 for salaried employees earning above ₹7 Lakhs.\n\n### Rationalization of Capital Gains Tax\nFor long-term capital gains (LTCG), the holding period definitions have been simplified. The LTCG tax rate for equity shares is adjusted to 12.5% (up from 10%), but the annual exemption limit has been increased from ₹1.25 Lakhs to ₹1.5 Lakhs. Short-term capital gains (STCG) on equity will now be taxed at a flat 20%.\n\n### Corporate Tax & Compliance Simplification\nThe corporate tax rate for foreign companies operating in India has been reduced from 40% to 35% to invite overseas investments. Furthermore, the threshold limit for presumptive taxation for MSME retailers (Section 44AD) has been raised to ₹3 Crores, provided digital transactions account for 95% of total turnover.',
         category: 'Income Tax',
         author: 'Shree Chamunda Associates Tax Editorial',
         readTime: '5 min read',
@@ -576,8 +576,9 @@ const seedData = async () => {
     console.log('✅ Blog posts seeded');
 
     // --- DEFAULT ADMIN USER ---
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(12).toString('base64url');
     const salt = crypto.randomBytes(32).toString('hex');
-    const hash = crypto.pbkdf2Sync('AdminPassword2026!', salt, 100000, 64, 'sha512').toString('hex');
+    const hash = crypto.pbkdf2Sync(adminPassword, salt, 100000, 64, 'sha512').toString('hex');
     await User.create({
       name: 'Admin',
       email: 'admin@shreechamunda.com',
@@ -585,7 +586,7 @@ const seedData = async () => {
       role: 'admin',
       phone: '+91 95109 84735',
     });
-    console.log('✅ Default admin user seeded (admin@shreechamunda.com / AdminPassword2026!)');
+    console.log(`✅ Default admin user seeded (admin@shreechamunda.com / password: ${adminPassword})`);
 
     console.log('\n🎉 All data seeded successfully!');
     process.exit(0);

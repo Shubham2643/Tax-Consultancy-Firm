@@ -206,7 +206,7 @@ export default function ServiceEngagementDesk({
             <div className="eng-chambers-footer">
               <div className="chambers-foot-meta">
                 <i className="fa-solid fa-location-dot" aria-hidden="true"></i>
-                <span>612, Hill Town Square, MG Road, Nikol, Ahmedabad &bull; Mon–Sat 9:30 AM–7:30 PM</span>
+                <span>612, Hill Town Square, MG Road, Nikol, Ahmedabad &bull; Mon–Sat 10:00 AM–7:00 PM</span>
               </div>
               <div className="chambers-foot-btns">
                 <a href="tel:+919510984735" className="btn-chambers-pill phone">
@@ -256,8 +256,12 @@ export default function ServiceEngagementDesk({
             <div className="form-alert-banner success">
               <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
               <div>
-                <strong>Engagement Mandate Logged</strong>
-                <p>Our senior tax advisors will review your scope and connect within 2 business hours.</p>
+                <strong>You Have Successfully Sent Your Inquiry to Shree Chamunda Associates</strong>
+                <p>
+                  {formStatus.emailSent && formStatus.submittedEmail
+                    ? `A confirmation email has been sent to ${formStatus.submittedEmail}. Our senior tax advisors will review your scope and connect within 2 business hours.`
+                    : 'Your engagement request is logged in our portal. Our senior tax advisors will review your scope and connect within 2 business hours.'}
+                </p>
               </div>
             </div>
           )}
@@ -345,7 +349,7 @@ export default function ServiceEngagementDesk({
             </div>
 
             <div className="field-block">
-              <label>Attach KYC or Financial Statements (Optional)</label>
+              <label>Reference KYC or Financial File (Optional)</label>
               {!attachedFile ? (
                 <label className="spacious-dropzone">
                   <input
@@ -358,8 +362,8 @@ export default function ServiceEngagementDesk({
                     <i className="fa-solid fa-cloud-arrow-up"></i>
                   </span>
                   <div className="dropzone-copy">
-                    <strong>Upload PAN, Bank Statement, or Entity KYC (PDF / Image)</strong>
-                    <span>Maximum 10 MB &bull; Encrypted transfer directly to Managing Partner desk</span>
+                    <strong>Note PAN, Bank Statement, or Entity KYC File Name</strong>
+                    <span>Filename noted in your request &bull; Upload scans securely in Client Portal after booking</span>
                   </div>
                 </label>
               ) : (

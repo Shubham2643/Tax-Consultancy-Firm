@@ -4,6 +4,28 @@ import { getBlogById, getBlogs } from '../api';
 import useSEO from '../hooks/useSEO';
 import './BlogDetail.css';
 
+const escapeHtml = (value) =>
+  String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const formatInlineMarkdown = (raw) => {
+  const escaped = escapeHtml(raw);
+  return escaped
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+};
+
+const stripMarkdownFormatting = (raw) =>
+  String(raw || '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1');
+
 // Markdown-to-HTML parser with Table of Contents & Statutory Callout support
 const parseHeadingsAndMarkdown = (content) => {
   if (!content) return { html: '', toc: [] };
@@ -15,16 +37,15 @@ const parseHeadingsAndMarkdown = (content) => {
   const toc = [];
 
   const slugify = (text) => {
-    return text
+    return stripMarkdownFormatting(text)
       .toLowerCase()
-      .replace(/<[^>]*>/g, '')
       .replace(/[^\w\s-]/g, '')
       .trim()
       .replace(/\s+/g, '-');
   };
 
   for (let i = 0; i < lines.length; i++) {
-    let line = lines[i].trim();
+    const line = lines[i].trim();
 
     if (!line) {
       if (inList) {
@@ -39,7 +60,7 @@ const parseHeadingsAndMarkdown = (content) => {
       if (inList) { html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
       const isImportant = line.startsWith('> [!IMPORTANT]');
       const isWarning = line.startsWith('> [!WARNING]');
-      const noteText = line.replace(/^>\s*\[!(NOTE|IMPORTANT|WARNING)\]\s*/i, '');
+      const noteText = formatInlineMarkdown(line.replace(/^>\s*\[!(NOTE|IMPORTANT|WARNING)\]\s*/i, ''));
       const badgeType = isImportant ? 'important' : isWarning ? 'warning' : 'note';
       const badgeIcon = isImportant ? 'fa-triangle-exclamation' : isWarning ? 'fa-shield-halved' : 'fa-circle-info';
       const badgeTitle = isImportant ? 'Statutory Mandate' : isWarning ? 'Compliance Scrutiny Warning' : 'Advisory Note';
@@ -53,40 +74,38 @@ const parseHeadingsAndMarkdown = (content) => {
       continue;
     }
 
-    // Bold & Italic & Inline Code
-    line = line.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    line = line.replace(/\*(.*?)\*/g, '<em>$1</em>');
-    line = line.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-
     // Headings
     if (line.startsWith('### ')) {
       if (inList) { html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
-      const rawText = line.replace('### ', '');
-      const id = slugify(rawText) || `section-${i}`;
-      toc.push({ id, text: rawText.replace(/<[^>]*>/g, '').replace(/:\s*$/, '').trim(), level: 3 });
+      const plainText = stripMarkdownFormatting(line.replace('### ', ''));
+      const renderedText = formatInlineMarkdown(line.replace('### ', ''));
+      const id = slugify(plainText) || `section-${i}`;
+      toc.push({ id, text: plainText.replace(/:\s*$/, '').trim(), level: 3 });
       html += `<h3 id="${id}" class="article-h3 scroll-target">
         <span class="h3-accent"></span>
-        <span>${rawText}</span>
+        <span>${renderedText}</span>
         <a href="#${id}" class="heading-anchor" title="Direct link to this section"><i class="fas fa-link"></i></a>
       </h3>`;
     } else if (line.startsWith('## ')) {
       if (inList) { html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
-      const rawText = line.replace('## ', '');
-      const id = slugify(rawText) || `section-${i}`;
-      toc.push({ id, text: rawText.replace(/<[^>]*>/g, '').replace(/:\s*$/, '').trim(), level: 2 });
+      const plainText = stripMarkdownFormatting(line.replace('## ', ''));
+      const renderedText = formatInlineMarkdown(line.replace('## ', ''));
+      const id = slugify(plainText) || `section-${i}`;
+      toc.push({ id, text: plainText.replace(/:\s*$/, '').trim(), level: 2 });
       html += `<h2 id="${id}" class="article-h2 scroll-target">
         <span class="h2-accent"></span>
-        <span>${rawText}</span>
+        <span>${renderedText}</span>
         <a href="#${id}" class="heading-anchor" title="Direct link to this section"><i class="fas fa-link"></i></a>
       </h2>`;
     } else if (line.startsWith('# ')) {
       if (inList) { html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
-      const rawText = line.replace('# ', '');
-      const id = slugify(rawText) || `section-${i}`;
-      toc.push({ id, text: rawText.replace(/<[^>]*>/g, '').replace(/:\s*$/, '').trim(), level: 1 });
+      const plainText = stripMarkdownFormatting(line.replace('# ', ''));
+      const renderedText = formatInlineMarkdown(line.replace('# ', ''));
+      const id = slugify(plainText) || `section-${i}`;
+      toc.push({ id, text: plainText.replace(/:\s*$/, '').trim(), level: 1 });
       html += `<h2 id="${id}" class="article-h1 scroll-target">
         <span class="h1-accent"></span>
-        <span>${rawText}</span>
+        <span>${renderedText}</span>
         <a href="#${id}" class="heading-anchor" title="Direct link to this section"><i class="fas fa-link"></i></a>
       </h2>`;
     }
@@ -98,7 +117,7 @@ const parseHeadingsAndMarkdown = (content) => {
         inList = true;
         listType = 'ul';
       }
-      html += `<li><span class="list-bullet-disc"><i class="fas fa-check"></i></span><span class="list-content">${line.substring(2)}</span></li>`;
+      html += `<li><span class="list-bullet-disc"><i class="fas fa-check"></i></span><span class="list-content">${formatInlineMarkdown(line.substring(2))}</span></li>`;
     }
     // Numbered lists
     else if (/^\d+\.\s/.test(line)) {
@@ -108,20 +127,20 @@ const parseHeadingsAndMarkdown = (content) => {
         inList = true;
         listType = 'ol';
       }
-      html += `<li><span class="list-content">${line.replace(/^\d+\.\s/, '')}</span></li>`;
+      html += `<li><span class="list-content">${formatInlineMarkdown(line.replace(/^\d+\.\s/, ''))}</span></li>`;
     }
     // Blockquote
     else if (line.startsWith('> ')) {
       if (inList) { html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
       html += `<blockquote class="article-blockquote">
         <div class="blockquote-icon"><i class="fas fa-quote-left"></i></div>
-        <div class="blockquote-text">${line.replace('> ', '')}</div>
+        <div class="blockquote-text">${formatInlineMarkdown(line.replace('> ', ''))}</div>
       </blockquote>`;
     }
     // Regular paragraph
     else {
       if (inList) { html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
-      html += `<p class="article-p">${line}</p>`;
+      html += `<p class="article-p">${formatInlineMarkdown(line)}</p>`;
     }
   }
 
@@ -319,23 +338,23 @@ const BlogDetail = () => {
 
   const handleShareWhatsApp = () => {
     const text = `Read this official tax compliance guide: "${blog?.title}"\n${window.location.href}`;
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleShareLinkedIn = () => {
     const url = window.location.href;
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleShareTwitter = () => {
     const text = `Read this statutory tax & compliance guide: "${blog?.title}" via Shree Chamunda Associates`;
     const url = window.location.href;
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleConsultCA = () => {
     const text = `Hello Advisory Team, I was reviewing your article on "${blog?.title}" and would like to schedule a consultation regarding my specific tax / compliance query.`;
-    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   if (loading) {
@@ -629,7 +648,7 @@ const BlogDetail = () => {
           ============================================================ */}
       <div className="container article-layout-grid">
         {/* Main Editorial Content Column */}
-        <main className="editorial-main-column">
+        <div className="editorial-main-column">
           {/* Featured Cover Image */}
           {blog.image && (
             <div className="article-featured-banner">
@@ -774,7 +793,7 @@ const BlogDetail = () => {
               <span>Back to All Knowledge Hub Articles</span>
             </Link>
           </div>
-        </main>
+        </div>
 
         {/* Desktop Sticky Table of Contents & Chambers Desk Sidebar */}
         <aside className="editorial-sidebar-column">

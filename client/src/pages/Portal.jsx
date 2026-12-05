@@ -17,6 +17,7 @@ import {
 } from '../api';
 import useSEO from '../hooks/useSEO';
 import ThemeToggle from '../components/ThemeToggle';
+import { subscribeSocketSync, upsertRecord, appendUniqueComment } from '../utils/realtimeSync';
 import './Portal.css';
 
 const Portal = () => {
@@ -100,6 +101,73 @@ const Portal = () => {
       ]).finally(() => setLoadingData(false));
     }
   }, [user, fetchDocuments, fetchInquiries, fetchConsultations, fetchInvoices]);
+
+  // Real-time workspace sync from shared App Socket.io connection
+  useEffect(() => {
+    if (!user) return;
+
+    return subscribeSocketSync((event, payload) => {
+      switch (event) {
+        case 'inquiry_received': {
+          const inq = payload?.inquiry || payload;
+          setInquiries((prev) => upsertRecord(prev, inq, { prepend: true }));
+          break;
+        }
+        case 'inquiry_updated':
+        case 'inquiry_status_changed': {
+          const inq = payload?.inquiry || payload;
+          setInquiries((prev) => upsertRecord(prev, inq, { prepend: false }));
+          break;
+        }
+        case 'inquiry_deleted': {
+          if (payload?.inquiryId) {
+            setInquiries((prev) => prev.filter((item) => String(item._id) !== String(payload.inquiryId)));
+          }
+          break;
+        }
+        case 'inquiry_comment_added': {
+          setInquiries((prev) => appendUniqueComment(prev, payload?.inquiryId, payload?.comment));
+          break;
+        }
+        case 'consultation_booked': {
+          setConsultations((prev) => upsertRecord(prev, payload, { prepend: true }));
+          break;
+        }
+        case 'consultation_updated':
+        case 'consultation_status_changed': {
+          setConsultations((prev) => upsertRecord(prev, payload, { prepend: false }));
+          break;
+        }
+        case 'document_status_changed':
+        case 'document_updated': {
+          setDocuments((prev) => upsertRecord(prev, payload, { prepend: false }));
+          break;
+        }
+        case 'document_deleted': {
+          if (payload?.documentId) {
+            setDocuments((prev) => prev.filter((d) => String(d._id) !== String(payload.documentId)));
+          }
+          break;
+        }
+        case 'invoice_created': {
+          setInvoices((prev) => upsertRecord(prev, payload, { prepend: true }));
+          break;
+        }
+        case 'invoice_paid': {
+          setInvoices((prev) => upsertRecord(prev, payload, { prepend: false }));
+          break;
+        }
+        case 'invoice_deleted': {
+          if (payload?.invoiceId) {
+            setInvoices((prev) => prev.filter((inv) => String(inv._id) !== String(payload.invoiceId)));
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    });
+  }, [user]);
 
   const handleAddFiles = (newFiles) => {
     if (!newFiles || newFiles.length === 0) return;
@@ -359,9 +427,16 @@ const Portal = () => {
         notes: bookingForm.notes
       });
       if (res.success) {
-        setMessage({ type: 'success', text: 'Consultation slot requested! Our advisory coordinator will confirm shortly.' });
+        const confirmMsg = res.emailStatus?.clientSent
+          ? `You have successfully sent your consultation request to Shree Chamunda Associates! A confirmation email has been sent to ${user.email}.`
+          : 'You have successfully sent your consultation request to Shree Chamunda Associates! Our advisory coordinator will confirm shortly.';
+        setMessage({ type: 'success', text: confirmMsg });
+        if (res.data) {
+          setConsultations(prev => upsertRecord(prev, res.data, { prepend: true }));
+        } else {
+          fetchConsultations();
+        }
         setBookingForm({ date: '', timeSlot: '10:00 AM - 11:00 AM', serviceType: 'GST Filing', notes: '' });
-        fetchConsultations();
       }
     } catch (err) {
       setMessage({ type: 'error', text: err.response?.data?.message || 'Booking failed' });
@@ -638,7 +713,7 @@ const Portal = () => {
       {/* ========================================================
           MAIN VIEWPORT: Dashboard Stage
           ======================================================== */}
-      <main className="portal-content-stage">
+      <div className="portal-content-stage">
         {/* Modern Top Header Bar */}
         <header className="portal-executive-topbar">
           <div className="topbar-left-zone">
@@ -1620,7 +1695,7 @@ const Portal = () => {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {/* ========================================================
           MODAL: EDIT DOCUMENT METADATA

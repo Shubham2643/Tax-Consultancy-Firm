@@ -121,6 +121,14 @@ router.post('/upload', authenticate, async (req, res, next) => {
     });
 
     res.status(201).json({ success: true, data: doc });
+
+    if (req.io) {
+      const populatedDoc = {
+        ...doc.toObject(),
+        userId: { _id: req.user._id, name: req.user.name, email: req.user.email, phone: req.user.phone },
+      };
+      req.io.to('admin').emit('document_uploaded', populatedDoc);
+    }
   } catch (err) {
     next(err);
   }
@@ -142,6 +150,9 @@ router.delete('/documents/:id', authenticate, async (req, res, next) => {
     }
 
     await UserDocument.deleteOne({ _id: doc._id });
+    if (req.io) {
+      req.io.to('admin').emit('document_deleted', { documentId: doc._id });
+    }
     res.json({ success: true, message: 'Document deleted' });
   } catch (err) {
     next(err);
@@ -210,6 +221,13 @@ router.put('/documents/:id', authenticate, async (req, res, next) => {
     }
 
     await doc.save();
+    if (req.io) {
+      const populatedDoc = {
+        ...doc.toObject(),
+        userId: { _id: req.user._id, name: req.user.name, email: req.user.email, phone: req.user.phone },
+      };
+      req.io.to('admin').emit('document_updated', populatedDoc);
+    }
     res.json({ success: true, data: doc });
   } catch (err) {
     next(err);

@@ -677,7 +677,7 @@ const TrustSection = ({ onSelectCategory }) => {
                         <i className="fas fa-star" aria-hidden="true"></i>
                       </span>
                     </div>
-                    <span className="hub-cred-tag">200+ Gujarat Retainers</span>
+                    <span className="hub-cred-tag">250+ Gujarat Retainers</span>
                   </div>
                 </div>
 

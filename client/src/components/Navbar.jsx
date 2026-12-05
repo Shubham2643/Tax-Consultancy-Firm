@@ -77,7 +77,7 @@ const getDropdownMeta = (label, href = '') => {
   if (normalized.includes('cfo')) return { icon: 'fa-solid fa-crown', desc: 'Fractional CFO & board reporting packs', tone: 'tone-gold' };
 
   // Resources & Hub
-  if (normalized.includes('calculator') || normalized.includes('tax-tools')) return { icon: 'fa-solid fa-calculator', desc: 'FY 2025–26 Income Tax & GST calculators', tone: 'tone-gold' };
+  if (normalized.includes('calculator') || normalized.includes('tax-tools')) return { icon: 'fa-solid fa-calculator', desc: 'FY 2026–27 Income Tax & GST calculators', tone: 'tone-gold' };
   if (normalized.includes('due date') || normalized.includes('calendar') || normalized.includes('compliance')) return { icon: 'fa-solid fa-calendar-check', desc: 'Live statutory due-date & filing tracker', tone: 'tone-slate' };
   if (normalized.includes('pricing') || normalized.includes('retainer')) return { icon: 'fa-solid fa-handshake', desc: 'Fixed-fee corporate retainer mandates', tone: 'tone-gold' };
   if (normalized.includes('career') || normalized.includes('articleship') || normalized.includes('job')) return { icon: 'fa-solid fa-user-graduate', desc: 'Open advisory roles & practice careers', tone: 'tone-slate' };
@@ -156,7 +156,7 @@ const getDropdownFooter = (label) => {
   if (normalized.includes('resource') || normalized.includes('other')) {
     return {
       title: 'Compare Tax Impact Before Engaging',
-      sub: 'Run live FY 2025–26 Old vs New Regime, HRA & GST calculations',
+      sub: 'Run live FY 2026–27 Old vs New Regime, HRA & GST calculations',
       cta: 'Open Tax Calculators',
       to: '/calculators',
       icon: 'fa-solid fa-calculator',

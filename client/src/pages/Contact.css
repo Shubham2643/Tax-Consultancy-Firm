@@ -2636,6 +2636,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
   padding: 18px 22px;
   gap: 14px;
 }

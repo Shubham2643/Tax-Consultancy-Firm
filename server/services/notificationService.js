@@ -36,92 +36,304 @@ webPush.setVapidDetails(
   vapidKeys.privateKey
 );
 
-/**
- * Configure Nodemailer SMTP Transporter with production-grade pooling & retry
- */
-const configureTransporter = () => {
+const sanitizeHeaderName = (str, fallback = 'Client') => {
+  const cleaned = String(str || fallback)
+    .replace(/[\r\n"<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned || fallback;
+};
+
+const isRealConfig = (value) => {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return false;
+  if (/^your_/i.test(trimmed)) return false;
+  if (/@example\.com$/i.test(trimmed)) return false;
+  return true;
+};
+
+const FALLBACK_FIRM_EMAIL = 'shreechamundaassociates0905@gmail.com';
+const SENDER_NAME = 'Shree Chamunda Associates';
+
+const getAdminEmail = () =>
+  isRealConfig(process.env.ADMIN_EMAIL) ? process.env.ADMIN_EMAIL.trim() : FALLBACK_FIRM_EMAIL;
+
+const getSenderAddress = () => {
+  if (isRealConfig(process.env.SENDER_EMAIL)) return process.env.SENDER_EMAIL.trim();
+  if (isRealConfig(process.env.SMTP_USER)) return process.env.SMTP_USER.trim();
+  return getAdminEmail();
+};
+
+const getSenderEmail = (displayName = SENDER_NAME) =>
+  `"${sanitizeHeaderName(displayName, SENDER_NAME)}" <${getSenderAddress()}>`;
+
+const getSecuritySenderEmail = () => getSenderEmail('Shree Chamunda Security');
+
+const getActiveProvider = () => {
+  if (isRealConfig(process.env.RESEND_API_KEY)) return 'resend';
+  if (isRealConfig(process.env.BREVO_API_KEY)) return 'brevo';
+  if (isRealConfig(process.env.SMTP_USER) && isRealConfig(process.env.SMTP_PASS)) return 'smtp';
+  return 'simulated';
+};
+
+const emailDiagnostics = {
+  provider: getActiveProvider(),
+  configured: getActiveProvider() !== 'simulated',
+  verified: null,
+  lastCheckedAt: null,
+  lastError: null,
+};
+
+const buildSmtpConfig = ({ host, port, secure, user, pass }) => {
+  const cleanUser = user.trim();
+  const cleanPass = pass.replace(/\s+/g, '');
+  return {
+    host: host || 'smtp.gmail.com',
+    port,
+    secure,
+    requireTLS: !secure && (port === 587 || !host || host === 'smtp.gmail.com'),
+    family: 4,
+    connectionTimeout: 7000,
+    greetingTimeout: 7000,
+    socketTimeout: 10000,
+    auth: { user: cleanUser, pass: cleanPass },
+    tls: {
+      rejectUnauthorized: process.env.NODE_ENV === 'production',
+    },
+  };
+};
+
+const getSmtpCandidates = () => {
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  const host = process.env.SMTP_HOST;
-  const port = parseInt(process.env.SMTP_PORT, 10) || 587;
+  const rawHost = (process.env.SMTP_HOST || '').trim();
+  const host = isRealConfig(rawHost) ? rawHost : 'smtp.gmail.com';
+  const configuredPort = parseInt(process.env.SMTP_PORT, 10) || 587;
 
-  if (user && pass) {
-    const transportConfig = (host && host !== 'smtp.gmail.com')
-      ? {
-          host,
-          port,
-          secure: port === 465,
-          pool: true,
-          maxConnections: 5,
-          maxMessages: 100,
-          auth: {
-            user: user.trim(),
-            pass: pass.replace(/\s+/g, '')
-          },
-          tls: {
-            rejectUnauthorized: process.env.NODE_ENV === 'production'
-          }
-        }
-      : {
-          service: 'gmail',
-          pool: true,
-          maxConnections: 5,
-          maxMessages: 100,
-          auth: {
-            user: user.trim(),
-            pass: pass.replace(/\s+/g, '')
-          },
-          tls: {
-            rejectUnauthorized: process.env.NODE_ENV === 'production'
-          }
-        };
+  const primary = buildSmtpConfig({
+    host,
+    port: configuredPort,
+    secure: configuredPort === 465,
+    user,
+    pass,
+  });
 
-    const transporter = nodemailer.createTransport(transportConfig);
-
-    transporter.verify((error) => {
-      if (error) {
-        console.error('⚠️  SMTP Transporter Verification Failed:', error.message);
-      } else {
-        console.log('✅ SMTP Mail Transporter verified & active');
-      }
-    });
-
-    return transporter;
+  if (host === 'smtp.gmail.com') {
+    const altPort = configuredPort === 465 ? 587 : 465;
+    return [
+      primary,
+      buildSmtpConfig({
+        host,
+        port: altPort,
+        secure: altPort === 465,
+        user,
+        pass,
+      }),
+    ];
   }
 
-  // Fallback: Console Logger for offline development
-  return {
-    sendMail: async (options) => {
-      console.log(`
+  return [primary];
+};
+
+const isRetryableSmtpError = (err) => {
+  const code = err?.code || '';
+  const msg = (err?.message || '').toUpperCase();
+  return (
+    ['ECONNECTION', 'ETIMEDOUT', 'ESOCKET', 'ENETUNREACH', 'ECONNREFUSED', 'EHOSTUNREACH'].includes(code) ||
+    msg.includes('TIMEOUT') ||
+    msg.includes('ENETUNREACH') ||
+    msg.includes('ECONNREFUSED')
+  );
+};
+
+const sendViaResend = async ({ from, to, replyTo, subject, text, html }) => {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: Array.isArray(to) ? to : [to],
+      reply_to: replyTo,
+      subject,
+      text,
+      html,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || data?.error || `Resend HTTP ${res.status}`);
+  }
+  return { messageId: data.id || 'resend-ok', provider: 'resend' };
+};
+
+const sendViaBrevo = async ({ from, to, replyTo, subject, text, html }) => {
+  const match = /^"?([^"<]+)"?\s*<([^>]+)>$/.exec(from || '');
+  const sender = match
+    ? { name: match[1].trim(), email: match[2].trim() }
+    : { name: SENDER_NAME, email: getSenderAddress() };
+
+  const recipientList = (Array.isArray(to) ? to : [to]).map((addr) => ({ email: String(addr).trim() }));
+  const payload = {
+    sender,
+    to: recipientList,
+    subject,
+    textContent: text,
+    htmlContent: html,
+  };
+  if (replyTo) {
+    const replyMatch = /<([^>]+)>/.exec(replyTo);
+    payload.replyTo = { email: replyMatch ? replyMatch[1].trim() : String(replyTo).trim() };
+  }
+
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY.trim(),
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.message || `Brevo HTTP ${res.status}`);
+  }
+  return { messageId: data.messageId || 'brevo-ok', provider: 'brevo' };
+};
+
+const sendViaSmtpWithFallback = async (mailOptions) => {
+  const candidates = getSmtpCandidates();
+  let lastErr = null;
+
+  for (let i = 0; i < candidates.length; i += 1) {
+    const config = candidates[i];
+    const transporter = nodemailer.createTransport(config);
+    try {
+      const info = await transporter.sendMail(mailOptions);
+      transporter.close();
+      return { messageId: info.messageId, provider: 'smtp', port: config.port };
+    } catch (err) {
+      transporter.close();
+      lastErr = err;
+      if (!isRetryableSmtpError(err) || i === candidates.length - 1) {
+        throw err;
+      }
+      console.warn(`⚠️  SMTP attempt on ${config.host}:${config.port} failed (${err.message}); retrying fallback port...`);
+    }
+  }
+  throw lastErr || new Error('SMTP delivery failed');
+};
+
+const dispatchMail = async (options) => {
+  const provider = getActiveProvider();
+  emailDiagnostics.provider = provider;
+  emailDiagnostics.configured = provider !== 'simulated';
+
+  if (provider === 'resend') {
+    const res = await sendViaResend(options);
+    emailDiagnostics.verified = true;
+    emailDiagnostics.lastCheckedAt = new Date().toISOString();
+    emailDiagnostics.lastError = null;
+    return res;
+  }
+
+  if (provider === 'brevo') {
+    const res = await sendViaBrevo(options);
+    emailDiagnostics.verified = true;
+    emailDiagnostics.lastCheckedAt = new Date().toISOString();
+    emailDiagnostics.lastError = null;
+    return res;
+  }
+
+  if (provider === 'smtp') {
+    try {
+      const res = await sendViaSmtpWithFallback(options);
+      emailDiagnostics.verified = true;
+      emailDiagnostics.lastCheckedAt = new Date().toISOString();
+      emailDiagnostics.lastError = null;
+      return res;
+    } catch (err) {
+      emailDiagnostics.verified = false;
+      emailDiagnostics.lastCheckedAt = new Date().toISOString();
+      emailDiagnostics.lastError = err.message;
+      throw err;
+    }
+  }
+
+  console.warn('⚠️  Real email delivery is NOT configured (missing SMTP_USER/SMTP_PASS, RESEND_API_KEY, or BREVO_API_KEY). Logging simulated email instead.');
+  console.log(`
 =========================================
 📩 [SIMULATED EMAIL DISPATCHED]
 To: ${options.to}
 From: ${options.from}
 Reply-To: ${options.replyTo}
 Subject: ${options.subject}
-Message Body:
------------------------------------------
-${options.text || options.html}
 =========================================
-      `);
-      return { messageId: 'mock-id-' + Date.now() };
-    }
-  };
+  `);
+  emailDiagnostics.verified = false;
+  emailDiagnostics.lastCheckedAt = new Date().toISOString();
+  emailDiagnostics.lastError = 'No live email credentials configured';
+  return { messageId: `mock-id-${Date.now()}`, provider: 'simulated', simulated: true };
 };
 
-const mailTransporter = configureTransporter();
+const verifyEmailTransport = async () => {
+  const provider = getActiveProvider();
+  emailDiagnostics.provider = provider;
+  emailDiagnostics.configured = provider !== 'simulated';
+  emailDiagnostics.lastCheckedAt = new Date().toISOString();
 
-// Sender Identity
-const SENDER_NAME = 'Shree Chamunda Associates';
-const getSenderEmail = () => `"${SENDER_NAME}" <${process.env.SENDER_EMAIL || process.env.ADMIN_EMAIL || 'shreechamundaassociates0905@gmail.com'}>`;
-const getSecuritySenderEmail = () => `"Shree Chamunda Security" <${process.env.SENDER_EMAIL || process.env.ADMIN_EMAIL || 'shreechamundaassociates0905@gmail.com'}>`;
-const getAdminEmail = () => process.env.ADMIN_EMAIL || 'shreechamundaassociates0905@gmail.com';
+  if (provider === 'resend' || provider === 'brevo') {
+    emailDiagnostics.verified = true;
+    emailDiagnostics.lastError = null;
+    console.log(`✅ Email service active via HTTPS API provider: ${provider.toUpperCase()}`);
+    return emailDiagnostics;
+  }
+
+  if (provider === 'simulated') {
+    emailDiagnostics.verified = false;
+    emailDiagnostics.lastError = 'Missing SMTP_USER/SMTP_PASS, RESEND_API_KEY, or BREVO_API_KEY';
+    console.warn('⚠️  Email service running in SIMULATED console mode — configure real SMTP or RESEND_API_KEY / BREVO_API_KEY to send live emails.');
+    return emailDiagnostics;
+  }
+
+  const candidates = getSmtpCandidates();
+  for (let i = 0; i < candidates.length; i += 1) {
+    const config = candidates[i];
+    const transporter = nodemailer.createTransport(config);
+    try {
+      await transporter.verify();
+      transporter.close();
+      emailDiagnostics.verified = true;
+      emailDiagnostics.lastError = null;
+      console.log(`✅ SMTP Mail Transporter verified & active (${config.host}:${config.port})`);
+      return emailDiagnostics;
+    } catch (err) {
+      transporter.close();
+      emailDiagnostics.verified = false;
+      emailDiagnostics.lastError = `${config.host}:${config.port} -> ${err.message}`;
+      if (!isRetryableSmtpError(err) || i === candidates.length - 1) {
+        console.error(`⚠️  SMTP Transporter Verification Failed (${config.host}:${config.port}): ${err.message}`);
+        return emailDiagnostics;
+      }
+    }
+  }
+  return emailDiagnostics;
+};
+
+verifyEmailTransport();
 
 /**
  * Unified Notification Service
  */
 const notificationService = {
   getVapidPublicKey: () => vapidKeys.publicKey,
+  getEmailDiagnostics: () => ({ ...emailDiagnostics }),
+  verifyEmailTransport,
 
   /**
    * Broadcast a real-time event to connected clients (or specific room) via Socket.io
@@ -141,13 +353,26 @@ const notificationService = {
    * 1. High-Priority Alert to Admin with direct "Reply-To: Client Email" and quick action buttons.
    * 2. Branded Confirmation Receipt to the Client with company contact details and inquiry reference.
    */
-  sendEmails: async ({ _id, name, email, phone, message, service, createdAt }) => {
+  sendEmails: async ({ _id, name, email, phone, message, service, createdAt, isConsultation = false }) => {
+    const provider = getActiveProvider();
     try {
+      if (!email) {
+        return {
+          adminSent: false,
+          clientSent: false,
+          provider,
+          simulated: provider === 'simulated',
+          mode: provider,
+          error: 'Client email is missing',
+        };
+      }
+
+      const headerClientName = sanitizeHeaderName(name, 'Client Lead');
       const safeName = escapeHtml(name || 'Valued Client');
       const safeEmail = escapeHtml(email || '');
       const safePhone = escapeHtml(phone || 'Not provided');
       const safeMessage = escapeHtml(message || 'No message details provided');
-      const safeService = escapeHtml(service || 'General Tax & Compliance Consultation');
+      const safeService = escapeHtml(service || (isConsultation ? '1-on-1 Advisory Consultation' : 'General Tax & Compliance Consultation'));
       const refNumber = _id ? _id.toString().slice(-6).toUpperCase() : Date.now().toString().slice(-6);
       const timestamp = (createdAt ? new Date(createdAt) : new Date()).toLocaleString('en-IN', {
         timeZone: 'Asia/Kolkata',
@@ -449,9 +674,9 @@ Shree Chamunda Associates Administrative Dispatch
       const clientText = `
 Dear ${name},
 
-Thank you for connecting with Shree Chamunda Associates (SCA)!
+Confirmation: You have successfully sent your ${isConsultation ? 'consultation request' : 'inquiry'} to Shree Chamunda Associates (SCA)!
 
-We sincerely appreciate your interest and trust in our firm. We have successfully registered your inquiry regarding "${service || 'Tax & Financial Consultation'}". Your reference tracking number is #${refNumber}.
+We sincerely appreciate your interest and trust in our firm. We have successfully registered your ${isConsultation ? 'consultation request' : 'inquiry'} regarding "${service || 'Tax & Financial Consultation'}". Your reference tracking number is #${refNumber}.
 
 SUMMARY OF YOUR INQUIRY:
 - Service: ${service || 'General Consultation'}
@@ -526,10 +751,10 @@ Tax & Financial Consultancy Firm
               </div>
 
               <h2 style="color: #0f172a; margin: 0 0 6px; font-size: 22px; font-weight: 800;">
-                Thank You for Connecting with SCA!
+                Successfully Sent to Shree Chamunda Associates
               </h2>
               <p style="color: #15803d; font-weight: 700; font-size: 13.5px; margin: 0 0 16px; text-transform: uppercase; letter-spacing: 0.5px;">
-                Your Inquiry Has Been Registered Successfully
+                Your ${isConsultation ? 'Consultation Request' : 'Inquiry'} Confirmation Receipt
               </p>
 
               <p style="color: #64748b; margin: 0 0 22px; font-size: 14px;">
@@ -541,7 +766,7 @@ Tax & Financial Consultancy Firm
                   Dear ${safeName},
                 </p>
                 <p style="margin: 0; color: #334155; font-size: 14px; line-height: 1.65;">
-                  Thank you for reaching out and choosing <strong>Shree Chamunda Associates (SCA)</strong> for your tax advisory and financial planning needs. We have successfully logged your inquiry regarding <strong style="color: #071324;">${safeService}</strong>. Our senior tax consultants and advisors are currently reviewing your specifications and will connect with you within 24 business hours.
+                  You have successfully sent your ${isConsultation ? 'consultation request' : 'inquiry'} to <strong>Shree Chamunda Associates (SCA)</strong> regarding <strong style="color: #071324;">${safeService}</strong>. Our senior tax consultants and advisors are currently reviewing your details and will connect with you within 24 business hours.
                 </p>
               </div>
 
@@ -621,7 +846,7 @@ Tax & Financial Consultancy Firm
                       📞 +91 95109 84735
                     </div>
                     <div style="font-size: 12px; color: #94a3b8;">
-                      Mon - Sat: 9:00 AM - 7:00 PM IST &bull; Ahmedabad, Gujarat
+                      Mon - Sat: 10:00 AM - 7:00 PM IST &bull; Ahmedabad, Gujarat
                     </div>
                   </td>
                   <td align="right" valign="middle">
@@ -664,39 +889,100 @@ Tax & Financial Consultancy Firm
 
       // Dispatch Both Emails concurrently with clean error boundaries
       const [adminResult, clientResult] = await Promise.allSettled([
-        mailTransporter.sendMail({
-          from: `"${safeName} [Client Lead]" <${process.env.SMTP_USER || 'shreechamundaassociates0905@gmail.com'}>`,
+        dispatchMail({
+          from: getSenderEmail(`${headerClientName} [Client Lead]`),
           to: adminTo,
-          replyTo: `"${safeName}" <${safeEmail}>`,
-          subject: `[New Lead: ${safeName}] ${safeService} [#${refNumber}]`,
+          replyTo: `"${headerClientName}" <${email.trim()}>`,
+          subject: `[New ${isConsultation ? 'Consultation' : 'Lead'}: ${headerClientName}] ${sanitizeHeaderName(service || 'Tax Advisory', 'Tax Advisory')} [#${refNumber}]`,
           text: adminText,
           html: adminHtml,
         }),
-        mailTransporter.sendMail({
+        dispatchMail({
           from: senderFrom,
-          to: email,
+          to: email.trim(),
           replyTo: adminTo,
-          subject: `Thank You for Connecting with Shree Chamunda Associates (SCA) [#${refNumber}]`,
+          subject: `Confirmation: Successfully Sent Inquiry to Shree Chamunda Associates (SCA) [#${refNumber}]`,
           text: clientText,
           html: clientHtml,
         })
       ]);
 
-      if (adminResult.status === 'fulfilled') {
-        console.log(`✅ Admin inquiry alert delivered to: ${adminTo}`);
-      } else {
-        console.error(`❌ Admin inquiry alert failed:`, adminResult.reason?.message || adminResult.reason);
+      const adminSent = adminResult.status === 'fulfilled' && !adminResult.value?.simulated;
+      const clientSent = clientResult.status === 'fulfilled' && !clientResult.value?.simulated;
+      const simulated =
+        (adminResult.status === 'fulfilled' && Boolean(adminResult.value?.simulated)) ||
+        (clientResult.status === 'fulfilled' && Boolean(clientResult.value?.simulated));
+      const adminError = adminResult.status === 'rejected' ? (adminResult.reason?.message || String(adminResult.reason)) : null;
+      const clientError = clientResult.status === 'rejected' ? (clientResult.reason?.message || String(clientResult.reason)) : null;
+
+      if (adminResult.status === 'fulfilled' && !simulated) {
+        console.log(`✅ Admin inquiry alert delivered to: ${adminTo} (${adminResult.value.provider})`);
+      } else if (adminError) {
+        console.error(`❌ Admin inquiry alert failed (${adminTo}):`, adminError);
       }
 
-      if (clientResult.status === 'fulfilled') {
-        console.log(`✅ Client confirmation receipt delivered to: ${email}`);
-      } else {
-        console.error(`❌ Client confirmation receipt failed:`, clientResult.reason?.message || clientResult.reason);
+      if (clientResult.status === 'fulfilled' && !simulated) {
+        console.log(`✅ Client confirmation receipt delivered to: ${email} (${clientResult.value.provider})`);
+      } else if (clientError) {
+        console.error(`❌ Client confirmation receipt failed (${email}):`, clientError);
       }
 
+      return {
+        adminSent,
+        clientSent,
+        simulated,
+        mode: simulated ? 'simulated' : (adminSent || clientSent ? getActiveProvider() : 'failed'),
+        provider: getActiveProvider(),
+        adminError,
+        clientError,
+      };
     } catch (err) {
       console.error('❌ Critical failure in sendEmails notification service:', err);
+      return {
+        adminSent: false,
+        clientSent: false,
+        simulated: false,
+        mode: 'failed',
+        provider,
+        adminError: err.message,
+        clientError: err.message,
+      };
     }
+  },
+
+  /**
+   * Dispatch admin alert + client confirmation when a consultation slot is booked
+   */
+  sendConsultationEmails: async (booking) => {
+    const formattedDate = booking.date
+      ? new Date(booking.date).toLocaleDateString('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : 'Scheduled Date';
+
+    const messageSummary = [
+      'CONSULTATION SLOT RESERVATION',
+      `Requested Date: ${formattedDate}`,
+      `Time Slot: ${booking.timeSlot} (IST)`,
+      `Service Domain: ${booking.serviceType}`,
+      '',
+      `Agenda / Notes: ${booking.notes || 'Standard advisory session'}`,
+    ].join('\n');
+
+    return notificationService.sendEmails({
+      _id: booking._id,
+      name: booking.name,
+      email: booking.email,
+      phone: booking.phone,
+      service: `1-on-1 Consultation: ${booking.serviceType} (${formattedDate}, ${booking.timeSlot})`,
+      message: messageSummary,
+      createdAt: booking.createdAt,
+      isConsultation: true,
+    });
   },
 
   /**
@@ -768,7 +1054,7 @@ Shree Chamunda Associates Security Team
 </html>
         `.trim();
 
-        await mailTransporter.sendMail({
+        await dispatchMail({
           from: senderFrom,
           to: target,
           replyTo: adminEmail,
@@ -858,7 +1144,7 @@ Shree Chamunda Associates
 </html>
         `.trim();
 
-        await mailTransporter.sendMail({
+        await dispatchMail({
           from: senderFrom,
           to: email,
           replyTo: adminEmail,
@@ -952,7 +1238,7 @@ Shree Chamunda Associates Security Team
 </html>
         `.trim();
 
-        await mailTransporter.sendMail({
+        await dispatchMail({
           from: senderFrom,
           to: email,
           replyTo: adminEmail,
@@ -1022,11 +1308,12 @@ ${textMessage}
   },
 
   /**
-   * Dispatch push notifications to all subscribed browsers
+   * Dispatch push notifications to targeted subscriptions (defaults to admin subscribers only)
    */
   sendPushNotification: async (title, body, options = {}) => {
     try {
-      const subscriptions = await PushSubscription.find({});
+      const filter = options.filter || { role: 'admin' };
+      const subscriptions = await PushSubscription.find(filter);
       if (subscriptions.length === 0) return;
 
       const payload = JSON.stringify({

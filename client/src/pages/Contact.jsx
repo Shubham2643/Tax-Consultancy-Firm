@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ContactForm from '../components/ContactForm';
 import { useSiteContext } from '../context/SiteContext';
+import useSEO from '../hooks/useSEO';
 import './Contact.css';
 
 const CONSULTATION_FAQS = [
@@ -33,6 +34,10 @@ const CONSULTATION_FAQS = [
 ];
 
 const Contact = () => {
+  useSEO({
+    title: 'Contact & Partner Advisory Consultation | Shree Chamunda Associates',
+    description: 'Schedule a 1-on-1 statutory tax, GST scrutiny, or corporate incorporation consultation with Shree Chamunda Associates in Nikol, Ahmedabad.',
+  });
   const { settings, loading: settingsLoading } = useSiteContext();
   const faqs = CONSULTATION_FAQS;
 
@@ -117,7 +122,7 @@ const Contact = () => {
       'TEL;TYPE=WORK,VOICE:+919510984735',
       'EMAIL;TYPE=WORK:shreechamundaassociates0905@gmail.com',
       'ADR;TYPE=WORK:;;612,Hill Town Square, MG Road, near Ganesh Opera;Nikol;Ahmedabad;Gujarat;380049;India',
-      'URL:https://shreechamundaassociates.com',
+      'URL:https://shreechamundaassociates.onrender.com',
       'NOTE:Direct Tax, GST Scrutiny Defense, Statutory Audits & Turnkey Incorporation',
       'END:VCARD',
     ].join('\n');
@@ -950,17 +955,21 @@ const Contact = () => {
                 <div
                   key={faq._id || idx}
                   className={`faq-accordion-card ${isOpen ? 'open' : ''}`}
-                  onClick={() => toggleFaq(idx)}
                 >
-                  <div className="faq-question-bar">
+                  <button
+                    type="button"
+                    className="faq-question-bar"
+                    onClick={() => toggleFaq(idx)}
+                    aria-expanded={isOpen}
+                  >
                     <div className="faq-title-group">
                       <span className="faq-number-badge">{faqNum}</span>
                       <h3>{faq.question}</h3>
                     </div>
-                    <div className="faq-chevron-icon">
+                    <div className="faq-chevron-icon" aria-hidden="true">
                       <i className={`fas fa-chevron-${isOpen ? 'up' : 'down'}`}></i>
                     </div>
-                  </div>
+                  </button>
                   {isOpen && (
                     <div className="faq-answer-pane fade-in">
                       <p>{faq.answer}</p>

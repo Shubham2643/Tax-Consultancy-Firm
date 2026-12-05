@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getBlogs } from '../api';
+import { getBlogs, subscribeNewsletter } from '../api';
 import useFetch from '../hooks/useFetch';
 import useSEO from '../hooks/useSEO';
 import './Blog.css';
@@ -64,6 +64,8 @@ const Blog = () => {
   const [openingBlogId, setOpeningBlogId] = useState(null);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
+  const [newsletterError, setNewsletterError] = useState('');
 
   const [bookmarks, setBookmarks] = useState(() => {
     try {
@@ -117,14 +119,20 @@ const Blog = () => {
     localStorage.setItem('saved_blogs', JSON.stringify(updated));
   };
 
-  const handleNewsletterSubmit = (e) => {
+  const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
-    if (!newsletterEmail || !newsletterEmail.includes('@')) return;
-    setNewsletterSubmitted(true);
-    setTimeout(() => {
-      setNewsletterEmail('');
-      setNewsletterSubmitted(false);
-    }, 4500);
+    const cleanEmail = newsletterEmail.trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) return;
+    setNewsletterError('');
+    setNewsletterSubmitting(true);
+    try {
+      await subscribeNewsletter(cleanEmail);
+      setNewsletterSubmitted(true);
+    } catch (err) {
+      setNewsletterError(err.response?.data?.message || 'Subscription failed. Please verify your email and try again.');
+    } finally {
+      setNewsletterSubmitting(false);
+    }
   };
 
   const filteredBlogs = blogs.filter((blog) => {
@@ -702,11 +710,17 @@ const Blog = () => {
                         />
                       </div>
 
-                      <button type="submit" className="btn-newsletter-submit">
+                      <button type="submit" className="btn-newsletter-submit" disabled={newsletterSubmitting}>
                         <span className="btn-shine"></span>
-                        <span className="btn-text">Join Executive Dispatch</span>
-                        <i className="fas fa-arrow-right"></i>
+                        <span className="btn-text">{newsletterSubmitting ? 'Subscribing...' : 'Join Executive Dispatch'}</span>
+                        <i className={`fas ${newsletterSubmitting ? 'fa-spinner fa-spin' : 'fa-arrow-right'}`}></i>
                       </button>
+
+                      {newsletterError && (
+                        <p className="newsletter-error-msg" style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '8px' }}>
+                          {newsletterError}
+                        </p>
+                      )}
 
                       <div className="newsletter-security-note">
                         <i className="fas fa-lock"></i>

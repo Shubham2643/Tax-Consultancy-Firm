@@ -1,6 +1,12 @@
+import useSEO from '../hooks/useSEO';
 import './LegalPages.css';
 
 const RefundPolicy = () => {
+  useSEO({
+    title: 'Refund & Cancellation Policy | Shree Chamunda Associates',
+    description: 'Transparent cancellation windows, government fee rules, and refund timelines for Shree Chamunda Associates.',
+  });
+
   return (
     <div className="legal-page fade-in">
       <div className="legal-hero">
@@ -63,7 +69,7 @@ const RefundPolicy = () => {
             <section id="processing-time" className="legal-section-block">
               <h2>4. Refund Processing & Timelines</h2>
               <p>
-                Approved refund amounts will be credited back to the client\'s original bank account or source of payment.
+                Approved refund amounts will be credited back to the client's original bank account or source of payment.
               </p>
               <p>
                 Standard refund processing takes <strong>7 to 10 working days</strong> from the date of refund approval.

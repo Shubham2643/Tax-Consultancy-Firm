@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import ComplianceTicker from './components/ComplianceTicker';
+import { dispatchSocketSync } from './utils/realtimeSync';
 import './App.css';
 
 // Dynamically split pages to optimize initial bundle load
@@ -65,40 +66,30 @@ function App() {
       }, 4500);
     };
 
-    socket.on('inquiry_received', (data) => {
-      addToast(data.message);
-    });
+    const SOCKET_EVENT_TOASTS = {
+      inquiry_received: (data) => data?.message,
+      inquiry_updated: (data) => data?.message,
+      inquiry_status_changed: (inq) => `Filing status updated to "${inq.status}" for ${inq.service || 'General Inquiry'}`,
+      inquiry_deleted: () => null,
+      inquiry_comment_added: () => 'New comment reply posted on inquiry discussion thread.',
+      invoice_created: (inv) => `A new invoice (${inv.invoiceNumber}) of ₹${inv.amount} has been generated.`,
+      invoice_paid: (inv) => `Invoice #${inv.invoiceNumber} (₹${inv.amount}) marked as Paid.`,
+      invoice_deleted: () => null,
+      consultation_booked: (booking) => `New consultation session requested for ${booking.serviceType}.`,
+      consultation_updated: () => null,
+      consultation_status_changed: (booking) => `Appointment slot status updated to "${booking.status}" on ${new Date(booking.date).toLocaleDateString('en-IN')}`,
+      document_uploaded: (doc) => `New client document uploaded: "${doc.originalName || doc.fileName}"`,
+      document_updated: () => null,
+      document_status_changed: (doc) => `Document "${doc.originalName || doc.fileName}" has been ${doc.status} by auditor.`,
+      document_deleted: () => null,
+    };
 
-    socket.on('inquiry_updated', (data) => {
-      addToast(data.message);
-    });
-
-    socket.on('inquiry_status_changed', (inq) => {
-      addToast(`Filing status updated to "${inq.status}" for ${inq.service || 'General Inquiry'}`);
-    });
-
-    socket.on('inquiry_comment_added', () => {
-      addToast(`New comment reply posted on inquiry discussion thread.`);
-    });
-
-    socket.on('invoice_created', (inv) => {
-      addToast(`A new invoice (${inv.invoiceNumber}) of ₹${inv.amount} has been generated.`);
-    });
-
-    socket.on('consultation_booked', (booking) => {
-      addToast(`New consultation session requested for ${booking.serviceType}.`);
-    });
-
-    socket.on('consultation_status_changed', (booking) => {
-      addToast(`Appointment slot status updated to "${booking.status}" on ${new Date(booking.date).toLocaleDateString('en-IN')}`);
-    });
-
-    socket.on('document_status_changed', (doc) => {
-      addToast(`Document "${doc.originalName || doc.fileName}" has been ${doc.status} by auditor.`);
-    });
-
-    socket.on('invoice_paid', (inv) => {
-      addToast(`Invoice #${inv.invoiceNumber} (₹${inv.amount}) marked as Paid.`);
+    Object.entries(SOCKET_EVENT_TOASTS).forEach(([eventName, formatToast]) => {
+      socket.on(eventName, (payload) => {
+        dispatchSocketSync(eventName, payload);
+        const toastMsg = formatToast(payload);
+        if (toastMsg) addToast(toastMsg);
+      });
     });
 
     return () => {

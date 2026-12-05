@@ -696,10 +696,11 @@ const Pricing = () => {
 
       if (dbMatch && typeof dbMatch.price === 'number') {
         const annual =
-          tier.id === 'starter' ? 2499 :
-          tier.id === 'growth' ? 4999 :
-          tier.id === 'cfo' ? 20999 :
-          dbMatch.price;
+          tier.isOneTime
+            ? dbMatch.price
+            : dbMatch.price === tier.priceMonthly
+              ? tier.priceAnnual
+              : Math.round(dbMatch.price * 0.82);
 
         return {
           ...tier,
@@ -864,22 +865,28 @@ const Pricing = () => {
     const price = isAnnual ? tier.priceAnnual : tier.priceMonthly;
     const periodLabel = isAnnual ? 'mo (billed annually)' : tier.isOneTime ? 'one-time' : 'mo';
     const text = `Hello Shree Chamunda Associates, I would like to consult regarding the ${tier.name} (₹${price.toLocaleString('en-IN')}/${periodLabel}) for our statutory compliance mandate.`;
-    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleQuoteSubmit = async (e) => {
     e.preventDefault();
     setQuoteStatus({ loading: true, success: false, error: null });
+    const submittedEmail = quoteForm.email;
     try {
-      await submitContact({
+      const res = await submitContact({
         name: quoteForm.name,
         email: quoteForm.email,
         phone: quoteForm.phone,
-        subject: `Corporate Retainer Mandate Request: ${quoteForm.planInterest} (${quoteForm.company})`,
+        service: quoteForm.planInterest,
         message: `Entity Name: ${quoteForm.company}\nPlan Mandate: ${quoteForm.planInterest}\nMonthly Invoice Volume: ${quoteForm.monthlyInvoices}\nAccounting Software: ${quoteForm.accountingSoftware}\nSpecific Requirements: ${quoteForm.notes}`,
-        serviceInterest: quoteForm.planInterest,
       });
-      setQuoteStatus({ loading: false, success: true, error: null });
+      setQuoteStatus({
+        loading: false,
+        success: true,
+        error: null,
+        emailSent: Boolean(res?.emailStatus?.clientSent),
+        submittedEmail,
+      });
       setQuoteForm({
         name: '',
         company: '',
@@ -1021,7 +1028,7 @@ const Pricing = () => {
       </section>
 
       {/* 2. STATUTORY RETAINER TIERS CARDS */}
-      <main className="pricing-content-wrap">
+      <section className="pricing-content-wrap">
         <div className="section-header-centered">
           <div className="pricing-section-pill">
             <i className="fa-solid fa-layer-group"></i>
@@ -1164,7 +1171,7 @@ const Pricing = () => {
             );
           })}
         </div>
-      </main>
+      </section>
 
       {/* 3. INTERACTIVE RETAINER SCOPE & VOLUME ESTIMATOR */}
       <section className="pricing-content-wrap estimator-section-container" aria-labelledby="scope-estimator-heading">
@@ -1901,8 +1908,12 @@ const Pricing = () => {
                 <div className="success-quote-banner" role="status">
                   <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
                   <div>
-                    <strong>Mandate Request Successfully Received!</strong>
-                    <p>Our Senior Partner has received your submission and will contact your office within 4 business hours.</p>
+                    <strong>You Have Successfully Sent Your Inquiry to Shree Chamunda Associates!</strong>
+                    <p>
+                      {quoteStatus.emailSent && quoteStatus.submittedEmail
+                        ? `A confirmation email has been sent to ${quoteStatus.submittedEmail}. Our Senior Partner has received your request and will contact your office within 4 business hours.`
+                        : 'Our Senior Partner has received your submission and will contact your office within 4 business hours.'}
+                    </p>
                   </div>
                 </div>
               )}

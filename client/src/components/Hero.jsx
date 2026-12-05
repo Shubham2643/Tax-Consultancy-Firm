@@ -181,7 +181,7 @@ const Hero = () => {
                 </div>
                 <div className="proof-caption-row">
                   <span className="proof-caption">
-                    Trusted by <strong>200+ Retained Enterprises</strong> across Gujarat
+                    Trusted by <strong>250+ Retained Enterprises</strong> across Gujarat
                   </span>
                 </div>
               </div>
@@ -281,7 +281,7 @@ const Hero = () => {
                   id: 'retainers',
                   tone: 'gold',
                   icon: 'fa-solid fa-building-columns',
-                  num: '200+',
+                  num: '250+',
                   unit: 'Entities',
                   label: 'CORPORATE RETAINERS',
                 },

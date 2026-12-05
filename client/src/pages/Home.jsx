@@ -4,8 +4,13 @@ import TrustSection from '../components/TrustSection';
 import ServicesSection from '../components/ServicesSection';
 import FeaturesSection from '../components/FeaturesSection';
 import PricingSection from '../components/PricingSection';
+import useSEO from '../hooks/useSEO';
 
 const Home = () => {
+  useSEO({
+    title: 'Shree Chamunda Associates | Tax Consultancy Firm & Corporate Advisory',
+    description: 'Premier Tax Consultancy & Corporate Advisory Firm in Ahmedabad, Gujarat. Expert GST filings, Income Tax planning, Company Registration, and Bookkeeping.',
+  });
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   const handleSelectCategory = (category) => {

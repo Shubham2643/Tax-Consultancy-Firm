@@ -101,7 +101,7 @@ const Login = () => {
     try {
       const res = await requestPasswordResetOtp({ target: resetTarget.trim() });
       if (res.success) {
-        setInfoMessage('Verification code successfully dispatched!');
+        setInfoMessage('If an eligible account matches those details, a 6-digit verification code has been dispatched.');
         setViewMode('otp_verify');
       }
     } catch (err) {
@@ -195,7 +195,11 @@ const Login = () => {
   const handleGoogleLogin = () => {
     const redirectUri = `${window.location.origin}/auth/google/callback`;
     if (isDemoKey(oauthConfig.googleClientId)) {
-      window.location.href = `/auth/google/callback?code=demo_mode`;
+      if (oauthConfig.demoEnabled) {
+        window.location.href = `/auth/google/callback?code=demo_mode`;
+      } else {
+        setError('Google Sign-In is not configured on this server. Please sign in with your registered email and password.');
+      }
     } else {
       window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${oauthConfig.googleClientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=email%20profile&prompt=select_account`;
     }
@@ -227,7 +231,7 @@ const Login = () => {
       </header>
 
       {/* Center Auth Card */}
-      <main className="auth-center-container">
+      <div className="auth-center-container">
         <div className="section-top-accent-line" aria-hidden="true"></div>
         <div className="auth-card-box">
           
@@ -485,7 +489,7 @@ const Login = () => {
           </div>
 
         </div>
-      </main>
+      </div>
     </div>
   );
 };

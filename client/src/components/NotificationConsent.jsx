@@ -81,8 +81,13 @@ const NotificationConsent = () => {
         applicationServerKey: convertedKey
       });
 
-      // Save subscription payload in backend MongoDB database
-      await axios.post(`${API_BASE_URL}/notifications/subscribe`, subscription);
+      // Save subscription payload in backend MongoDB database (with auth token if logged in)
+      const token = localStorage.getItem('authToken');
+      await axios.post(
+        `${API_BASE_URL}/notifications/subscribe`,
+        subscription,
+        token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+      );
       console.log('✅ Subscription saved successfully in database');
 
       sessionStorage.setItem('push_consent_dismissed', 'true');

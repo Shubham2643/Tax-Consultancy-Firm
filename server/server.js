@@ -28,6 +28,7 @@ const consultationRoutes = require('./routes/consultationRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 // Allowed origins for CORS
@@ -106,6 +107,15 @@ const contactLimiter = rateLimit({
   message: { success: false, message: 'Too many submissions, please try again later.' },
 });
 
+// Strict rate limiter for consultation booking — 10 per minute
+const consultationLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many booking attempts, please try again later.' },
+});
+
 app.use(globalLimiter);
 
 // CORS
@@ -120,13 +130,16 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
-app.use(express.json({
-  limit: '15mb',
-  verify: (req, res, buf) => {
-    req.rawBody = buf;
-  }
-}));
-app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+const captureRawBody = (req, res, buf) => {
+  req.rawBody = buf;
+};
+const largeJsonParser = express.json({ limit: '15mb', verify: captureRawBody });
+const defaultJsonParser = express.json({ limit: '1mb', verify: captureRawBody });
+
+app.use(['/api/portal', '/api/admin'], largeJsonParser);
+app.use(['/api/portal', '/api/admin'], express.urlencoded({ extended: true, limit: '15mb' }));
+app.use(defaultJsonParser);
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Inject Socket.io into the request context
 app.use((req, res, next) => {
@@ -187,6 +200,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/consultations/book', consultationLimiter);
 app.use('/api/consultations', consultationRoutes);
 app.use('/api/portal/payments', paymentRoutes);
 
@@ -209,11 +223,13 @@ app.get('/', (req, res) => {
 // Health check
 app.get('/api/health', (req, res) => {
   const mongoose = require('mongoose');
+  const notificationService = require('./services/notificationService');
   const dbState = mongoose.connection.readyState;
   const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   res.json({
     status: dbState === 1 ? 'OK' : 'DEGRADED',
     database: states[dbState] || 'unknown',
+    email: notificationService.getEmailDiagnostics(),
     port: PORT,
     timestamp: new Date().toISOString()
   });

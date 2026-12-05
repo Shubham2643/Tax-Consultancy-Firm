@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSiteContext } from '../context/SiteContext';
+import useSEO from '../hooks/useSEO';
 import './About.css';
 
 const About = () => {
+  useSEO({
+    title: 'About Our Practice Chambers | Shree Chamunda Associates',
+    description: 'Learn about Shree Chamunda Associates in Nikol, Ahmedabad — partner-led direct tax, GST scrutiny defense, and corporate ROC compliance chambers.',
+  });
   const { settings } = useSiteContext();
   const navigate = useNavigate();
   const [activeCompareTab, setActiveCompareTab] = useState('traditional'); // 'traditional' | 'big4'
@@ -656,7 +661,7 @@ const About = () => {
 
   const handleWhatsAppConsult = () => {
     const text = 'Hello Advisory Team, I would like to schedule an in-person advisory session at your Ahmedabad office.';
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

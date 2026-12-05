@@ -82,7 +82,7 @@ const Footer = () => {
 
   const handleWhatsAppConsult = () => {
     const text = 'Hello Advisory Team, I would like to consult regarding statutory compliance, scrutiny defense & corporate advisory services.';
-    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

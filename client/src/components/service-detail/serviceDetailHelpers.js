@@ -365,11 +365,21 @@ export function printChecklistDocument(title, docs, docReadiness) {
     return;
   }
 
+  const escapeHtml = (value) =>
+    String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const safeTitle = escapeHtml(title);
+
   printWin.document.write(`
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Compliance Document Checklist - ${title} - Shree Chamunda Associates</title>
+      <title>Compliance Document Checklist - ${safeTitle} - Shree Chamunda Associates</title>
       <style>
         @page { size: A4 portrait; margin: 16mm; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #071324; margin: 0; padding: 24px; line-height: 1.5; }
@@ -402,7 +412,7 @@ export function printChecklistDocument(title, docs, docReadiness) {
         </div>
       </div>
       <span class="doc-badge">Official Statutory Document Verification Docket</span>
-      <h1 class="title">${title}</h1>
+      <h1 class="title">${safeTitle}</h1>
       <p class="lead">Please assemble the following mandatory statutory KYC and entity records for portal filing. Digital scans may be submitted directly or presented at our Nikol Chambers.</p>
       <table>
         <thead>
@@ -419,7 +429,7 @@ export function printChecklistDocument(title, docs, docReadiness) {
             <tr>
               <td style="text-align: center;"><span class="box ${docReadiness[doc] ? 'checked' : ''}">${docReadiness[doc] ? '&#10003;' : ''}</span></td>
               <td style="color: #64748b; font-weight: 600;">${idx + 1}</td>
-              <td><strong>${doc}</strong></td>
+              <td><strong>${escapeHtml(doc)}</strong></td>
               <td style="text-align: center; color: #94a3b8;">[&nbsp;&nbsp;&nbsp;&nbsp;]</td>
               <td style="text-align: center; color: #94a3b8;">[&nbsp;&nbsp;&nbsp;&nbsp;]</td>
             </tr>

@@ -163,14 +163,15 @@ const ServiceDetail = () => {
     setFormStatus({ submitting: true, success: false, error: null });
 
     const readyDocs = Object.keys(docReadiness).filter((d) => docReadiness[d]);
-    const fileInfoText = attachedFile ? `\nAttached KYC Docket: ${attachedFile.name} (${attachedFile.size})` : '';
+    const fileInfoText = attachedFile ? `\nSelected KYC Document (To Share via Client Portal): ${attachedFile.name} (${attachedFile.size})` : '';
     const docsStatusText = readyDocs.length > 0 ? `\nPrepared Documents (${readyDocs.length}): ${readyDocs.join(', ')}` : '';
     const paramDetails = isIncorporation
       ? `\nAuthorized Capital: ${capitalSlab} | Directors: ${directorCount}`
       : `\nTurnover Tier: ${turnoverTier.toUpperCase()} | Frequency: ${filingFrequency.toUpperCase()}`;
 
     try {
-      await submitContact({
+      const submittedToEmail = formData.email;
+      const res = await submitContact({
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
@@ -178,7 +179,13 @@ const ServiceDetail = () => {
         message: `Engagement Mandate: ${service?.title}\nCommercial Entity: ${formData.entityName || 'Proposed / In Setup'}${paramDetails}${docsStatusText}${fileInfoText}\nSpecific Instructions: ${formData.message || 'Standard engagement docket requested'}`,
       });
 
-      setFormStatus({ submitting: false, success: true, error: null });
+      setFormStatus({
+        submitting: false,
+        success: true,
+        error: null,
+        emailSent: Boolean(res?.emailStatus?.clientSent),
+        submittedEmail: submittedToEmail,
+      });
       setFormData({ name: '', email: '', phone: '', entityName: '', message: '' });
       setAttachedFile(null);
     } catch (err) {

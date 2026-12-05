@@ -68,7 +68,7 @@ const STATUTORY_DEADLINES = [
       'Establishments employing 20+ persons (PF) or 10+ persons (ESIC) paying wages up to ₹21,000.',
     consequence:
       'Damages under Section 14B up to 25% p.a. + penal interest under Section 7Q. Non-deposit of employee share violates statutory trust rules.',
-    actionUrl: '/services/pf-&-esic-return',
+    actionUrl: '/services/pf-and-esic-return',
     actionText: 'Payroll Advisory',
   },
   {
@@ -692,7 +692,7 @@ const ComplianceCalendar = () => {
       {/* ============================================================
           2. 2-TIER EXECUTIVE CONTROL DECK & DUE-DATE LEDGER
           ============================================================ */}
-      <main className="container cal-main-container">
+      <div className="container cal-main-container">
         <section className="cal-control-deck" aria-label="Filter Statutory Deadlines">
           {/* Tier 1: Authority Category Tabs & Live Telemetry */}
           <div className="cal-deck-nav-bar">
@@ -1241,7 +1241,7 @@ const ComplianceCalendar = () => {
             </a>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

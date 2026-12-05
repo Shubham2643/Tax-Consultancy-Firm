@@ -1,6 +1,12 @@
+import useSEO from '../hooks/useSEO';
 import './LegalPages.css';
 
 const TermsConditions = () => {
+  useSEO({
+    title: 'Terms & Conditions | Shree Chamunda Associates',
+    description: 'Scope of services, client obligations, fees, liability limits, and governing law for Shree Chamunda Associates.',
+  });
+
   return (
     <div className="legal-page fade-in">
       <div className="legal-hero">

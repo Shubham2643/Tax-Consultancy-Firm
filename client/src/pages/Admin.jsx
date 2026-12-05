@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useSiteContext } from '../context/SiteContext';
 import {
   getAdminStats,
   getAdminInquiries,
@@ -47,12 +48,14 @@ import {
   downloadAdminDocument
 } from '../api';
 import useSEO from '../hooks/useSEO';
+import { subscribeSocketSync, upsertRecord, appendUniqueComment } from '../utils/realtimeSync';
 import './Admin.css';
 
 const Admin = () => {
   useSEO({ title: 'Admin Control Center | Shree Chamunda Associates', description: 'Enterprise management command center for Shree Chamunda Associates' });
   const navigate = useNavigate();
   const { user, loading: authLoading, logout } = useAuth();
+  const { setSettings } = useSiteContext();
   
   // Navigation
   const [tab, setTab] = useState('dashboard');
@@ -159,7 +162,7 @@ const Admin = () => {
   });
 
   const [blogForm, setBlogForm] = useState({
-    title: '', slug: '', category: 'General', excerpt: '', content: '', bannerImage: '', author: 'Admin'
+    title: '', slug: '', category: 'Income Tax', summary: '', content: '', image: '', readTime: '5 min read', tags: '', author: 'Shree Chamunda Associates Tax Editorial'
   });
 
   const [settingsForm, setSettingsForm] = useState({
@@ -241,6 +244,89 @@ const Admin = () => {
     }
   }, [user, loadData]);
 
+  // Real-time table and KPI sync from shared App Socket.io connection
+  useEffect(() => {
+    if (!user || user.role !== 'admin') return;
+
+    const refreshStats = () => {
+      getAdminStats().then((res) => {
+        if (res.success) setStats(res.data);
+      }).catch(() => {});
+    };
+
+    return subscribeSocketSync((event, payload) => {
+      switch (event) {
+        case 'inquiry_received': {
+          const inq = payload?.inquiry || payload;
+          setInquiries((prev) => upsertRecord(prev, inq, { prepend: true }));
+          refreshStats();
+          break;
+        }
+        case 'inquiry_updated':
+        case 'inquiry_status_changed': {
+          const inq = payload?.inquiry || payload;
+          setInquiries((prev) => upsertRecord(prev, inq, { prepend: false }));
+          refreshStats();
+          break;
+        }
+        case 'inquiry_deleted': {
+          if (payload?.inquiryId) {
+            setInquiries((prev) => prev.filter((item) => String(item._id) !== String(payload.inquiryId)));
+            refreshStats();
+          }
+          break;
+        }
+        case 'inquiry_comment_added': {
+          setInquiries((prev) => appendUniqueComment(prev, payload?.inquiryId, payload?.comment));
+          break;
+        }
+        case 'consultation_booked': {
+          setConsultations((prev) => upsertRecord(prev, payload, { prepend: true }));
+          break;
+        }
+        case 'consultation_updated':
+        case 'consultation_status_changed': {
+          setConsultations((prev) => upsertRecord(prev, payload, { prepend: false }));
+          break;
+        }
+        case 'document_uploaded': {
+          setDocuments((prev) => upsertRecord(prev, payload, { prepend: true }));
+          refreshStats();
+          break;
+        }
+        case 'document_updated':
+        case 'document_status_changed': {
+          setDocuments((prev) => upsertRecord(prev, payload, { prepend: false }));
+          refreshStats();
+          break;
+        }
+        case 'document_deleted': {
+          if (payload?.documentId) {
+            setDocuments((prev) => prev.filter((d) => String(d._id) !== String(payload.documentId)));
+            refreshStats();
+          }
+          break;
+        }
+        case 'invoice_created': {
+          setInvoices((prev) => upsertRecord(prev, payload, { prepend: true }));
+          break;
+        }
+        case 'invoice_paid': {
+          setInvoices((prev) => upsertRecord(prev, payload, { prepend: false }));
+          break;
+        }
+        case 'invoice_deleted': {
+          if (payload?.invoiceId) {
+            setInvoices((prev) => prev.filter((inv) => String(inv._id) !== String(payload.invoiceId)));
+          }
+          break;
+        }
+        default:
+          break;
+      }
+    });
+  }, [user]);
+
   // INQUIRIES
   const handleInquiryStatus = async (id, status) => {
     try {
@@ -290,7 +376,7 @@ const Admin = () => {
     try {
       const res = await createInvoice(invoiceForm);
       if (res.success) {
-        setInvoices(prev => [res.data, ...prev]);
+        setInvoices(prev => upsertRecord(prev, res.data, { prepend: true }));
         showToast('success', `Invoice ${res.data.invoiceNumber} created!`);
         setInvoiceModalOpen(false);
         setInvoiceForm({ client: '', amount: '', serviceName: 'GST Registration & Filing', description: '', dueDate: '' });
@@ -581,12 +667,21 @@ const Admin = () => {
     if (item) {
       setEditingItem(item);
       setBlogForm({
-        title: item.title, slug: item.slug, category: item.category, excerpt: item.excerpt,
-        content: item.content, bannerImage: item.bannerImage || '', author: item.author || 'Admin'
+        title: item.title || '',
+        slug: item.slug || '',
+        category: item.category || 'Income Tax',
+        summary: item.summary || item.excerpt || '',
+        content: item.content || '',
+        image: item.image || item.bannerImage || '',
+        readTime: item.readTime || '5 min read',
+        tags: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
+        author: item.author || 'Shree Chamunda Associates Tax Editorial'
       });
     } else {
       setEditingItem(null);
-      setBlogForm({ title: '', slug: '', category: 'General', excerpt: '', content: '', bannerImage: '', author: 'Admin' });
+      setBlogForm({
+        title: '', slug: '', category: 'Income Tax', summary: '', content: '', image: '', readTime: '5 min read', tags: '', author: 'Shree Chamunda Associates Tax Editorial'
+      });
     }
     setModalType('blog');
   };
@@ -594,15 +689,19 @@ const Admin = () => {
   const handleBlogSubmit = async (e) => {
     e.preventDefault();
     setActionLoading(true);
+    const payload = {
+      ...blogForm,
+      tags: blogForm.tags.split(',').map(x => x.trim()).filter(Boolean),
+    };
     try {
       if (editingItem) {
-        const res = await updateBlogPost(editingItem._id, blogForm);
+        const res = await updateBlogPost(editingItem._id, payload);
         if (res.success) {
           setBlogs(prev => prev.map(item => item._id === editingItem._id ? res.data : item));
           showToast('success', 'Article updated');
         }
       } else {
-        const res = await createBlogPost(blogForm);
+        const res = await createBlogPost(payload);
         if (res.success) {
           setBlogs(prev => [...prev, res.data]);
           showToast('success', 'Article published');
@@ -748,6 +847,14 @@ const Admin = () => {
       const res = await updateAdminSettings(settingsForm);
       if (res.success) {
         setSettings(res.data);
+        setSettingsForm({
+          ...res.data,
+          socialLinks: {
+            whatsapp: res.data.socialLinks?.whatsapp || '',
+            instagram: res.data.socialLinks?.instagram || '',
+            facebook: res.data.socialLinks?.facebook || ''
+          }
+        });
         showToast('success', 'Global settings updated successfully');
       }
     } catch {
@@ -1326,7 +1433,7 @@ const Admin = () => {
       {/* ========================================================
           MAIN STAGE: Admin Command Console
           ======================================================== */}
-      <main className="admin-main-panel">
+      <div className="admin-main-panel">
         {/* Modern Top Header Bar */}
         <header className="admin-executive-topbar">
           <div className="admin-topbar-left">
@@ -1344,7 +1451,6 @@ const Admin = () => {
               {tab === 'blogs' && <i className="fas fa-newspaper"></i>}
               {tab === 'pricing' && <i className="fas fa-tags"></i>}
               {tab === 'faqs' && <i className="fas fa-question-circle"></i>}
-              {tab === 'team' && <i className="fas fa-user-tie"></i>}
               {tab === 'features' && <i className="fas fa-star"></i>}
               {tab === 'navmenu' && <i className="fas fa-bars"></i>}
               {tab === 'settings' && <i className="fas fa-sliders-h"></i>}
@@ -1731,8 +1837,8 @@ const Admin = () => {
                                 <td>
                                   <div className="table-card-head">
                                     <div>
-                                      <strong>{doc.user?.name || 'Client'}</strong>
-                                      <span className="table-sub-text">{doc.user?.email || 'N/A'}</span>
+                                      <strong>{doc.userId?.name || doc.user?.name || 'Client'}</strong>
+                                      <span className="table-sub-text">{doc.userId?.email || doc.user?.email || 'N/A'}</span>
                                     </div>
                                     <select
                                       value={doc.status}
@@ -1765,10 +1871,14 @@ const Admin = () => {
                                     placeholder="Add audit review note..."
                                     defaultValue={doc.adminNote || ''}
                                     onBlur={(e) => {
-                                      if (e.target.value !== doc.adminNote) {
-                                        setDocumentNote(prev => ({ ...prev, [doc._id]: e.target.value }));
-                                        updateDocumentStatus(doc._id, { status: doc.status, adminNote: e.target.value }).then(() => {
+                                      const nextNote = e.target.value;
+                                      if (nextNote !== (doc.adminNote || '')) {
+                                        setDocumentNote(prev => ({ ...prev, [doc._id]: nextNote }));
+                                        updateDocumentStatus(doc._id, { status: doc.status, adminNote: nextNote }).then(() => {
+                                          setDocuments(prev => prev.map(d => d._id === doc._id ? { ...d, adminNote: nextNote } : d));
                                           showToast('success', 'Auditor note saved');
+                                        }).catch(() => {
+                                          showToast('error', 'Failed to save auditor note');
                                         });
                                       }
                                     }}
@@ -1966,7 +2076,7 @@ const Admin = () => {
                             </select>
 
                             <a
-                              href={`https://wa.me/${c.phone ? c.phone.replace(/[^0-9]/g, '') : '919510984735'}?text=Hello%20${encodeURIComponent(c.name)},%20this%20is%20Shree%20Chamunda%20Associates%20regarding%20your%20scheduled%20CA%20Consultation.`}
+                              href={`https://wa.me/${c.phone ? c.phone.replace(/[^0-9]/g, '') : '919510984735'}?text=Hello%20${encodeURIComponent(c.name)},%20this%20is%20Shree%20Chamunda%20Associates%20regarding%20your%20scheduled%20Advisory%20Consultation.`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="btn-action-wa"
@@ -2195,7 +2305,6 @@ const Admin = () => {
                                     <span className="service-icon-tile-tiny"><i className={s.icon || 'fas fa-file-invoice'}></i></span>
                                     <strong>{s.title}</strong>
                                   </div>
-                                  <span className={`status-pill ${s.isActive ? 'approved' : 'rejected'}`}>{s.isActive ? 'Active' : 'Inactive'}</span>
                                 </div>
                               </td>
                               <td><span className="vault-tag-pill">{s.serviceType || 'general'}</span> <span className="monospace-text">/{s.slug}</span></td>
@@ -2268,8 +2377,9 @@ const Admin = () => {
                       >
                         <option value="all">All Categories</option>
                         <option value="Income Tax">Income Tax</option>
-                        <option value="GST & Indirect Tax">GST & Indirect Tax</option>
-                        <option value="Corporate Law & ROC">Corporate Law & ROC</option>
+                        <option value="GST">GST</option>
+                        <option value="Business Startups">Business Startups</option>
+                        <option value="Compliance">Compliance</option>
                         <option value="General">General</option>
                       </select>
                     </div>
@@ -2452,7 +2562,6 @@ const Admin = () => {
                               <td>
                                 <div className="table-card-head">
                                   <strong>{f.question}</strong>
-                                  <span className={`status-pill ${f.isActive ? 'approved' : 'rejected'}`}>{f.isActive ? 'Active' : 'Inactive'}</span>
                                 </div>
                               </td>
                               <td><span className="vault-tag-pill">{f.category || 'General'}</span> &bull; <span className="table-meta-item"><span className="meta-key">Order:</span> <strong>{f.order}</strong></span></td>
@@ -2526,10 +2635,10 @@ const Admin = () => {
                                     <i className={feat.icon || 'fas fa-star'}></i>
                                     <strong>{feat.title}</strong>
                                   </div>
-                                  <span className={`status-pill ${feat.isActive ? 'approved' : 'rejected'}`}>{feat.isActive ? 'Active' : 'Inactive'}</span>
                                 </div>
                               </td>
                               <td><span className="table-desc-text">{feat.description}</span></td>
+                              <td><span className={`status-pill ${feat.isActive ? 'approved' : 'rejected'}`}>{feat.isActive ? 'Active' : 'Inactive'}</span></td>
                               <td style={{ textAlign: 'right' }}>
                                 <div className="table-actions-stack">
                                   <button className="btn-table-icon edit" onClick={() => handleOpenFeatureModal(feat)} title="Edit Feature">
@@ -2654,7 +2763,7 @@ const Admin = () => {
                             type="text"
                             value={settingsForm.workingHours || ''}
                             onChange={(e) => setSettingsForm({ ...settingsForm, workingHours: e.target.value })}
-                            placeholder="Mon - Sat: 9:00 AM - 7:00 PM"
+                            placeholder="Mon - Sat: 10:00 AM - 7:00 PM"
                           />
                         </div>
 
@@ -2732,7 +2841,7 @@ const Admin = () => {
             </div>
           )}
         </div>
-      </main>
+      </div>
 
       {/* ========================================================
           MODAL: INVOICE GENERATOR
@@ -2907,6 +3016,47 @@ const Admin = () => {
 
                 <div className="admin-form-grid-2">
                   <div className="admin-form-group">
+                    <label>Timeline</label>
+                    <input
+                      type="text"
+                      value={serviceForm.timeline}
+                      onChange={(e) => setServiceForm({ ...serviceForm, timeline: e.target.value })}
+                      placeholder="3-5 working days"
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Icon Class / Path</label>
+                    <input
+                      type="text"
+                      value={serviceForm.icon}
+                      onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-form-grid-2">
+                  <div className="admin-form-group">
+                    <label>Display Order</label>
+                    <input
+                      type="number"
+                      value={serviceForm.order}
+                      onChange={(e) => setServiceForm({ ...serviceForm, order: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Visibility Status</label>
+                    <select
+                      value={serviceForm.isActive ? 'true' : 'false'}
+                      onChange={(e) => setServiceForm({ ...serviceForm, isActive: e.target.value === 'true' })}
+                    >
+                      <option value="true">Active (Public)</option>
+                      <option value="false">Inactive (Hidden)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="admin-form-grid-2">
+                  <div className="admin-form-group">
                     <label>Deliverables (1 per line)</label>
                     <textarea
                       rows="3"
@@ -2920,6 +3070,25 @@ const Admin = () => {
                       rows="3"
                       value={serviceForm.documentsRequired}
                       onChange={(e) => setServiceForm({ ...serviceForm, documentsRequired: e.target.value })}
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div className="admin-form-grid-2">
+                  <div className="admin-form-group">
+                    <label>Eligibility Criteria (1 per line)</label>
+                    <textarea
+                      rows="3"
+                      value={serviceForm.eligibility}
+                      onChange={(e) => setServiceForm({ ...serviceForm, eligibility: e.target.value })}
+                    ></textarea>
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Key Benefits (1 per line)</label>
+                    <textarea
+                      rows="3"
+                      value={serviceForm.keyBenefits}
+                      onChange={(e) => setServiceForm({ ...serviceForm, keyBenefits: e.target.value })}
                     ></textarea>
                   </div>
                 </div>
@@ -2974,11 +3143,16 @@ const Admin = () => {
                 <div className="admin-form-grid-2">
                   <div className="admin-form-group">
                     <label>Category</label>
-                    <input
-                      type="text"
+                    <select
                       value={blogForm.category}
                       onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
-                    />
+                    >
+                      <option value="Income Tax">Income Tax</option>
+                      <option value="GST">GST</option>
+                      <option value="Business Startups">Business Startups</option>
+                      <option value="Compliance">Compliance</option>
+                      <option value="General">General</option>
+                    </select>
                   </div>
                   <div className="admin-form-group">
                     <label>Author</label>
@@ -2990,12 +3164,43 @@ const Admin = () => {
                   </div>
                 </div>
 
+                <div className="admin-form-grid-2">
+                  <div className="admin-form-group">
+                    <label>Read Time</label>
+                    <input
+                      type="text"
+                      value={blogForm.readTime}
+                      onChange={(e) => setBlogForm({ ...blogForm, readTime: e.target.value })}
+                      placeholder="5 min read"
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Tags (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={blogForm.tags}
+                      onChange={(e) => setBlogForm({ ...blogForm, tags: e.target.value })}
+                      placeholder="GST, ITR, Compliance"
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-form-group">
+                  <label>Cover Image URL</label>
+                  <input
+                    type="text"
+                    value={blogForm.image}
+                    onChange={(e) => setBlogForm({ ...blogForm, image: e.target.value })}
+                    placeholder="https://... or /assets/banner_screenshot.png"
+                  />
+                </div>
+
                 <div className="admin-form-group">
                   <label>Excerpt / Summary</label>
                   <textarea
                     rows="2"
-                    value={blogForm.excerpt}
-                    onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
+                    value={blogForm.summary}
+                    onChange={(e) => setBlogForm({ ...blogForm, summary: e.target.value })}
                     required
                   ></textarea>
                 </div>
@@ -3072,6 +3277,16 @@ const Admin = () => {
                     />
                   </div>
                 </div>
+                <div className="admin-form-group">
+                  <label>Visibility Status</label>
+                  <select
+                    value={faqForm.isActive ? 'true' : 'false'}
+                    onChange={(e) => setFaqForm({ ...faqForm, isActive: e.target.value === 'true' })}
+                  >
+                    <option value="true">Active (Public)</option>
+                    <option value="false">Inactive (Hidden)</option>
+                  </select>
+                </div>
               </div>
               <div className="modal-bottom-bar">
                 <button type="button" className="btn-modal-cancel" onClick={() => setModalType('')}>Cancel</button>
@@ -3119,6 +3334,47 @@ const Admin = () => {
                     />
                   </div>
                 </div>
+                <div className="admin-form-grid-3">
+                  <div className="admin-form-group">
+                    <label>Billing Period</label>
+                    <select
+                      value={pricingForm.period}
+                      onChange={(e) => setPricingForm({ ...pricingForm, period: e.target.value })}
+                    >
+                      <option value="month">month</option>
+                      <option value="one-time">one-time</option>
+                      <option value="year">year</option>
+                    </select>
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Display Order</label>
+                    <input
+                      type="number"
+                      value={pricingForm.order}
+                      onChange={(e) => setPricingForm({ ...pricingForm, order: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Popular Tier</label>
+                    <select
+                      value={pricingForm.isPopular ? 'true' : 'false'}
+                      onChange={(e) => setPricingForm({ ...pricingForm, isPopular: e.target.value === 'true' })}
+                    >
+                      <option value="false">Standard</option>
+                      <option value="true">Popular / Highlighted</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="admin-form-group">
+                  <label>Visibility Status</label>
+                  <select
+                    value={pricingForm.isActive ? 'true' : 'false'}
+                    onChange={(e) => setPricingForm({ ...pricingForm, isActive: e.target.value === 'true' })}
+                  >
+                    <option value="true">Active (Public)</option>
+                    <option value="false">Inactive (Hidden)</option>
+                  </select>
+                </div>
                 <div className="admin-form-group">
                   <label>Features Checklist (1 per line)</label>
                   <textarea
@@ -3162,6 +3418,34 @@ const Admin = () => {
                     onChange={(e) => setFeatureForm({ ...featureForm, title: e.target.value })}
                     required
                   />
+                </div>
+                <div className="admin-form-grid-3">
+                  <div className="admin-form-group">
+                    <label>Icon Class / Path</label>
+                    <input
+                      type="text"
+                      value={featureForm.icon}
+                      onChange={(e) => setFeatureForm({ ...featureForm, icon: e.target.value })}
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Display Order</label>
+                    <input
+                      type="number"
+                      value={featureForm.order}
+                      onChange={(e) => setFeatureForm({ ...featureForm, order: Number(e.target.value) })}
+                    />
+                  </div>
+                  <div className="admin-form-group">
+                    <label>Status</label>
+                    <select
+                      value={featureForm.isActive ? 'true' : 'false'}
+                      onChange={(e) => setFeatureForm({ ...featureForm, isActive: e.target.value === 'true' })}
+                    >
+                      <option value="true">Active</option>
+                      <option value="false">Inactive</option>
+                    </select>
+                  </div>
                 </div>
                 <div className="admin-form-group">
                   <label>Description *</label>

@@ -27,12 +27,44 @@ function verifyPassword(password, stored) {
   return hashBuf.length === verifyBuf.length && crypto.timingSafeEqual(hashBuf, verifyBuf);
 }
 
+function isDemoOAuthAllowed() {
+  return process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEMO_OAUTH === 'true';
+}
+
+async function verifyOtpCode(cleanTarget, otpCode) {
+  const otpRecord = await Otp.findOne({ target: cleanTarget });
+  if (!otpRecord) {
+    return { ok: false, status: 400, message: 'Invalid or expired OTP verification code' };
+  }
+  if (!otpRecord.expiresAt || otpRecord.expiresAt <= new Date()) {
+    await Otp.deleteOne({ _id: otpRecord._id });
+    return { ok: false, status: 400, message: 'Invalid or expired OTP verification code' };
+  }
+  if (otpRecord.attempts >= 5) {
+    await Otp.deleteOne({ _id: otpRecord._id });
+    return { ok: false, status: 429, message: 'Too many failed attempts. Please request a new OTP.' };
+  }
+
+  const expectedBuf = Buffer.from(String(otpRecord.otpCode), 'utf8');
+  const actualBuf = Buffer.from(String(otpCode), 'utf8');
+  const isMatch = expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+
+  if (!isMatch) {
+    otpRecord.attempts += 1;
+    await otpRecord.save();
+    return { ok: false, status: 400, message: 'Invalid or expired OTP verification code' };
+  }
+
+  return { ok: true, otpRecord };
+}
+
 // GET /api/auth/config
 router.get('/config', (req, res) => {
   res.json({
     success: true,
     data: {
       googleClientId: process.env.GOOGLE_CLIENT_ID || 'your_google_client_id_here',
+      demoEnabled: isDemoOAuthAllowed(),
     },
   });
 });
@@ -52,26 +84,29 @@ router.post('/register', async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Verification OTP code is required' });
     }
 
-    // Verify OTP record
-    const otpRecord = await Otp.findOne({ target: email.toLowerCase(), otpCode });
-    if (!otpRecord) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired OTP verification code' });
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+
+    // Verify OTP record with expiry, attempts limit, and constant-time comparison
+    const verification = await verifyOtpCode(cleanEmail, otpCode);
+    if (!verification.ok) {
+      return res.status(verification.status).json({ success: false, message: verification.message });
     }
 
-    const existing = await User.findOne({ email: email.toLowerCase() });
+    const existing = await User.findOne({ email: cleanEmail });
     if (existing) {
       return res.status(409).json({ success: false, message: 'An account with this email already exists' });
     }
 
     // Consume OTP code on successful validation
-    await Otp.deleteOne({ _id: otpRecord._id });
+    await Otp.deleteOne({ _id: verification.otpRecord._id });
 
     const hashedPassword = hashPassword(password);
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: cleanName,
+      email: cleanEmail,
       password: hashedPassword,
-      phone: phone || '',
+      phone: phone ? phone.trim() : '',
       role: 'client',
     });
 
@@ -101,7 +136,7 @@ router.post('/login', async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Email and password are required' });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.trim().toLowerCase() });
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
@@ -162,6 +197,12 @@ router.post('/google', async (req, res, next) => {
     let email, name;
 
     if (code === 'demo_mode') {
+      if (!isDemoOAuthAllowed()) {
+        return res.status(403).json({
+          success: false,
+          message: 'Google OAuth demo mode is disabled. Configure valid GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.',
+        });
+      }
       email = 'demo.client@shreechamunda.com';
       name = 'Demo Business Client';
     } else {
@@ -280,30 +321,14 @@ router.post('/otp/verify', async (req, res, next) => {
     }
 
     const cleanTarget = target.trim().toLowerCase();
-    const otpRecord = await Otp.findOne({ target: cleanTarget });
-
-    if (!otpRecord) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
-    }
-
-    if (otpRecord.attempts >= 5) {
-      await Otp.deleteOne({ _id: otpRecord._id });
-      return res.status(429).json({ success: false, message: 'Too many failed attempts. Please request a new OTP.' });
-    }
-
-    const expectedBuf = Buffer.from(otpRecord.otpCode, 'utf8');
-    const actualBuf = Buffer.from(otpCode.toString(), 'utf8');
-    const isMatch = expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
-
-    if (!isMatch) {
-      otpRecord.attempts += 1;
-      await otpRecord.save();
-      return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
+    const verification = await verifyOtpCode(cleanTarget, otpCode);
+    if (!verification.ok) {
+      return res.status(verification.status).json({ success: false, message: verification.message });
     }
 
     // Only consume when explicitly requested (e.g. registration flow)
     if (consume) {
-      await Otp.deleteOne({ _id: otpRecord._id });
+      await Otp.deleteOne({ _id: verification.otpRecord._id });
     }
 
     res.json({ success: true, message: 'OTP verified successfully' });
@@ -329,12 +354,13 @@ router.post('/forgot-password/request', async (req, res, next) => {
       ]
     });
 
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'No registered account found matching this details' });
-    }
-
-    if (user.authProvider === 'google') {
-      return res.status(400).json({ success: false, message: 'This account uses Google sign-in. Please log in with Google instead of resetting your password.' });
+    if (!user || user.authProvider === 'google') {
+      // Return identical response shape to avoid email/phone/provider enumeration
+      return res.json({
+        success: true,
+        message: 'If an eligible account matches those details, a verification code has been dispatched.',
+        data: { target: cleanTarget },
+      });
     }
 
     const otpCode = crypto.randomInt(100000, 1000000).toString();
@@ -370,24 +396,9 @@ router.post('/forgot-password/reset', async (req, res, next) => {
     }
 
     const cleanTarget = target.trim().toLowerCase();
-    const otpRecord = await Otp.findOne({ target: cleanTarget });
-    if (!otpRecord) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired verification code' });
-    }
-
-    if (otpRecord.attempts >= 5) {
-      await Otp.deleteOne({ _id: otpRecord._id });
-      return res.status(429).json({ success: false, message: 'Too many failed attempts. Please request a new code.' });
-    }
-
-    const expectedBuf = Buffer.from(otpRecord.otpCode, 'utf8');
-    const actualBuf = Buffer.from(otpCode.toString(), 'utf8');
-    const isMatch = expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
-
-    if (!isMatch) {
-      otpRecord.attempts += 1;
-      await otpRecord.save();
-      return res.status(400).json({ success: false, message: 'Invalid or expired verification code' });
+    const verification = await verifyOtpCode(cleanTarget, otpCode);
+    if (!verification.ok) {
+      return res.status(verification.status).json({ success: false, message: verification.message });
     }
 
     const user = await User.findOne({
@@ -402,7 +413,7 @@ router.post('/forgot-password/reset', async (req, res, next) => {
     }
 
     // Consume verification token
-    await Otp.deleteOne({ _id: otpRecord._id });
+    await Otp.deleteOne({ _id: verification.otpRecord._id });
     user.password = hashPassword(newPassword);
     await user.save();
 

@@ -304,9 +304,8 @@ const Careers = () => {
         name: appForm.name,
         email: appForm.email,
         phone: appForm.phone,
-        subject: `Career Application: ${appForm.position} (${appForm.name})`,
+        service: `Career Application - ${appForm.position}`,
         message: `Position: ${appForm.position}\nCity: ${appForm.city}\nRegistration / Roll #: ${appForm.regNumber || 'N/A'}\nQualification Status: ${appForm.groupsStatus}\nExperience: ${appForm.experienceYears}\nPortfolio / LinkedIn / Resume: ${appForm.portfolioLink || 'N/A'}\nCover Note: ${appForm.coverNote}`,
-        serviceInterest: `Career Application - ${appForm.position}`,
       });
 
       setFormStatus({ loading: false, success: true, error: null });

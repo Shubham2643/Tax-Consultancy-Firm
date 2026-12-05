@@ -290,11 +290,13 @@ const PricingSection = () => {
       }
 
       if (key && merged[key] && typeof p.price === 'number') {
+        const defaultPlan = STATUTORY_RETAINERS[key];
         const annual =
-          key === 'starter' ? 2499 :
-          key === 'growth' ? 4999 :
-          key === 'enterprise' ? 20999 :
-          p.price;
+          merged[key].period !== 'month'
+            ? p.price
+            : p.price === defaultPlan.price
+              ? defaultPlan.annualPrice
+              : Math.round(p.price * 0.82);
 
         merged[key] = {
           ...merged[key],
@@ -327,30 +329,29 @@ const PricingSection = () => {
   const handleWhatsAppQuote = () => {
     const periodLabel = isAnnualMode ? 'mo (billed annually)' : activePlan.period === 'month' ? 'mo' : 'one-time';
     const text = `Hello Shree Chamunda Associates, I would like to consult regarding the ${activePlan.name} (₹${currentPrice.toLocaleString('en-IN')}/${periodLabel}) for our statutory compliance mandate.`;
-    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   // Scope Estimator recommendation
-  const recommendedKey = useMemo(() => {
-    if (estimatorType === 'prop' && estimatorVolume === 'low') return 'starter';
-    if (estimatorType === 'enterprise' || estimatorVolume === 'enterprise') return 'enterprise';
+  const getRecommendedPlanKey = (entityType, volumeLevel) => {
+    if (entityType === 'prop' && volumeLevel === 'low') return 'starter';
+    if (entityType === 'enterprise' || volumeLevel === 'enterprise' || volumeLevel === 'high') return 'enterprise';
     return 'growth';
-  }, [estimatorType, estimatorVolume]);
+  };
+
+  const recommendedKey = useMemo(
+    () => getRecommendedPlanKey(estimatorType, estimatorVolume),
+    [estimatorType, estimatorVolume]
+  );
 
   const handleEstimatorTypeClick = (type) => {
     setEstimatorType(type);
-    let nextKey = 'growth';
-    if (type === 'prop' && estimatorVolume === 'low') nextKey = 'starter';
-    else if (type === 'enterprise' || estimatorVolume === 'enterprise') nextKey = 'enterprise';
-    setSelectedPlanKey(nextKey);
+    setSelectedPlanKey(getRecommendedPlanKey(type, estimatorVolume));
   };
 
   const handleEstimatorVolumeClick = (volume) => {
     setEstimatorVolume(volume);
-    let nextKey = 'growth';
-    if (estimatorType === 'prop' && volume === 'low') nextKey = 'starter';
-    else if (estimatorType === 'enterprise' || volume === 'enterprise') nextKey = 'enterprise';
-    setSelectedPlanKey(nextKey);
+    setSelectedPlanKey(getRecommendedPlanKey(estimatorType, volume));
   };
 
   return (
@@ -400,6 +401,7 @@ const PricingSection = () => {
             <div className="retainers-billing-pill" role="radiogroup" aria-label="Retainer Commitment Frequency">
               <button
                 type="button"
+                role="radio"
                 className={`billing-btn ${billingCycle === 'monthly' ? 'active' : ''}`}
                 onClick={() => setBillingCycle('monthly')}
                 aria-checked={billingCycle === 'monthly'}
@@ -409,6 +411,7 @@ const PricingSection = () => {
 
               <button
                 type="button"
+                role="radio"
                 className={`billing-btn ${billingCycle === 'annual' ? 'active' : ''}`}
                 onClick={() => setBillingCycle('annual')}
                 aria-checked={billingCycle === 'annual'}
@@ -425,7 +428,7 @@ const PricingSection = () => {
 
         {/* 4 Retainer Mandates Architectural Selector Grid */}
         <div className="retainers-tier-selector-grid" role="tablist" aria-label="Statutory Retainer Tiers">
-          {planKeys.map((key) => {
+          {planKeys.map((key, keyIdx) => {
             const plan = dynamicPlans[key];
             const isSelected = selectedPlanKey === key;
             const tabIsMonthly = plan.period === 'month';
@@ -436,7 +439,7 @@ const PricingSection = () => {
               <div
                 key={key}
                 role="tab"
-                tabIndex={0}
+                tabIndex={isSelected ? 0 : -1}
                 aria-selected={isSelected}
                 className={`tier-selector-card ${plan.isPopular ? 'is-popular' : ''} ${isSelected ? 'selected' : ''}`}
                 onClick={() => setSelectedPlanKey(key)}
@@ -444,6 +447,20 @@ const PricingSection = () => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     setSelectedPlanKey(key);
+                  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const next = planKeys[(keyIdx + 1) % planKeys.length];
+                    setSelectedPlanKey(next);
+                  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prev = planKeys[(keyIdx - 1 + planKeys.length) % planKeys.length];
+                    setSelectedPlanKey(prev);
+                  } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    setSelectedPlanKey(planKeys[0]);
+                  } else if (e.key === 'End') {
+                    e.preventDefault();
+                    setSelectedPlanKey(planKeys[planKeys.length - 1]);
                   }
                 }}
               >
@@ -534,401 +551,497 @@ const PricingSection = () => {
           })}
         </div>
 
-        {/* Compact Horizontal Sovereign Mandate Ledger */}
+        {/* Sovereign Mandate Specification Folio */}
         <div
           id="retainers-specification-docket"
           className="retainers-specification-docket"
         >
-          {/* Band 1: Horizontal Header Bar + Aligned Fee & Side-by-Side CTAs */}
-          <div className="docket-top-strip">
-            <div className="docket-header-info">
-              <div className="docket-meta-row">
-                <span className="docket-code-tag">{activePlan.code}</span>
-                <span className="docket-status-text">{activePlan.badge}</span>
-              </div>
-
-              <h3 className="docket-mandate-title">{activePlan.name}</h3>
-
-              <p className="docket-target-line">
-                <i className="fas fa-building" aria-hidden="true"></i>
-                <span>Designed for <strong>{activePlan.target}</strong></span>
-              </p>
-
-              <p className="docket-summary-statement">{activePlan.summary}</p>
+          {/* Engraved Top Architectural Masthead */}
+          <div className="folio-masthead">
+            <div className="folio-masthead-left">
+              <span className="folio-diamond" aria-hidden="true"></span>
+              <span className="folio-masthead-label">MANDATE SPECIFICATION DOSSIER</span>
+              <span className="folio-masthead-sep" aria-hidden="true">&middot;</span>
+              <span className="folio-code-chip">{activePlan.code}</span>
+              <span className="folio-masthead-badge">{activePlan.badge}</span>
             </div>
 
-            <div className="docket-header-commercial">
-              <div className="docket-commercial-eyebrow">
-                <span className="docket-commercial-label">
-                  {isAnnualMode ? 'ANNUAL RETAINER FEE' : isMonthlyPlan ? 'MONTHLY RETAINER FEE' : 'TURNKEY SETUP FEE'}
+            <div className="folio-masthead-right">
+              <i className="fas fa-shield-halved" aria-hidden="true"></i>
+              <span>Senior Partner Governance &bull; {activePlan.scopeCategories.length} Core Disciplines</span>
+            </div>
+          </div>
+
+          {/* Asymmetric Architectural Split: 2x2 Discipline Stage + Sculpted Investment Plinth */}
+          <div className="folio-main-grid">
+            {/* Left Stage: Identity Lead + 2x2 Tactile Scope Pillars + Assurance Bar */}
+            <div className="folio-scope-stage">
+              <div className="folio-identity-lead">
+                <h3 className="folio-mandate-title">{activePlan.name}</h3>
+                <p className="folio-target-line">
+                  <i className="fas fa-building" aria-hidden="true"></i>
+                  <span>Structured for <strong>{activePlan.target}</strong></span>
+                </p>
+                <p className="folio-summary-statement">{activePlan.summary}</p>
+              </div>
+
+              <div className="folio-disciplines-grid">
+                {activePlan.scopeCategories.map((cat, idx) => {
+                  const pillarIcons = ['fa-book-open', 'fa-scale-balanced', 'fa-landmark', 'fa-user-tie'];
+                  const iconClass = pillarIcons[idx % pillarIcons.length];
+                  return (
+                    <div key={idx} className="folio-pillar-card">
+                      <div className="folio-pillar-head">
+                        <div className="folio-pillar-title-group">
+                          <span className="folio-pillar-index">0{idx + 1}</span>
+                          <h4 className="folio-pillar-name">{cat.discipline}</h4>
+                        </div>
+                        <span className="folio-pillar-icon" aria-hidden="true">
+                          <i className={`fas ${iconClass}`}></i>
+                        </span>
+                      </div>
+
+                      <ul className="folio-pillar-list">
+                        {cat.items.map((item, iIdx) => (
+                          <li key={iIdx} className="folio-pillar-item">
+                            <i className="fas fa-check" aria-hidden="true"></i>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="folio-assurance-ribbon">
+                <span>
+                  <i className="fas fa-user-tie" aria-hidden="true"></i>
+                  <span>Senior Tax Partner Oversight</span>
                 </span>
-                {isAnnualMode ? (
-                  <span className="docket-save-badge">Save 18%</span>
-                ) : (
-                  <span className="docket-save-badge neutral-badge">
-                    {isMonthlyPlan ? 'Fixed Fee' : 'All-Inclusive'}
+                <span className="folio-ribbon-dot" aria-hidden="true">&bull;</span>
+                <span>
+                  <i className="fas fa-vault" aria-hidden="true"></i>
+                  <span>ISO 27001 Encrypted Vault</span>
+                </span>
+                <span className="folio-ribbon-dot" aria-hidden="true">&bull;</span>
+                <span>
+                  <i className="fas fa-scale-balanced" aria-hidden="true"></i>
+                  <span>Sec 143(1) Defense Included</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Right Pedestal: Private Client Investment Plinth */}
+            <div className="folio-investment-plinth">
+              <div className="folio-plinth-top">
+                <div className="folio-plinth-eyebrow">
+                  <span className="plinth-label">
+                    {isAnnualMode ? 'ANNUAL INVESTMENT' : isMonthlyPlan ? 'MONTHLY RETAINER' : 'TURNKEY ENGAGEMENT'}
                   </span>
-                )}
-              </div>
-
-              <div className="docket-price-headline">
-                <span className="price-symbol">₹</span>
-                <span className="price-number">{currentPrice.toLocaleString('en-IN')}</span>
-                <span className="price-cadence">/{isMonthlyPlan ? 'mo' : 'one-time'}</span>
-              </div>
-
-              <div className="docket-billing-subrow">
-                {isAnnualMode && annualSavings > 0 ? (
-                  <>
-                    <s className="docket-struck-inline">₹{originalPrice.toLocaleString('en-IN')}/mo</s>
-                    <span className="docket-subrow-dot" aria-hidden="true">&bull;</span>
-                    <span className="docket-capital-note">
-                      Preserves <strong>₹{annualSavings.toLocaleString('en-IN')}/yr</strong> working capital
+                  {isAnnualMode ? (
+                    <span className="plinth-save-pill">Save 18%</span>
+                  ) : (
+                    <span className="plinth-save-pill neutral">
+                      {isMonthlyPlan ? 'Fixed Fee' : 'All-Inclusive'}
                     </span>
-                  </>
-                ) : isMonthlyPlan ? (
-                  <span>Standard monthly statutory mandate &bull; Zero hidden fees</span>
-                ) : (
-                  <span>All-inclusive one-time formation mandate</span>
-                )}
+                  )}
+                </div>
+
+                <div className="folio-plinth-price">
+                  <span className="plinth-currency">₹</span>
+                  <span className="plinth-digits">{currentPrice.toLocaleString('en-IN')}</span>
+                  <span className="plinth-cadence">/{isMonthlyPlan ? 'mo' : 'one-time'}</span>
+                </div>
+
+                <div className="folio-plinth-subline">
+                  {isAnnualMode && annualSavings > 0 ? (
+                    <>
+                      <s className="plinth-struck">₹{originalPrice.toLocaleString('en-IN')}/mo</s>
+                      <span aria-hidden="true">&bull;</span>
+                      <span className="plinth-savings-note">
+                        Preserves <strong>₹{annualSavings.toLocaleString('en-IN')}/yr</strong>
+                      </span>
+                    </>
+                  ) : isMonthlyPlan ? (
+                    <span>Zero hidden advisory surcharges</span>
+                  ) : (
+                    <span>Complete end-to-end corporate incorporation</span>
+                  )}
+                </div>
               </div>
 
-              <div className="docket-header-ctas">
+              <div className="folio-plinth-ledger">
+                <div className="plinth-spec-row">
+                  <span className="plinth-spec-key">
+                    {isMonthlyPlan ? 'Volume Capacity' : 'Execution Horizon'}
+                  </span>
+                  <strong className="plinth-spec-val">{activePlan.volumeChip}</strong>
+                </div>
+                <div className="plinth-spec-row">
+                  <span className="plinth-spec-key">
+                    {isMonthlyPlan ? 'Estimated Yield' : 'Completion SLA'}
+                  </span>
+                  <strong className="plinth-spec-val emerald">{activePlan.shortRoi || activePlan.roiBadge}</strong>
+                </div>
+                <div className="plinth-spec-row">
+                  <span className="plinth-spec-key">Quality Standard</span>
+                  <strong className="plinth-spec-val gold">
+                    <i className="fas fa-award" aria-hidden="true"></i>
+                    <span>Statutory Review</span>
+                  </strong>
+                </div>
+                <div className="plinth-spec-row">
+                  <span className="plinth-spec-key">Billing Credit</span>
+                  <strong className="plinth-spec-val">100% GST &middot; 18% ITC</strong>
+                </div>
+              </div>
+
+              <div className="folio-plinth-actions">
                 <button
                   type="button"
-                  className="btn-docket-execute"
+                  className="btn-folio-retain"
                   onClick={() => handleSelectPlan(activePlan.name)}
                 >
-                  <i className="fas fa-file-signature btn-docket-icon" aria-hidden="true"></i>
+                  <i className="fas fa-file-signature" aria-hidden="true"></i>
                   <span>{activePlan.ctaText}</span>
-                  <i className="fas fa-arrow-right btn-docket-arrow" aria-hidden="true"></i>
+                  <i className="fas fa-arrow-right btn-folio-arrow" aria-hidden="true"></i>
                 </button>
 
                 <button
                   type="button"
-                  className="btn-docket-whatsapp"
+                  className="btn-folio-whatsapp"
                   onClick={handleWhatsAppQuote}
                   title="Consult Senior Advisor on WhatsApp"
                 >
-                  <i className="fab fa-whatsapp btn-docket-wa-icon" aria-hidden="true"></i>
-                  <span>WhatsApp</span>
+                  <i className="fab fa-whatsapp" aria-hidden="true"></i>
+                  <span>Consult Advisor on WhatsApp</span>
                 </button>
-              </div>
-            </div>
-          </div>
 
-          {/* Band 2: 4-Column Rail-Aligned Contextual KPI Strip */}
-          <div className="docket-meta-bar">
-            <div className="docket-meta-cell">
-              <span className="kv-label">Capacity</span>
-              <strong>{activePlan.volumeChip}</strong>
-            </div>
-            <div className="docket-meta-cell">
-              <span className="kv-label">Scope</span>
-              <strong>{activePlan.scopeCategories.length} Core Disciplines</strong>
-            </div>
-            <div className="docket-meta-cell">
-              <span className="kv-label">Outcome</span>
-              <strong className="kv-emerald">{activePlan.shortRoi || activePlan.roiBadge}</strong>
-            </div>
-            <div className="docket-meta-cell">
-              <span className="kv-label">Standard</span>
-              <strong className="kv-gold">
-                <i className="fas fa-award" aria-hidden="true"></i>
-                <span>Statutory Review</span>
-              </strong>
-            </div>
-          </div>
-
-          {/* Band 3: Unified 4-Column Horizontal Deliverables Ledger */}
-          <div className="docket-disciplines-row">
-            {activePlan.scopeCategories.map((cat, idx) => (
-              <div key={idx} className="discipline-col">
-                <div className="discipline-col-head">
-                  <span className="discipline-num">0{idx + 1}</span>
-                  <h5 className="discipline-name">{cat.discipline}</h5>
+                <div className="folio-plinth-seal">
+                  <i className="fas fa-lock" aria-hidden="true"></i>
+                  <span>Strict NDA &bull; Immediate Conflict Check</span>
                 </div>
-                <div className="discipline-accent-rule" aria-hidden="true"></div>
-                <ul className="discipline-items-list">
-                  {cat.items.map((item, iIdx) => (
-                    <li key={iIdx} className="discipline-item">
-                      <i className="fas fa-check" aria-hidden="true"></i>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
-            ))}
-          </div>
-
-          {/* Band 4: Slim Institutional Safeguards & Tax Footer */}
-          <div className="docket-footer-strip">
-            <div className="docket-footer-assurances">
-              <span><i className="fas fa-user-tie" aria-hidden="true"></i> Senior Tax Partner Oversight</span>
-              <span><i className="fas fa-vault" aria-hidden="true"></i> ISO 27001 Encrypted Vault</span>
-              <span><i className="fas fa-scale-balanced" aria-hidden="true"></i> Sec 143(1) Defense Included</span>
             </div>
-            <span className="docket-footer-tax">
-              <i className="fas fa-receipt" aria-hidden="true"></i>
-              <span>100% GST Invoiced &bull; 18% ITC</span>
-            </span>
           </div>
         </div>
 
-        {/* Interactive Retainer Scope & Volume Calibration Desk */}
+        {/* Bespoke Statutory Fit Configurator */}
         <div className="retainers-scope-estimator-box">
-          <div className="estimator-header">
-            <div className="estimator-title-group">
-              <div className="estimator-tag-pill">
-                <i className="fas fa-sliders" aria-hidden="true"></i>
-                <span>SCOPE CALIBRATION DESK</span>
+          {/* Masthead */}
+          <div className="calibrator-masthead">
+            <div className="calibrator-masthead-copy">
+              <div className="calibrator-eyebrow-row">
+                <span className="calibrator-code-tag">STATUTORY FIT CONFIGURATOR</span>
+                <span className="calibrator-eyebrow-sep" aria-hidden="true">&bull;</span>
+                <span className="calibrator-eyebrow-note">MANDATE BENCHMARK ENGINE</span>
               </div>
-              <h3 className="estimator-heading">Calculate Your Ideal Compliance Mandate</h3>
-              <p className="estimator-sub">
-                Select your legal entity charter and monthly invoice volume for an instant statutory tier recommendation.
+              <h3 className="calibrator-heading">Configure Your Compliance Mandate Profile</h3>
+              <p className="calibrator-sub">
+                Specify your legal entity charter and monthly invoice velocity to calibrate the optimal statutory retainer tier.
               </p>
             </div>
 
-            {(() => {
-              const recPlan = dynamicPlans[recommendedKey];
-              const recMonthly = recPlan.period === 'month';
-              const recPrice = (billingCycle === 'annual' && recMonthly) ? recPlan.annualPrice : recPlan.price;
-              const focusDocket = () => {
-                setSelectedPlanKey(recommendedKey);
-                document.getElementById('retainers-specification-docket')?.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'nearest',
-                });
-              };
-              return (
-                <div
-                  className={`estimator-recommendation-card ${recPlan.tierClass || 'tier-card-gold'}`}
-                  onClick={focusDocket}
-                  title="Inspect matched mandate in Specification Vault"
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      focusDocket();
-                    }
-                  }}
-                >
-                  <div className="rec-card-header">
-                    <div className="rec-header-left">
-                      <span className="rec-verified-dot" aria-hidden="true"></span>
-                      <span className="rec-label">CALIBRATED MANDATE MATCH</span>
-                    </div>
-                    <span className="rec-price-chip">
-                      ₹{recPrice.toLocaleString('en-IN')}/{recMonthly ? 'mo' : 'one-time'}
-                    </span>
-                  </div>
-                  <div className="rec-card-body">
-                    <span className="rec-tier-badge">{recPlan.code}</span>
-                    <h4 className="rec-plan-name">{recPlan.name}</h4>
-                  </div>
-                  <div className="rec-card-footer">
-                    <span className="rec-sync-status">
-                      <i className="fas fa-circle-check" aria-hidden="true"></i>
-                      <span>Synced with Specification Vault</span>
-                    </span>
-                    <span className="rec-action-cta">
-                      <span>View Scope</span>
-                      <i className="fas fa-arrow-up rec-action-icon" aria-hidden="true"></i>
-                    </span>
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="calibrator-live-pill">
+              <span className="calibrator-live-dot" aria-hidden="true"></span>
+              <span>Live Tier Calibration</span>
+            </div>
           </div>
 
-          <div className="estimator-controls-grid">
-            <div className="estimator-control-group">
-              <div className="control-label-row">
-                <span className="control-step-badge">01</span>
-                <label className="control-label">Corporate Structure &amp; Legal Form</label>
+          {/* Architectural Selector Stages */}
+          <div className="calibrator-body">
+            {/* Stage I: Legal Entity Plaques */}
+            <div className="calibrator-stage">
+              <div className="calibrator-stage-header">
+                <span className="stage-num">01</span>
+                <span className="stage-title">Legal Entity Charter</span>
+                <span className="stage-hint">Select primary organization structure</span>
               </div>
-              <div className="control-button-group control-grid-structure">
+
+              <div className="calibrator-plaques cols-3" role="group" aria-label="Legal Entity Charter">
                 <button
                   type="button"
-                  className={`control-pill-btn ${estimatorType === 'prop' ? 'active' : ''}`}
+                  className={`calibrator-plaque ${estimatorType === 'prop' ? 'active' : ''}`}
                   onClick={() => handleEstimatorTypeClick('prop')}
                   aria-pressed={estimatorType === 'prop'}
                 >
-                  <i className="fas fa-user-tie btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">Proprietorship / Freelancer</span>
-                  {estimatorType === 'prop' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="plaque-top">
+                    <span className="plaque-icon" aria-hidden="true">
+                      <i className="fas fa-user-tie"></i>
+                    </span>
+                    <div className="plaque-code-group">
+                      <span className="plaque-code">IND / HUF</span>
+                      <span className="plaque-state-dot" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div className="plaque-title">Proprietorship</div>
+                  <div className="plaque-desc">Individual founders, professionals &amp; emerging practices</div>
                 </button>
+
                 <button
                   type="button"
-                  className={`control-pill-btn ${estimatorType === 'pvt_ltd' ? 'active' : ''}`}
+                  className={`calibrator-plaque ${estimatorType === 'pvt_ltd' ? 'active' : ''}`}
                   onClick={() => handleEstimatorTypeClick('pvt_ltd')}
                   aria-pressed={estimatorType === 'pvt_ltd'}
                 >
-                  <i className="fas fa-building btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">Pvt Ltd / LLP / Active MSME</span>
-                  {estimatorType === 'pvt_ltd' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="plaque-top">
+                    <span className="plaque-icon" aria-hidden="true">
+                      <i className="fas fa-building"></i>
+                    </span>
+                    <div className="plaque-code-group">
+                      <span className="plaque-code">CORP / LLP</span>
+                      <span className="plaque-state-dot" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div className="plaque-title">Pvt Ltd / LLP / MSME</div>
+                  <div className="plaque-desc">Private companies, active LLPs &amp; growing trading firms</div>
                 </button>
+
                 <button
                   type="button"
-                  className={`control-pill-btn control-btn-wide ${estimatorType === 'enterprise' ? 'active' : ''}`}
+                  className={`calibrator-plaque ${estimatorType === 'enterprise' ? 'active' : ''}`}
                   onClick={() => handleEstimatorTypeClick('enterprise')}
                   aria-pressed={estimatorType === 'enterprise'}
                 >
-                  <i className="fas fa-network-wired btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">Turnover &gt; ₹5 Cr / Multi-State Entity</span>
-                  {estimatorType === 'enterprise' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="plaque-top">
+                    <span className="plaque-icon" aria-hidden="true">
+                      <i className="fas fa-network-wired"></i>
+                    </span>
+                    <div className="plaque-code-group">
+                      <span className="plaque-code">ENTERPRISE</span>
+                      <span className="plaque-state-dot" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div className="plaque-title">Multi-State &gt; ₹5 Cr</div>
+                  <div className="plaque-desc">Multi-GSTIN corporates, plants &amp; Section 44AB audits</div>
                 </button>
               </div>
             </div>
 
-            <div className="estimator-control-group">
-              <div className="control-label-row">
-                <span className="control-step-badge">02</span>
-                <label className="control-label">Monthly Transaction &amp; Invoicing Volume</label>
+            {/* Stage II: Precision Volume Scale Nodes */}
+            <div className="calibrator-stage">
+              <div className="calibrator-stage-header">
+                <span className="stage-num">02</span>
+                <span className="stage-title">Monthly Invoice &amp; Voucher Velocity</span>
+                <span className="stage-hint">Monthly sales, purchase &amp; bank entries</span>
               </div>
-              <div className="control-button-group control-grid-volume">
+
+              <div className="calibrator-scales cols-4" role="group" aria-label="Monthly Invoice and Voucher Volume">
                 <button
                   type="button"
-                  className={`control-pill-btn ${estimatorVolume === 'low' ? 'active' : ''}`}
+                  className={`calibrator-scale-node ${estimatorVolume === 'low' ? 'active' : ''}`}
                   onClick={() => handleEstimatorVolumeClick('low')}
                   aria-pressed={estimatorVolume === 'low'}
                 >
-                  <i className="fas fa-file-invoice btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">Up to 50 Invoices</span>
-                  {estimatorVolume === 'low' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="scale-top-row">
+                    <div className="scale-metric-row">
+                      <span className="scale-value">&le; 50</span>
+                      <span className="scale-unit">Vouchers / Mo</span>
+                    </div>
+                    <span className="scale-state-dot" aria-hidden="true"></span>
+                  </div>
+                  <span className="scale-caption">Lean Operational Ledger</span>
                 </button>
+
                 <button
                   type="button"
-                  className={`control-pill-btn ${estimatorVolume === 'medium' ? 'active' : ''}`}
+                  className={`calibrator-scale-node ${estimatorVolume === 'medium' ? 'active' : ''}`}
                   onClick={() => handleEstimatorVolumeClick('medium')}
                   aria-pressed={estimatorVolume === 'medium'}
                 >
-                  <i className="fas fa-receipt btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">50 – 150 Invoices</span>
-                  {estimatorVolume === 'medium' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="scale-top-row">
+                    <div className="scale-metric-row">
+                      <span className="scale-value">50 – 150</span>
+                      <span className="scale-unit">Vouchers / Mo</span>
+                    </div>
+                    <span className="scale-state-dot" aria-hidden="true"></span>
+                  </div>
+                  <span className="scale-caption">Standard Growth Cycle</span>
                 </button>
+
                 <button
                   type="button"
-                  className={`control-pill-btn ${estimatorVolume === 'high' ? 'active' : ''}`}
+                  className={`calibrator-scale-node ${estimatorVolume === 'high' ? 'active' : ''}`}
                   onClick={() => handleEstimatorVolumeClick('high')}
                   aria-pressed={estimatorVolume === 'high'}
                 >
-                  <i className="fas fa-chart-line btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">150 – 500 Invoices</span>
-                  {estimatorVolume === 'high' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="scale-top-row">
+                    <div className="scale-metric-row">
+                      <span className="scale-value">150 – 500</span>
+                      <span className="scale-unit">Vouchers / Mo</span>
+                    </div>
+                    <span className="scale-state-dot" aria-hidden="true"></span>
+                  </div>
+                  <span className="scale-caption">High-Volume Commerce</span>
                 </button>
+
                 <button
                   type="button"
-                  className={`control-pill-btn ${estimatorVolume === 'enterprise' ? 'active' : ''}`}
+                  className={`calibrator-scale-node ${estimatorVolume === 'enterprise' ? 'active' : ''}`}
                   onClick={() => handleEstimatorVolumeClick('enterprise')}
                   aria-pressed={estimatorVolume === 'enterprise'}
                 >
-                  <i className="fas fa-city btn-icon" aria-hidden="true"></i>
-                  <span className="btn-text">500+ / Multi-Branch</span>
-                  {estimatorVolume === 'enterprise' && <i className="fas fa-circle-check active-indicator" aria-hidden="true"></i>}
+                  <div className="scale-top-row">
+                    <div className="scale-metric-row">
+                      <span className="scale-value">500+</span>
+                      <span className="scale-unit">Multi-Branch</span>
+                    </div>
+                    <span className="scale-state-dot" aria-hidden="true"></span>
+                  </div>
+                  <span className="scale-caption">Consolidated Enterprise Desk</span>
                 </button>
               </div>
             </div>
           </div>
+
+          {/* Horizontal Gold-Trimmed Calibrated Verdict Bar */}
+          {(() => {
+            const recPlan = dynamicPlans[recommendedKey];
+            const recMonthly = recPlan.period === 'month';
+            const recPrice = (billingCycle === 'annual' && recMonthly) ? recPlan.annualPrice : recPlan.price;
+            const isSynced = selectedPlanKey === recommendedKey;
+            const focusDocket = () => {
+              setSelectedPlanKey(recommendedKey);
+              document.getElementById('retainers-specification-docket')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+              });
+            };
+            return (
+              <div className="calibrator-verdict-bar">
+                <div className="verdict-summary">
+                  <div className={`verdict-eyebrow ${isSynced ? '' : 'pending'}`}>
+                    <span className="verdict-dot" aria-hidden="true"></span>
+                    <span>{isSynced ? 'SYNCED TO DOSSIER ABOVE' : 'CALIBRATED FIT AVAILABLE'}</span>
+                  </div>
+                  <div className="verdict-identity">
+                    <span className="verdict-tier-code">{recPlan.code}</span>
+                    <h4 className="verdict-plan-name">{recPlan.name}</h4>
+                  </div>
+                  <div className="verdict-metrics">
+                    <span>{recPlan.volumeChip}</span>
+                    <span aria-hidden="true">&bull;</span>
+                    <span className="verdict-roi">{recPlan.shortRoi}</span>
+                  </div>
+                </div>
+
+                <div className="verdict-commercial">
+                  <div className="verdict-price-block">
+                    <div className="verdict-price-line">
+                      <span className="verdict-currency">₹</span>
+                      <span className="verdict-digits">{recPrice.toLocaleString('en-IN')}</span>
+                      <span className="verdict-cadence">/{recMonthly ? 'mo' : 'one-time'}</span>
+                    </div>
+                    <span className="verdict-billing-caption">
+                      {recMonthly
+                        ? billingCycle === 'annual'
+                          ? 'Billed annually · Save 18%'
+                          : 'Standard monthly cycle'
+                        : 'Single turnkey setup'}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn-calibrator-apply"
+                    onClick={focusDocket}
+                    title={isSynced ? `Inspect ${recPlan.code} dossier above` : `Switch dossier above to ${recPlan.code}`}
+                  >
+                    <span>{isSynced ? `Inspect ${recPlan.code} Dossier` : `Apply ${recPlan.code} to Dossier`}</span>
+                    <i className="fas fa-arrow-up" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
-        {/* Universal Statutory Retainer Safeguards Deck */}
-        <div className="retainers-safeguards-deck">
-          <div className="retainers-safeguards-strip">
-            <div className="safeguard-strip-card safeguard-card-emerald">
-              <div className="safeguard-card-header">
-                <div className="safeguard-strip-icon" aria-hidden="true">
-                  <i className="fas fa-shield-halved"></i>
-                </div>
-                <span className="safeguard-badge">
-                  <i className="fas fa-certificate" aria-hidden="true"></i> SLA 100%
-                </span>
+        {/* Universal Statutory Retainer Safeguards Strip */}
+        <div className="retainers-safeguards-strip">
+          <div className="safeguard-strip-card">
+            <div className="safeguard-card-header">
+              <div className="safeguard-strip-icon" aria-hidden="true">
+                <i className="fas fa-shield-halved"></i>
               </div>
-              <div className="safeguard-card-body">
-                <h4 className="safeguard-heading">Zero-Penalty Guarantee</h4>
-                <p className="safeguard-description">
-                  100% on-time statutory filing promise across GST and Direct Taxes under legal firm indemnity.
-                </p>
-              </div>
-              <div className="safeguard-card-footer">
-                <i className="fas fa-circle-check" aria-hidden="true"></i>
-                <span>100% Audit Indemnity</span>
-              </div>
+              <span className="safeguard-badge">SLA 100%</span>
             </div>
-
-            <div className="safeguard-strip-card safeguard-card-gold">
-              <div className="safeguard-card-header">
-                <div className="safeguard-strip-icon" aria-hidden="true">
-                  <i className="fas fa-user-check"></i>
-                </div>
-                <span className="safeguard-badge">
-                  <i className="fas fa-scale-balanced" aria-hidden="true"></i> PARTNER REVIEW
-                </span>
-              </div>
-              <div className="safeguard-card-body">
-                <h4 className="safeguard-heading">Dual Partner Oversight</h4>
-                <p className="safeguard-description">
-                  Every calculation and return undergoes strict two-tier verification by a senior Practice Partner.
-                </p>
-              </div>
-              <div className="safeguard-card-footer">
-                <i className="fas fa-circle-check" aria-hidden="true"></i>
-                <span>Four-Eye Audit Protocol</span>
-              </div>
+            <div className="safeguard-card-body">
+              <h4 className="safeguard-heading">Zero-Penalty Guarantee</h4>
+              <p className="safeguard-description">
+                100% on-time statutory filing promise across GST and Direct Taxes under legal firm indemnity.
+              </p>
             </div>
-
-            <div className="safeguard-strip-card safeguard-card-sapphire">
-              <div className="safeguard-card-header">
-                <div className="safeguard-strip-icon" aria-hidden="true">
-                  <i className="fas fa-lock"></i>
-                </div>
-                <span className="safeguard-badge">
-                  <i className="fas fa-database" aria-hidden="true"></i> SEC 128
-                </span>
-              </div>
-              <div className="safeguard-card-body">
-                <h4 className="safeguard-heading">Bank-Grade Vault Custody</h4>
-                <p className="safeguard-description">
-                  Section 128 mandatory 8-year statutory archive with secure cryptographic retention.
-                </p>
-              </div>
-              <div className="safeguard-card-footer">
-                <i className="fas fa-circle-check" aria-hidden="true"></i>
-                <span>8-Year MCA Retention</span>
-              </div>
+            <div className="safeguard-card-footer">
+              <i className="fas fa-circle-check" aria-hidden="true"></i>
+              <span>100% Audit Indemnity</span>
             </div>
+          </div>
 
-            <div className="safeguard-strip-card safeguard-card-amethyst">
-              <div className="safeguard-card-header">
-                <div className="safeguard-strip-icon" aria-hidden="true">
-                  <i className="fas fa-file-invoice"></i>
-                </div>
-                <span className="safeguard-badge">
-                  <i className="fas fa-receipt" aria-hidden="true"></i> FULL ITC
-                </span>
+          <div className="safeguard-strip-card">
+            <div className="safeguard-card-header">
+              <div className="safeguard-strip-icon" aria-hidden="true">
+                <i className="fas fa-user-check"></i>
               </div>
-              <div className="safeguard-card-body">
-                <h4 className="safeguard-heading">18% GST Input Credit</h4>
-                <p className="safeguard-description">
-                  Full tax-compliant B2B invoices allowing 100% seamless ITC recovery on your monthly portal.
-                </p>
+              <span className="safeguard-badge">PARTNER REVIEW</span>
+            </div>
+            <div className="safeguard-card-body">
+              <h4 className="safeguard-heading">Dual Partner Oversight</h4>
+              <p className="safeguard-description">
+                Every calculation and return undergoes strict two-tier verification by a senior Practice Partner.
+              </p>
+            </div>
+            <div className="safeguard-card-footer">
+              <i className="fas fa-circle-check" aria-hidden="true"></i>
+              <span>Four-Eye Audit Protocol</span>
+            </div>
+          </div>
+
+          <div className="safeguard-strip-card">
+            <div className="safeguard-card-header">
+              <div className="safeguard-strip-icon" aria-hidden="true">
+                <i className="fas fa-lock"></i>
               </div>
-              <div className="safeguard-card-footer">
-                <i className="fas fa-circle-check" aria-hidden="true"></i>
-                <span>GSTR-2B Auto-Reconciled</span>
+              <span className="safeguard-badge">SEC 128</span>
+            </div>
+            <div className="safeguard-card-body">
+              <h4 className="safeguard-heading">Bank-Grade Vault Custody</h4>
+              <p className="safeguard-description">
+                Section 128 mandatory 8-year statutory archive with secure cryptographic retention.
+              </p>
+            </div>
+            <div className="safeguard-card-footer">
+              <i className="fas fa-circle-check" aria-hidden="true"></i>
+              <span>8-Year MCA Retention</span>
+            </div>
+          </div>
+
+          <div className="safeguard-strip-card">
+            <div className="safeguard-card-header">
+              <div className="safeguard-strip-icon" aria-hidden="true">
+                <i className="fas fa-file-invoice"></i>
               </div>
+              <span className="safeguard-badge">FULL ITC</span>
+            </div>
+            <div className="safeguard-card-body">
+              <h4 className="safeguard-heading">18% GST Input Credit</h4>
+              <p className="safeguard-description">
+                Full tax-compliant B2B invoices allowing 100% seamless ITC recovery on your monthly portal.
+              </p>
+            </div>
+            <div className="safeguard-card-footer">
+              <i className="fas fa-circle-check" aria-hidden="true"></i>
+              <span>GSTR-2B Auto-Reconciled</span>
             </div>
           </div>
         </div>
 
-        {/* Bespoke Enterprise Multi-State RFP Vault */}
+        {/* Bespoke Enterprise Multi-State RFP Console */}
         <div className="retainers-custom-rfp-banner">
           <div className="rfp-banner-content">
             <div className="rfp-banner-text">
               <div className="rfp-text-main">
                 <div className="rfp-prestige-badge">
-                  <span className="rfp-pulse-dot" aria-hidden="true"></span>
                   <i className="fas fa-briefcase" aria-hidden="true"></i>
                   <span>EXECUTIVE DESK &bull; CONFIDENTIAL PARTNER CONSULTATION</span>
                 </div>
@@ -945,12 +1058,14 @@ const PricingSection = () => {
               <div className="rfp-pillars-strip">
                 <div className="rfp-pillar-item">
                   <i className="fas fa-network-wired" aria-hidden="true"></i>
-                  <span>Multi-GSTIN &amp; Multi-Branch Audits</span>
+                  <span>Multi-GSTIN &amp; Branch Audits</span>
                 </div>
+                <span className="rfp-pillar-divider" aria-hidden="true"></span>
                 <div className="rfp-pillar-item">
                   <i className="fas fa-user-shield" aria-hidden="true"></i>
                   <span>Direct Senior Partner Line</span>
                 </div>
+                <span className="rfp-pillar-divider" aria-hidden="true"></span>
                 <div className="rfp-pillar-item">
                   <i className="fas fa-file-contract" aria-hidden="true"></i>
                   <span>Mutual NDA &amp; Conflict Check</span>
@@ -961,27 +1076,21 @@ const PricingSection = () => {
             <div className="rfp-banner-actions">
               <div className="rfp-pod-header">
                 <span className="rfp-pod-label">BESPOKE MANDATE DESK</span>
-                <span className="rfp-pod-sla">24h Turnaround</span>
+                <span className="rfp-pod-sla">
+                  <span className="rfp-sla-dot" aria-hidden="true"></span>
+                  <span>24h Turnaround</span>
+                </span>
               </div>
 
               <Link to="/contact" className="btn-rfp-primary" aria-label="Request Custom Retainer RFP">
-                <span className="btn-rfp-icon-wrap" aria-hidden="true">
-                  <i className="fas fa-file-signature"></i>
-                </span>
-                <span className="btn-rfp-text">Request Custom Retainer RFP</span>
-                <span className="btn-rfp-arrow-wrap" aria-hidden="true">
-                  <i className="fas fa-arrow-right"></i>
-                </span>
+                <i className="fas fa-file-signature" aria-hidden="true"></i>
+                <span>Request Custom Retainer RFP</span>
+                <i className="fas fa-arrow-right btn-rfp-arrow" aria-hidden="true"></i>
               </Link>
 
               <button type="button" className="btn-rfp-secondary" onClick={handleWhatsAppQuote} aria-label="Consult Senior Partner on WhatsApp">
-                <span className="btn-rfp-wa-icon-wrap" aria-hidden="true">
-                  <i className="fab fa-whatsapp"></i>
-                </span>
-                <span className="btn-rfp-wa-text">Consult Senior Partner</span>
-                <span className="btn-rfp-wa-dot-wrap" aria-hidden="true">
-                  <span className="btn-rfp-wa-dot"></span>
-                </span>
+                <i className="fab fa-whatsapp" aria-hidden="true"></i>
+                <span>Consult Senior Partner</span>
               </button>
 
               <div className="rfp-action-note">

@@ -7,6 +7,7 @@ const {
   getInquiry,
   updateInquiryStatus,
   deleteInquiry,
+  subscribeNewsletter,
 } = require('../controllers/contactController');
 
 // Validation rules for contact form
@@ -40,10 +41,20 @@ const contactValidation = [
     .isLength({ max: 200 })
     .withMessage('Service name is too long'),
 ];
+
+const newsletterValidation = [
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email address is required')
+    .isEmail()
+    .withMessage('Please provide a valid email address'),
+];
 const { authenticate, authorize } = require('../middleware/auth');
 
-// Public: anyone can submit a contact form
+// Public: anyone can submit a contact form or newsletter subscription
 router.route('/').post(contactValidation, createInquiry);
+router.post('/newsletter', newsletterValidation, subscribeNewsletter);
 
 // Protected: only admin can view, update, or delete inquiries
 router.route('/').get(authenticate, authorize('admin'), getInquiries);

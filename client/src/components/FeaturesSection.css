@@ -1621,8 +1621,8 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  text-align: left;
-  padding: 15px 16px 14px;
+  text-align: center;
+  padding: 15px 16px 16px;
   border-radius: 12px;
   background: linear-gradient(175deg, #ffffff 0%, #f8fafc 100%);
   border: 1px solid var(--stat-border);
@@ -1743,6 +1743,11 @@
 .trust-stat-body {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2px 0 4px;
 }
 
 .trust-stat-number {
@@ -1755,6 +1760,7 @@
   line-height: 1.08;
   margin-bottom: 5px;
   display: block;
+  text-align: center;
 }
 
 .trust-stat-label {
@@ -1766,6 +1772,7 @@
   letter-spacing: 0.055em;
   line-height: 1.35;
   display: block;
+  text-align: center;
 }
 
 /* Integrated Executive Strategy CTA Console */

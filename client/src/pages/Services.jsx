@@ -2,9 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ServicesSection from '../components/ServicesSection';
 import DeliveryProtocol from '../components/DeliveryProtocol';
+import useSEO from '../hooks/useSEO';
 import './Services.css';
 
 const Services = () => {
+  useSEO({
+    title: 'Tax, GST & Corporate Advisory Services | Shree Chamunda Associates',
+    description: 'Explore comprehensive tax, GST return, incorporation, payroll, and Section 44AB audit services delivered by Shree Chamunda Associates.',
+  });
   const [openFaq, setOpenFaq] = useState(0);
 
   const toggleFaq = (idx) => {
@@ -103,7 +108,7 @@ const Services = () => {
               <span className="badge-index-chip">01</span>
               <span className="badge-pulse-dot" aria-hidden="true"></span>
               <i className="fas fa-landmark" aria-hidden="true"></i>
-              <span>STATUTORY COMPLIANT PRACTICE &bull; EST. 2018</span>
+              <span>STATUTORY COMPLIANT PRACTICE &bull; EST. 2023</span>
             </div>
 
             <h1 id="services-heading" className="retainers-main-title">

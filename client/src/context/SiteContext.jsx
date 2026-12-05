@@ -17,6 +17,13 @@ export const SiteContextProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const normalizeSettings = (data = {}) => {
+    const cleanAddress = (!data.address || data.address.includes('Zaveri') || data.address.includes('Kathwada') || data.address.includes('Singarva') || !data.address.includes('612'))
+      ? '612, Hill Town Square, MG Road, near Ganesh Opera, Nikol, Ahmedabad, Gujarat - 380049'
+      : data.address;
+    return { ...data, address: cleanAddress };
+  };
+
   useEffect(() => {
     const fetchSiteData = async () => {
       try {
@@ -25,11 +32,7 @@ export const SiteContextProvider = ({ children }) => {
           getSettings(),
           getNavMenu(),
         ]);
-        const data = settingsData.data || {};
-        const cleanAddress = (!data.address || data.address.includes('Zaveri') || data.address.includes('Kathwada') || data.address.includes('Singarva') || !data.address.includes('612'))
-          ? '612, Hill Town Square, MG Road, near Ganesh Opera, Nikol, Ahmedabad, Gujarat - 380049'
-          : data.address;
-        setSettings({ ...data, address: cleanAddress });
+        setSettings(normalizeSettings(settingsData.data || {}));
         setNavMenu(navData.data);
       } catch (err) {
         console.error('Failed to load site data:', err);
@@ -40,7 +43,7 @@ export const SiteContextProvider = ({ children }) => {
           phone: "+91 95109 84735",
           email: "shreechamundaassociates0905@gmail.com",
           address: "612, Hill Town Square, MG Road, near Ganesh Opera, Nikol, Ahmedabad, Gujarat - 380049",
-          workingHours: "Mon - Sat: 9:00 AM - 7:00 PM",
+          workingHours: "Mon - Sat: 10:00 AM - 7:00 PM",
           heroTitle: "SHREE CHAMUNDA ASSOCIATES",
           heroSubtitle: "THE BEST TAX CONSULTANCY FIRM IN GUJARAT",
           heroDescription:
@@ -78,7 +81,7 @@ export const SiteContextProvider = ({ children }) => {
             facebook: "https://www.facebook.com/share/1BRPjWQVX8/",
             instagram:
               "https://www.instagram.com/shree_chamunda_associate?igsh=Z3BlOGNhdXc4bGNm",
-            whatsapp: " https://wa.me/919510984735",
+            whatsapp: "https://wa.me/919510984735",
           },
         });
         setNavMenu([
@@ -156,6 +159,7 @@ export const SiteContextProvider = ({ children }) => {
 
   const value = {
     settings,
+    setSettings: (next) => setSettings(normalizeSettings(next)),
     navMenu,
     loading,
     error,
