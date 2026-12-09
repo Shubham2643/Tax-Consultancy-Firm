@@ -496,74 +496,158 @@ const FeaturesSection = () => {
         )}
 
         {/* ============================================================
-            6. BOTTOM QUANTITATIVE BENCHMARKS & CTA RIBBON (Target Master Standard)
+            6. BOTTOM QUANTITATIVE BENCHMARKS & PARTNER STRATEGY DECK
             ============================================================ */}
-        <div className="features-trust-ribbon">
-          {/* 4 Harmonic Institutional KPI Bento Cards */}
-          <div className="trust-stats-grid">
-            {/* Stat 1: Years Practice */}
-            <div className="trust-stat-box stat-gold">
-              <div className="trust-stat-head">
-                <div className="stat-icon-wrapper">
-                  <i className="fa-solid fa-calendar-check" aria-hidden="true"></i>
-                </div>
-                <span className="trust-stat-badge">EST. TENURE</span>
-              </div>
-              <div className="trust-stat-body">
-                <span className="trust-stat-number">4+</span>
-                <span className="trust-stat-label">Years Practice &amp; Advisory</span>
-              </div>
-            </div>
+        <div className="features-trust-ribbon" aria-label="Practice Performance Benchmarks">
+          {/* Open Section Telemetry Header (De-pilled) */}
+          <div className="trust-deck-header">
+            <span className="trust-deck-kicker">
+              <span className="trust-deck-live-dot" aria-hidden="true"></span>
+              <span>VERIFIED PRACTICE BENCHMARKS &bull; CUMULATIVE STATUTORY IMPACT</span>
+            </span>
+            <span className="trust-deck-meta">
+              <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              <span>FY 2025&ndash;26 Audited Statutory Ledger</span>
+            </span>
+          </div>
 
-            {/* Stat 2: Active Retainers */}
-            <div className="trust-stat-box stat-sapphire">
-              <div className="trust-stat-head">
-                <div className="stat-icon-wrapper">
-                  <i className="fa-solid fa-building-shield" aria-hidden="true"></i>
+          {/* Asymmetric 1 + 4 Sovereign Bento Showcase */}
+          <div className="trust-bento-layout">
+            {/* Most Important Flagship Stat Card (Exclusive Sovereign Gold Spotlight) */}
+            <article className="trust-stat-flagship">
+              <div className="flagship-top-row">
+                <div className="flagship-icon-tile" aria-hidden="true">
+                  <i className="fa-solid fa-scale-balanced"></i>
                 </div>
-                <span className="trust-stat-badge">CLIENT BASE</span>
+                <span className="flagship-status-pill">SCRUTINY DEFENSE</span>
               </div>
-              <div className="trust-stat-body">
-                <span className="trust-stat-number">250+</span>
-                <span className="trust-stat-label">Active Corporate Retainers</span>
-              </div>
-            </div>
 
-            {/* Stat 3: Tax Legally Saved */}
-            <div className="trust-stat-box stat-emerald">
-              <div className="trust-stat-head">
-                <div className="stat-icon-wrapper">
-                  <i className="fa-solid fa-sack-dollar" aria-hidden="true"></i>
-                </div>
-                <span className="trust-stat-badge">CAPITAL SAVED</span>
+              <div className="flagship-metric-stage">
+                <span className="trust-stat-number flagship-number">₹15 Cr+</span>
+                <h4 className="flagship-title">Scrutiny Demands Defended</h4>
+                <p className="flagship-desc">
+                  Income Tax &amp; GST assessments defended with zero additions upheld.
+                </p>
               </div>
-              <div className="trust-stat-body">
-                <span className="trust-stat-number">₹4.2 Cr+</span>
-                <span className="trust-stat-label">Tax Legally Saved for Clients</span>
-              </div>
-            </div>
 
-            {/* Stat 4: Compliance Record */}
-            <div className="trust-stat-box stat-violet">
-              <div className="trust-stat-head">
-                <div className="stat-icon-wrapper">
-                  <i className="fa-solid fa-shield-heart" aria-hidden="true"></i>
+              <div className="flagship-lower-dock">
+                <div className="flagship-scope-split">
+                  <div className="flagship-scope-cell">
+                    <span className="scope-cell-lbl">DIRECT TAX</span>
+                    <strong className="scope-cell-val">Sec 143(3) &amp; Sec 148</strong>
+                  </div>
+                  <div className="flagship-scope-cell">
+                    <span className="scope-cell-lbl">GST LITIGATION</span>
+                    <strong className="scope-cell-val">Sec 73/74 &amp; ASMT-10</strong>
+                  </div>
                 </div>
-                <span className="trust-stat-badge">AUDIT SLA</span>
+
+                <div className="flagship-proof-footer">
+                  <span className="flagship-statute-text">100% Capital Protected</span>
+                  <span className="flagship-proof-item">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span>0 Adverse Orders</span>
+                  </span>
+                </div>
               </div>
-              <div className="trust-stat-body">
-                <span className="trust-stat-number">99.8%</span>
-                <span className="trust-stat-label">Statutory Compliance Record</span>
-              </div>
+            </article>
+
+            {/* Right 2x2 Quantitative KPI Bento Cards (4 Distinct Jewel Hues) */}
+            <div className="trust-stats-grid">
+              {/* Stat 1: Years Practice (Cyan-Sky Accent — distinct from Gold Flagship) */}
+              <article className="trust-stat-box stat-cyan">
+                <div className="trust-stat-head">
+                  <div className="stat-icon-wrapper" aria-hidden="true">
+                    <i className="fa-solid fa-calendar-check"></i>
+                  </div>
+                  <span className="trust-stat-badge">EST. TENURE</span>
+                </div>
+                <div className="trust-stat-body">
+                  <span className="trust-stat-number">
+                    4+<span className="stat-num-unit">Years</span>
+                  </span>
+                  <span className="trust-stat-label">Practice &amp; Advisory Tenure</span>
+                </div>
+                <div className="trust-stat-meta-row">
+                  <span className="trust-stat-context">Dedicated senior partner oversight</span>
+                  <span className="trust-stat-verified">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span>Partner-Led</span>
+                  </span>
+                </div>
+              </article>
+
+              {/* Stat 2: Active Retainers (Sapphire) */}
+              <article className="trust-stat-box stat-sapphire">
+                <div className="trust-stat-head">
+                  <div className="stat-icon-wrapper" aria-hidden="true">
+                    <i className="fa-solid fa-building-shield"></i>
+                  </div>
+                  <span className="trust-stat-badge">CLIENT BASE</span>
+                </div>
+                <div className="trust-stat-body">
+                  <span className="trust-stat-number">250+</span>
+                  <span className="trust-stat-label">Active Corporate Retainers</span>
+                </div>
+                <div className="trust-stat-meta-row">
+                  <span className="trust-stat-context">SMEs, Startups &amp; Corporates</span>
+                  <span className="trust-stat-verified">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span>Multi-Sector</span>
+                  </span>
+                </div>
+              </article>
+
+              {/* Stat 3: Tax Legally Saved (Emerald) */}
+              <article className="trust-stat-box stat-emerald">
+                <div className="trust-stat-head">
+                  <div className="stat-icon-wrapper" aria-hidden="true">
+                    <i className="fa-solid fa-sack-dollar"></i>
+                  </div>
+                  <span className="trust-stat-badge">CAPITAL SAVED</span>
+                </div>
+                <div className="trust-stat-body">
+                  <span className="trust-stat-number">₹4.2 Cr+</span>
+                  <span className="trust-stat-label">Tax Legally Saved for Clients</span>
+                </div>
+                <div className="trust-stat-meta-row">
+                  <span className="trust-stat-context">Sec 44ADA, 80JJAA &amp; ITC Lock</span>
+                  <span className="trust-stat-verified">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span>Audited</span>
+                  </span>
+                </div>
+              </article>
+
+              {/* Stat 4: Compliance Record (Violet) */}
+              <article className="trust-stat-box stat-violet">
+                <div className="trust-stat-head">
+                  <div className="stat-icon-wrapper" aria-hidden="true">
+                    <i className="fa-solid fa-shield-heart"></i>
+                  </div>
+                  <span className="trust-stat-badge">AUDIT SLA</span>
+                </div>
+                <div className="trust-stat-body">
+                  <span className="trust-stat-number">99.8%</span>
+                  <span className="trust-stat-label">Statutory Compliance Record</span>
+                </div>
+                <div className="trust-stat-meta-row">
+                  <span className="trust-stat-context">On-time zero-defect filings</span>
+                  <span className="trust-stat-verified">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <span>SLA Backed</span>
+                  </span>
+                </div>
+              </article>
             </div>
           </div>
 
-          {/* Integrated Executive Strategy CTA Console */}
+          {/* Standalone Recessed Executive Strategy Console */}
           <div className="trust-cta-row">
             <div className="trust-cta-text">
               <span className="trust-cta-eyebrow">
                 <span className="trust-cta-dot" aria-hidden="true"></span>
-                PARTNER STRATEGY DESK • CONFIDENTIAL REVIEW
+                <span>PARTNER STRATEGY DESK &bull; CONFIDENTIAL REVIEW</span>
               </span>
               <h4>Ready to insulate your enterprise from notices &amp; overpaid taxes?</h4>
               <p>Schedule a confidential 1-on-1 strategy session with our senior corporate practitioners.</p>

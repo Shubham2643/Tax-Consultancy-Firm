@@ -728,11 +728,12 @@ const PricingSection = () => {
         </div>
 
         {/* Bespoke Statutory Fit Configurator */}
-        <div className="retainers-scope-estimator-box">
-          {/* Masthead */}
+        <section className="retainers-scope-estimator-box" aria-label="Statutory Fit Configurator">
+          {/* Open Architectural Masthead Strip */}
           <div className="calibrator-masthead">
             <div className="calibrator-masthead-copy">
               <div className="calibrator-eyebrow-row">
+                <span className="calibrator-eyebrow-dot" aria-hidden="true"></span>
                 <span className="calibrator-code-tag">STATUTORY FIT CONFIGURATOR</span>
                 <span className="calibrator-eyebrow-sep" aria-hidden="true">&bull;</span>
                 <span className="calibrator-eyebrow-note">MANDATE BENCHMARK ENGINE</span>
@@ -749,158 +750,18 @@ const PricingSection = () => {
             </div>
           </div>
 
-          {/* Architectural Selector Stages */}
-          <div className="calibrator-body">
-            {/* Stage I: Legal Entity Plaques */}
-            <div className="calibrator-stage">
-              <div className="calibrator-stage-header">
-                <span className="stage-num">01</span>
-                <span className="stage-title">Legal Entity Charter</span>
-                <span className="stage-hint">Select primary organization structure</span>
-              </div>
-
-              <div className="calibrator-plaques cols-3" role="group" aria-label="Legal Entity Charter">
-                <button
-                  type="button"
-                  className={`calibrator-plaque ${estimatorType === 'prop' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorTypeClick('prop')}
-                  aria-pressed={estimatorType === 'prop'}
-                >
-                  <div className="plaque-top">
-                    <span className="plaque-icon" aria-hidden="true">
-                      <i className="fas fa-user-tie"></i>
-                    </span>
-                    <div className="plaque-code-group">
-                      <span className="plaque-code">IND / HUF</span>
-                      <span className="plaque-state-dot" aria-hidden="true"></span>
-                    </div>
-                  </div>
-                  <div className="plaque-title">Proprietorship</div>
-                  <div className="plaque-desc">Individual founders, professionals &amp; emerging practices</div>
-                </button>
-
-                <button
-                  type="button"
-                  className={`calibrator-plaque ${estimatorType === 'pvt_ltd' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorTypeClick('pvt_ltd')}
-                  aria-pressed={estimatorType === 'pvt_ltd'}
-                >
-                  <div className="plaque-top">
-                    <span className="plaque-icon" aria-hidden="true">
-                      <i className="fas fa-building"></i>
-                    </span>
-                    <div className="plaque-code-group">
-                      <span className="plaque-code">CORP / LLP</span>
-                      <span className="plaque-state-dot" aria-hidden="true"></span>
-                    </div>
-                  </div>
-                  <div className="plaque-title">Pvt Ltd / LLP / MSME</div>
-                  <div className="plaque-desc">Private companies, active LLPs &amp; growing trading firms</div>
-                </button>
-
-                <button
-                  type="button"
-                  className={`calibrator-plaque ${estimatorType === 'enterprise' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorTypeClick('enterprise')}
-                  aria-pressed={estimatorType === 'enterprise'}
-                >
-                  <div className="plaque-top">
-                    <span className="plaque-icon" aria-hidden="true">
-                      <i className="fas fa-network-wired"></i>
-                    </span>
-                    <div className="plaque-code-group">
-                      <span className="plaque-code">ENTERPRISE</span>
-                      <span className="plaque-state-dot" aria-hidden="true"></span>
-                    </div>
-                  </div>
-                  <div className="plaque-title">Multi-State &gt; ₹5 Cr</div>
-                  <div className="plaque-desc">Multi-GSTIN corporates, plants &amp; Section 44AB audits</div>
-                </button>
-              </div>
-            </div>
-
-            {/* Stage II: Precision Volume Scale Nodes */}
-            <div className="calibrator-stage">
-              <div className="calibrator-stage-header">
-                <span className="stage-num">02</span>
-                <span className="stage-title">Monthly Invoice &amp; Voucher Velocity</span>
-                <span className="stage-hint">Monthly sales, purchase &amp; bank entries</span>
-              </div>
-
-              <div className="calibrator-scales cols-4" role="group" aria-label="Monthly Invoice and Voucher Volume">
-                <button
-                  type="button"
-                  className={`calibrator-scale-node ${estimatorVolume === 'low' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorVolumeClick('low')}
-                  aria-pressed={estimatorVolume === 'low'}
-                >
-                  <div className="scale-top-row">
-                    <div className="scale-metric-row">
-                      <span className="scale-value">&le; 50</span>
-                      <span className="scale-unit">Vouchers / Mo</span>
-                    </div>
-                    <span className="scale-state-dot" aria-hidden="true"></span>
-                  </div>
-                  <span className="scale-caption">Lean Operational Ledger</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`calibrator-scale-node ${estimatorVolume === 'medium' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorVolumeClick('medium')}
-                  aria-pressed={estimatorVolume === 'medium'}
-                >
-                  <div className="scale-top-row">
-                    <div className="scale-metric-row">
-                      <span className="scale-value">50 – 150</span>
-                      <span className="scale-unit">Vouchers / Mo</span>
-                    </div>
-                    <span className="scale-state-dot" aria-hidden="true"></span>
-                  </div>
-                  <span className="scale-caption">Standard Growth Cycle</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`calibrator-scale-node ${estimatorVolume === 'high' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorVolumeClick('high')}
-                  aria-pressed={estimatorVolume === 'high'}
-                >
-                  <div className="scale-top-row">
-                    <div className="scale-metric-row">
-                      <span className="scale-value">150 – 500</span>
-                      <span className="scale-unit">Vouchers / Mo</span>
-                    </div>
-                    <span className="scale-state-dot" aria-hidden="true"></span>
-                  </div>
-                  <span className="scale-caption">High-Volume Commerce</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`calibrator-scale-node ${estimatorVolume === 'enterprise' ? 'active' : ''}`}
-                  onClick={() => handleEstimatorVolumeClick('enterprise')}
-                  aria-pressed={estimatorVolume === 'enterprise'}
-                >
-                  <div className="scale-top-row">
-                    <div className="scale-metric-row">
-                      <span className="scale-value">500+</span>
-                      <span className="scale-unit">Multi-Branch</span>
-                    </div>
-                    <span className="scale-state-dot" aria-hidden="true"></span>
-                  </div>
-                  <span className="scale-caption">Consolidated Enterprise Desk</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Horizontal Gold-Trimmed Calibrated Verdict Bar */}
+          {/* Asymmetric 2-Column Interactive Bento Studio */}
           {(() => {
             const recPlan = dynamicPlans[recommendedKey];
             const recMonthly = recPlan.period === 'month';
-            const recPrice = (billingCycle === 'annual' && recMonthly) ? recPlan.annualPrice : recPlan.price;
+            const recAnnualMode = billingCycle === 'annual' && recMonthly;
+            const recPrice = recAnnualMode ? recPlan.annualPrice : recPlan.price;
             const isSynced = selectedPlanKey === recommendedKey;
+            const entityNames = {
+              prop: 'Proprietorship / HUF',
+              pvt_ltd: 'Pvt Ltd / LLP / MSME',
+              enterprise: 'Multi-State > ₹5 Cr',
+            };
             const focusDocket = () => {
               setSelectedPlanKey(recommendedKey);
               document.getElementById('retainers-specification-docket')?.scrollIntoView({
@@ -908,58 +769,262 @@ const PricingSection = () => {
                 block: 'nearest',
               });
             };
+            const engageRecommended = () => {
+              const suffix = recAnnualMode
+                ? ' (Annual Retainer Mandate)'
+                : recMonthly
+                  ? ' (Monthly Retainer Mandate)'
+                  : ' (One-Time Formation Mandate)';
+              navigate('/contact', { state: { planName: `${recPlan.name}${suffix}` } });
+            };
+
             return (
-              <div className="calibrator-verdict-bar">
-                <div className="verdict-summary">
-                  <div className={`verdict-eyebrow ${isSynced ? '' : 'pending'}`}>
-                    <span className="verdict-dot" aria-hidden="true"></span>
-                    <span>{isSynced ? 'SYNCED TO DOSSIER ABOVE' : 'CALIBRATED FIT AVAILABLE'}</span>
+              <div className="calibrator-studio-grid">
+                {/* Left Bento Panel: Interactive Entity & Velocity Controls */}
+                <div className="calibrator-controls-panel">
+                  {/* Stage I: Legal Entity Charter */}
+                  <div className="calibrator-stage">
+                    <div className="calibrator-stage-header">
+                      <span className="stage-num">01</span>
+                      <span className="stage-title">Legal Entity Charter</span>
+                      <span className="stage-hint">Select organization structure</span>
+                    </div>
+
+                    <div className="calibrator-plaques cols-3" role="group" aria-label="Legal Entity Charter">
+                      <button
+                        type="button"
+                        className={`calibrator-plaque ${estimatorType === 'prop' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorTypeClick('prop')}
+                        aria-pressed={estimatorType === 'prop'}
+                      >
+                        <div className="plaque-top">
+                          <span className="plaque-icon" aria-hidden="true">
+                            <i className="fas fa-user-tie"></i>
+                          </span>
+                          <div className="plaque-code-group">
+                            <span className="plaque-code">IND / HUF</span>
+                            {estimatorType === 'prop' && (
+                              <i className="fas fa-circle-check plaque-check-icon" aria-hidden="true"></i>
+                            )}
+                          </div>
+                        </div>
+                        <div className="plaque-title">Proprietorship</div>
+                        <div className="plaque-desc">Founders, professionals &amp; emerging practices</div>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`calibrator-plaque ${estimatorType === 'pvt_ltd' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorTypeClick('pvt_ltd')}
+                        aria-pressed={estimatorType === 'pvt_ltd'}
+                      >
+                        <div className="plaque-top">
+                          <span className="plaque-icon" aria-hidden="true">
+                            <i className="fas fa-building"></i>
+                          </span>
+                          <div className="plaque-code-group">
+                            <span className="plaque-code">CORP / LLP</span>
+                            {estimatorType === 'pvt_ltd' && (
+                              <i className="fas fa-circle-check plaque-check-icon" aria-hidden="true"></i>
+                            )}
+                          </div>
+                        </div>
+                        <div className="plaque-title">Pvt Ltd / LLP / MSME</div>
+                        <div className="plaque-desc">Private companies, active LLPs &amp; trading firms</div>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`calibrator-plaque ${estimatorType === 'enterprise' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorTypeClick('enterprise')}
+                        aria-pressed={estimatorType === 'enterprise'}
+                      >
+                        <div className="plaque-top">
+                          <span className="plaque-icon" aria-hidden="true">
+                            <i className="fas fa-network-wired"></i>
+                          </span>
+                          <div className="plaque-code-group">
+                            <span className="plaque-code">ENTERPRISE</span>
+                            {estimatorType === 'enterprise' && (
+                              <i className="fas fa-circle-check plaque-check-icon" aria-hidden="true"></i>
+                            )}
+                          </div>
+                        </div>
+                        <div className="plaque-title">Multi-State &gt; ₹5 Cr</div>
+                        <div className="plaque-desc">Multi-GSTIN plants &amp; Sec 44AB statutory audits</div>
+                      </button>
+                    </div>
                   </div>
-                  <div className="verdict-identity">
-                    <span className="verdict-tier-code">{recPlan.code}</span>
-                    <h4 className="verdict-plan-name">{recPlan.name}</h4>
-                  </div>
-                  <div className="verdict-metrics">
-                    <span>{recPlan.volumeChip}</span>
-                    <span aria-hidden="true">&bull;</span>
-                    <span className="verdict-roi">{recPlan.shortRoi}</span>
+
+                  <div className="calibrator-stage-divider" aria-hidden="true"></div>
+
+                  {/* Stage II: Precision 2x2 Volume Scale Nodes */}
+                  <div className="calibrator-stage">
+                    <div className="calibrator-stage-header">
+                      <span className="stage-num">02</span>
+                      <span className="stage-title">Monthly Invoice &amp; Voucher Velocity</span>
+                      <span className="stage-hint">Monthly sales, purchase &amp; bank entries</span>
+                    </div>
+
+                    <div className="calibrator-scales cols-2" role="group" aria-label="Monthly Invoice and Voucher Volume">
+                      <button
+                        type="button"
+                        className={`calibrator-scale-node ${estimatorVolume === 'low' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorVolumeClick('low')}
+                        aria-pressed={estimatorVolume === 'low'}
+                      >
+                        <div className="scale-top-row">
+                          <div className="scale-metric-row">
+                            <span className="scale-value">&le; 50</span>
+                            <span className="scale-unit">Vouchers / Mo</span>
+                          </div>
+                          {estimatorVolume === 'low' ? (
+                            <i className="fas fa-circle-check scale-check-icon" aria-hidden="true"></i>
+                          ) : (
+                            <span className="scale-tier-hint">Tier 01</span>
+                          )}
+                        </div>
+                        <span className="scale-caption">Lean Operational Ledger</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`calibrator-scale-node ${estimatorVolume === 'medium' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorVolumeClick('medium')}
+                        aria-pressed={estimatorVolume === 'medium'}
+                      >
+                        <div className="scale-top-row">
+                          <div className="scale-metric-row">
+                            <span className="scale-value">50 &ndash; 150</span>
+                            <span className="scale-unit">Vouchers / Mo</span>
+                          </div>
+                          {estimatorVolume === 'medium' ? (
+                            <i className="fas fa-circle-check scale-check-icon" aria-hidden="true"></i>
+                          ) : (
+                            <span className="scale-tier-hint">Tier 02</span>
+                          )}
+                        </div>
+                        <span className="scale-caption">Standard Growth Cycle</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`calibrator-scale-node ${estimatorVolume === 'high' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorVolumeClick('high')}
+                        aria-pressed={estimatorVolume === 'high'}
+                      >
+                        <div className="scale-top-row">
+                          <div className="scale-metric-row">
+                            <span className="scale-value">150 &ndash; 500</span>
+                            <span className="scale-unit">Vouchers / Mo</span>
+                          </div>
+                          {estimatorVolume === 'high' ? (
+                            <i className="fas fa-circle-check scale-check-icon" aria-hidden="true"></i>
+                          ) : (
+                            <span className="scale-tier-hint">Tier 03</span>
+                          )}
+                        </div>
+                        <span className="scale-caption">High-Volume Commerce</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`calibrator-scale-node ${estimatorVolume === 'enterprise' ? 'active' : ''}`}
+                        onClick={() => handleEstimatorVolumeClick('enterprise')}
+                        aria-pressed={estimatorVolume === 'enterprise'}
+                      >
+                        <div className="scale-top-row">
+                          <div className="scale-metric-row">
+                            <span className="scale-value">500+</span>
+                            <span className="scale-unit">Multi-Branch</span>
+                          </div>
+                          {estimatorVolume === 'enterprise' ? (
+                            <i className="fas fa-circle-check scale-check-icon" aria-hidden="true"></i>
+                          ) : (
+                            <span className="scale-tier-hint">Tier 03</span>
+                          )}
+                        </div>
+                        <span className="scale-caption">Consolidated Enterprise Desk</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <div className="verdict-commercial">
-                  <div className="verdict-price-block">
+                {/* Right Bento Panel: Calibrated Retainer Output Plinth */}
+                <aside className="calibrator-verdict-panel" aria-live="polite">
+                  <div className="verdict-card-head">
+                    <div className={`verdict-eyebrow ${isSynced ? '' : 'pending'}`}>
+                      <span className="verdict-dot" aria-hidden="true"></span>
+                      <span>{isSynced ? 'SYNCED TO DOSSIER ABOVE' : 'CALIBRATED FIT READY'}</span>
+                    </div>
+                    <span className="verdict-tier-code">{recPlan.code}</span>
+                  </div>
+
+                  <div className="verdict-identity-stage">
+                    <span className="verdict-category-kicker">{recPlan.categoryTag} MANDATE</span>
+                    <h4 className="verdict-plan-name">{recPlan.name}</h4>
+                    <p className="verdict-target-desc">{recPlan.target}</p>
+                  </div>
+
+                  <div className="verdict-price-pod">
                     <div className="verdict-price-line">
                       <span className="verdict-currency">₹</span>
                       <span className="verdict-digits">{recPrice.toLocaleString('en-IN')}</span>
                       <span className="verdict-cadence">/{recMonthly ? 'mo' : 'one-time'}</span>
                     </div>
-                    <span className="verdict-billing-caption">
+                    <span className={`verdict-billing-pill ${recAnnualMode ? 'annual' : ''}`}>
                       {recMonthly
-                        ? billingCycle === 'annual'
+                        ? recAnnualMode
                           ? 'Billed annually · Save 18%'
                           : 'Standard monthly cycle'
                         : 'Single turnkey setup'}
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn-calibrator-apply"
-                    onClick={focusDocket}
-                    title={isSynced ? `Inspect ${recPlan.code} dossier above` : `Switch dossier above to ${recPlan.code}`}
-                  >
-                    <span>{isSynced ? `Inspect ${recPlan.code} Dossier` : `Apply ${recPlan.code} to Dossier`}</span>
-                    <i className="fas fa-arrow-up" aria-hidden="true"></i>
-                  </button>
-                </div>
+                  <div className="verdict-spec-ledger">
+                    <div className="verdict-spec-row">
+                      <span className="verdict-spec-key">Entity Charter</span>
+                      <strong className="verdict-spec-val">{entityNames[estimatorType]}</strong>
+                    </div>
+                    <div className="verdict-spec-row">
+                      <span className="verdict-spec-key">Monthly Scope</span>
+                      <strong className="verdict-spec-val">{recPlan.volumeChip}</strong>
+                    </div>
+                    <div className="verdict-spec-row">
+                      <span className="verdict-spec-key">Benchmark ROI</span>
+                      <strong className="verdict-spec-val is-roi">{recPlan.shortRoi}</strong>
+                    </div>
+                  </div>
+
+                  <div className="verdict-actions-stack">
+                    <button
+                      type="button"
+                      className="btn-calibrator-apply"
+                      onClick={focusDocket}
+                      title={isSynced ? `Inspect ${recPlan.code} dossier above` : `Switch dossier above to ${recPlan.code}`}
+                    >
+                      <span>{isSynced ? `Inspect ${recPlan.code} Dossier` : `Apply ${recPlan.code} to Dossier`}</span>
+                      <i className="fas fa-arrow-up" aria-hidden="true"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-calibrator-engage"
+                      onClick={engageRecommended}
+                    >
+                      <span>Engage {recPlan.code} Retainer</span>
+                      <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </aside>
               </div>
             );
           })()}
-        </div>
+        </section>
 
         {/* Universal Statutory Retainer Safeguards Strip */}
         <div className="retainers-safeguards-strip">
-          <div className="safeguard-strip-card">
+          <div className="safeguard-strip-card safeguard-emerald">
             <div className="safeguard-card-header">
               <div className="safeguard-strip-icon" aria-hidden="true">
                 <i className="fas fa-shield-halved"></i>
@@ -978,7 +1043,7 @@ const PricingSection = () => {
             </div>
           </div>
 
-          <div className="safeguard-strip-card">
+          <div className="safeguard-strip-card safeguard-gold">
             <div className="safeguard-card-header">
               <div className="safeguard-strip-icon" aria-hidden="true">
                 <i className="fas fa-user-check"></i>
@@ -997,7 +1062,7 @@ const PricingSection = () => {
             </div>
           </div>
 
-          <div className="safeguard-strip-card">
+          <div className="safeguard-strip-card safeguard-cyan">
             <div className="safeguard-card-header">
               <div className="safeguard-strip-icon" aria-hidden="true">
                 <i className="fas fa-lock"></i>
@@ -1016,7 +1081,7 @@ const PricingSection = () => {
             </div>
           </div>
 
-          <div className="safeguard-strip-card">
+          <div className="safeguard-strip-card safeguard-violet">
             <div className="safeguard-card-header">
               <div className="safeguard-strip-icon" aria-hidden="true">
                 <i className="fas fa-file-invoice"></i>
@@ -1042,32 +1107,37 @@ const PricingSection = () => {
             <div className="rfp-banner-text">
               <div className="rfp-text-main">
                 <div className="rfp-prestige-badge">
-                  <i className="fas fa-briefcase" aria-hidden="true"></i>
+                  <span className="rfp-prestige-dot" aria-hidden="true"></span>
                   <span>EXECUTIVE DESK &bull; CONFIDENTIAL PARTNER CONSULTATION</span>
                 </div>
 
                 <h3 className="rfp-title">
-                  Require a <span className="rfp-gold-gradient">Multi-State GST Retainer</span> or Section 44AB Tax Audit?
+                  Require a <span className="rfp-gold-gradient">Multi-State GST Retainer</span> <br className="rfp-title-break" />
+                  or Section 44AB Tax Audit?
                 </h3>
 
                 <p className="rfp-description">
-                  We engineer tailor-made statutory retainers for manufacturing plants, export-oriented units, hospitality chains, and multi-entity holding groups across Gujarat and Maharashtra.
+                  We engineer tailor-made statutory retainers for manufacturing plants, export units, hospitality chains &amp; multi-entity groups across Gujarat and Maharashtra.
                 </p>
               </div>
 
               <div className="rfp-pillars-strip">
                 <div className="rfp-pillar-item">
-                  <i className="fas fa-network-wired" aria-hidden="true"></i>
+                  <span className="rfp-pillar-icon" aria-hidden="true">
+                    <i className="fas fa-network-wired"></i>
+                  </span>
                   <span>Multi-GSTIN &amp; Branch Audits</span>
                 </div>
-                <span className="rfp-pillar-divider" aria-hidden="true"></span>
                 <div className="rfp-pillar-item">
-                  <i className="fas fa-user-shield" aria-hidden="true"></i>
+                  <span className="rfp-pillar-icon" aria-hidden="true">
+                    <i className="fas fa-user-shield"></i>
+                  </span>
                   <span>Direct Senior Partner Line</span>
                 </div>
-                <span className="rfp-pillar-divider" aria-hidden="true"></span>
                 <div className="rfp-pillar-item">
-                  <i className="fas fa-file-contract" aria-hidden="true"></i>
+                  <span className="rfp-pillar-icon" aria-hidden="true">
+                    <i className="fas fa-file-contract"></i>
+                  </span>
                   <span>Mutual NDA &amp; Conflict Check</span>
                 </div>
               </div>
@@ -1082,16 +1152,23 @@ const PricingSection = () => {
                 </span>
               </div>
 
-              <Link to="/contact" className="btn-rfp-primary" aria-label="Request Custom Retainer RFP">
-                <i className="fas fa-file-signature" aria-hidden="true"></i>
-                <span>Request Custom Retainer RFP</span>
-                <i className="fas fa-arrow-right btn-rfp-arrow" aria-hidden="true"></i>
-              </Link>
+              <div className="rfp-pod-buttons">
+                <Link to="/contact" className="btn-rfp-primary" aria-label="Request Custom Retainer RFP">
+                  <span className="btn-rfp-icon-wrap" aria-hidden="true">
+                    <i className="fas fa-file-signature"></i>
+                  </span>
+                  <span className="btn-rfp-label">Request Custom Retainer RFP</span>
+                  <span className="btn-rfp-arrow-wrap" aria-hidden="true">
+                    <i className="fas fa-arrow-right btn-rfp-arrow"></i>
+                  </span>
+                </Link>
 
-              <button type="button" className="btn-rfp-secondary" onClick={handleWhatsAppQuote} aria-label="Consult Senior Partner on WhatsApp">
-                <i className="fab fa-whatsapp" aria-hidden="true"></i>
-                <span>Consult Senior Partner</span>
-              </button>
+                <button type="button" className="btn-rfp-secondary" onClick={handleWhatsAppQuote} aria-label="Consult Senior Partner on WhatsApp">
+                  <i className="fab fa-whatsapp btn-rfp-wa-icon" aria-hidden="true"></i>
+                  <span className="btn-rfp-label">Consult Senior Partner</span>
+                  <span className="btn-rfp-wa-dot" aria-hidden="true"></span>
+                </button>
+              </div>
 
               <div className="rfp-action-note">
                 <i className="fas fa-clock" aria-hidden="true"></i>

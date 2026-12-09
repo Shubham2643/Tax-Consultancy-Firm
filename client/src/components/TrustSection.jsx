@@ -782,13 +782,19 @@ const TrustSection = ({ onSelectCategory }) => {
                     <i className="fas fa-file-invoice-dollar" aria-hidden="true"></i>
                   </div>
                   <span className="chip-pill-tag tag-emerald">ITR 1–7</span>
-                  <div className="chip-arrow-box">
-                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
-                  </div>
                 </div>
                 <div className="chip-meta">
                   <strong className="chip-title">Direct &amp; Income Tax</strong>
                   <span className="chip-sub">Sec 44AD/ADA &bull; Capital Gains &bull; Scrutiny</span>
+                </div>
+                <div className="chip-footer-bar">
+                  <span className="chip-footer-domain">
+                    <span className="chip-domain-dot" aria-hidden="true"></span>
+                    <span>ITR &amp; Advisory</span>
+                  </span>
+                  <span className="chip-explore-cue">
+                    Explore <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  </span>
                 </div>
               </button>
 
@@ -802,13 +808,19 @@ const TrustSection = ({ onSelectCategory }) => {
                     <i className="fas fa-receipt" aria-hidden="true"></i>
                   </div>
                   <span className="chip-pill-tag tag-gold">GSTR 1 &bull; 3B</span>
-                  <div className="chip-arrow-box">
-                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
-                  </div>
                 </div>
                 <div className="chip-meta">
                   <strong className="chip-title">GST Filing &amp; Scrutiny</strong>
                   <span className="chip-sub">ITC 2B Recon &bull; ASMT-10 Defense &bull; Refunds</span>
+                </div>
+                <div className="chip-footer-bar">
+                  <span className="chip-footer-domain">
+                    <span className="chip-domain-dot" aria-hidden="true"></span>
+                    <span>Notice Defense</span>
+                  </span>
+                  <span className="chip-explore-cue">
+                    Explore <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  </span>
                 </div>
               </button>
 
@@ -822,13 +834,19 @@ const TrustSection = ({ onSelectCategory }) => {
                     <i className="fas fa-landmark" aria-hidden="true"></i>
                   </div>
                   <span className="chip-pill-tag tag-indigo">SPICe+</span>
-                  <div className="chip-arrow-box">
-                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
-                  </div>
                 </div>
                 <div className="chip-meta">
                   <strong className="chip-title">Pvt Ltd &amp; LLP Setup</strong>
                   <span className="chip-sub">MCA 2 DINs &bull; PAN/TAN &bull; MoA/AoA Drafting</span>
+                </div>
+                <div className="chip-footer-bar">
+                  <span className="chip-footer-domain">
+                    <span className="chip-domain-dot" aria-hidden="true"></span>
+                    <span>MCA Registration</span>
+                  </span>
+                  <span className="chip-explore-cue">
+                    Explore <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  </span>
                 </div>
               </button>
 
@@ -842,13 +860,19 @@ const TrustSection = ({ onSelectCategory }) => {
                     <i className="fas fa-shield-halved" aria-hidden="true"></i>
                   </div>
                   <span className="chip-pill-tag tag-cyan">Sec 44AB</span>
-                  <div className="chip-arrow-box">
-                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
-                  </div>
                 </div>
                 <div className="chip-meta">
                   <strong className="chip-title">Statutory Audits &amp; ROC</strong>
                   <span className="chip-sub">AOC-4 &bull; MGT-7 &bull; Director KYC &bull; Filings</span>
+                </div>
+                <div className="chip-footer-bar">
+                  <span className="chip-footer-domain">
+                    <span className="chip-domain-dot" aria-hidden="true"></span>
+                    <span>Compliance Audit</span>
+                  </span>
+                  <span className="chip-explore-cue">
+                    Explore <i className="fas fa-arrow-right" aria-hidden="true"></i>
+                  </span>
                 </div>
               </button>
             </div>
