@@ -1,141 +1,207 @@
 /* ============================================================
-   ULTRA-MODERN FINTECH BENTO FOOTER
-   World-Class Modular Architecture for BOTH Light & Dark Themes
+   EXECUTIVE SWISS-FINTECH FOOTER SYSTEM
+   Shree Chamunda Associates • Dark Obsidian & Light Ivory Architecture
    ============================================================ */
 
-/* Base Dark Theme (Default) */
+/* Theme Token Scope */
 .bento-footer {
-  background: linear-gradient(180deg, #070e18 0%, #03070f 60%, #010307 100%);
-  color: #f1f5f9;
-  width: 100%;
-  font-size: 14px;
+  --ft-bg: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(212, 175, 55, 0.055), transparent 70%),
+    linear-gradient(180deg, #070e1d 0%, #040914 62%, #02050b 100%);
+  --ft-surface: linear-gradient(165deg, rgba(13, 24, 44, 0.78) 0%, rgba(7, 14, 28, 0.92) 100%);
+  --ft-surface-brand: linear-gradient(165deg, rgba(11, 20, 38, 0.56) 0%, rgba(6, 12, 24, 0.78) 100%);
+  --ft-surface-banner: linear-gradient(135deg, rgba(14, 25, 47, 0.88) 0%, rgba(6, 12, 25, 0.96) 100%);
+  --ft-surface-row: rgba(255, 255, 255, 0.032);
+  --ft-surface-row-hover: rgba(255, 255, 255, 0.068);
+  --ft-bottom-bg: #02050b;
+
+  --ft-border: rgba(255, 255, 255, 0.085);
+  --ft-border-brand: rgba(255, 255, 255, 0.07);
+  --ft-border-hover: rgba(212, 175, 55, 0.42);
+  --ft-hairline: rgba(255, 255, 255, 0.08);
+
+  --ft-text: #f8fafc;
+  --ft-text-soft: #e2e8f0;
+  --ft-muted: #94a3b8;
+  --ft-subtle: #8fa3bf;
+  --ft-gold: #fbbf24;
+  --ft-gold-dim: #d4af37;
+  --ft-emerald: #34d399;
+
+  --ft-shadow-card: 0 18px 40px -16px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ft-shadow-banner: 0 22px 48px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ft-map-bg: radial-gradient(circle at 52% 44%, rgba(212, 175, 55, 0.12), transparent 62%), #071222;
+  --ft-map-stroke: #64748b;
+
   position: relative;
+  width: 100%;
+  background: var(--ft-bg);
+  color: var(--ft-text);
+  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 14px;
   overflow: hidden;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* Gold Gradient Top Trim */
+[data-theme='light'] .bento-footer {
+  --ft-bg: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 68%, #eaeff5 100%);
+  --ft-surface: #ffffff;
+  --ft-surface-brand: linear-gradient(165deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.98) 100%);
+  --ft-surface-banner: linear-gradient(140deg, #ffffff 0%, #faf8f2 100%);
+  --ft-surface-row: #f8fafc;
+  --ft-surface-row-hover: #f1f5f9;
+  --ft-bottom-bg: #ffffff;
+
+  --ft-border: rgba(203, 213, 225, 0.9);
+  --ft-border-brand: rgba(203, 213, 225, 0.78);
+  --ft-border-hover: rgba(180, 125, 20, 0.5);
+  --ft-hairline: #e2e8f0;
+
+  --ft-text: #071324;
+  --ft-text-soft: #1e293b;
+  --ft-muted: #475569;
+  --ft-subtle: #64748b;
+  --ft-gold: #9a6700;
+  --ft-gold-dim: #b45309;
+  --ft-emerald: #047857;
+
+  --ft-shadow-card: 0 8px 24px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --ft-shadow-banner: 0 14px 34px -10px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(226, 232, 240, 0.8);
+  --ft-map-bg: radial-gradient(circle at 52% 44%, rgba(212, 175, 55, 0.14), transparent 62%), #f1f5f9;
+  --ft-map-stroke: #475569;
+}
+
+/* Top Gold Gradient Trim */
 .bento-top-line {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 2.5px;
-  background: linear-gradient(90deg, #996515 0%, #d4af37 35%, #fef08a 50%, #d4af37 65%, #996515 100%);
-  box-shadow: 0 0 14px rgba(212, 175, 55, 0.4);
+  height: 2px;
+  background: linear-gradient(90deg, rgba(153, 101, 21, 0.4) 0%, #d4af37 35%, #fef08a 50%, #d4af37 65%, rgba(153, 101, 21, 0.4) 100%);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
   z-index: 10;
 }
 
+/* Accessible focus outlines scoped to footer */
+.bento-footer a:focus-visible,
+.bento-footer button:focus-visible {
+  outline: 2px solid var(--ft-gold);
+  outline-offset: 2px;
+}
+
 /* ============================================================
-   1. PRE-FOOTER STATUTORY ADVISORY DESK
+   1. PRE-FOOTER STATUTORY ADVISORY GATEWAY
    ============================================================ */
 
 .bento-pre-banner-wrapper {
-  padding: 56px 0 0 0;
+  padding: 52px 0 0 0;
   position: relative;
   z-index: 3;
 }
 
 .bento-pre-banner {
-  background: linear-gradient(135deg, rgba(13, 26, 45, 0.95) 0%, rgba(7, 19, 36, 0.98) 100%);
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
+  background: var(--ft-surface-banner);
+  border: 1px solid rgba(212, 175, 55, 0.32);
   border-radius: 20px;
-  padding: 28px 36px;
+  padding: 26px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
-  box-shadow: 0 16px 45px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  flex-wrap: wrap;
+  gap: 28px;
+  box-shadow: var(--ft-shadow-banner);
   position: relative;
   overflow: hidden;
+}
+
+[data-theme='light'] .bento-pre-banner {
+  border-color: rgba(180, 130, 20, 0.35);
 }
 
 .bento-pre-banner::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #d4af37 0%, #fbbf24 50%, #d4af37 100%);
+  left: 32px;
+  right: 32px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.65) 35%, #fbbf24 50%, rgba(212, 175, 55, 0.65) 65%, transparent);
+  pointer-events: none;
 }
 
 .bento-pre-left {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
-  flex: 1;
+  gap: 16px;
+  flex: 1 1 460px;
   min-width: 0;
 }
 
 .bento-pre-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 14px;
-  background: rgba(212, 175, 55, 0.12);
-  border: 1.5px solid rgba(212, 175, 55, 0.3);
-  color: #fbbf24;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.11);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--ft-gold);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 18px;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.18);
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .bento-pre-text {
   flex: 1;
+  min-width: 0;
 }
 
 .bento-live-badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.70rem;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 10.5px;
   font-weight: 800;
-  color: #fbbf24;
+  color: var(--ft-gold);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  border-radius: 20px;
-  padding: 3px 10px;
+  letter-spacing: 0.085em;
+  margin-bottom: 7px;
 }
 
 .live-pulse-dot {
   width: 6.5px;
   height: 6.5px;
   border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 8px #10b981;
-  animation: bentoDotPulse 2s infinite ease-in-out;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+  flex-shrink: 0;
+  animation: bentoDotPulse 2.2s infinite ease-in-out;
 }
 
 @keyframes bentoDotPulse {
   0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: 0.7; }
+  50% { transform: scale(1.32); opacity: 0.68; }
 }
 
 .bento-pre-heading {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
-  font-weight: 700;
-  color: #ffffff;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(1.1rem, 1.42vw, 1.34rem);
+  font-weight: 800;
+  color: var(--ft-text);
   margin: 0 0 6px 0;
-  line-height: 1.34;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  max-width: 560px;
+  text-wrap: balance;
 }
 
 .bento-pre-lead {
-  font-size: 0.86rem;
-  color: #94a3b8;
+  font-size: 13.5px;
+  color: var(--ft-muted);
   margin: 0;
   line-height: 1.55;
-  max-width: 620px;
+  max-width: 580px;
 }
 
 .bento-pre-actions {
@@ -143,165 +209,230 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
-.btn-bento-wa {
+/* Flagship Primary Action */
+.btn-bento-consult {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #25d366 0%, #1ea952 100%);
-  color: #ffffff;
-  border: none;
-  padding: 11px 18px;
-  border-radius: 11px;
-  font-size: 0.86rem;
-  font-weight: 750;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
-  white-space: nowrap;
-}
-
-.btn-bento-wa:hover {
-  background: linear-gradient(135deg, #28e46e 0%, #20ba5a 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(37, 211, 102, 0.5);
-}
-
-.btn-bento-call {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  padding: 11px 18px;
-  border-radius: 11px;
-  font-size: 0.86rem;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #16294a 0%, #0b162b 58%, #060d1c 100%);
+  border: 1px solid rgba(212, 175, 55, 0.56);
+  color: #f8fafc !important;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  transition: all 0.25s ease;
   white-space: nowrap;
+  box-shadow: 0 8px 20px -8px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.btn-bento-call:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #d4af37;
+.btn-bento-consult i {
   color: #fbbf24;
-  transform: translateY(-2px);
+  font-size: 12.5px;
 }
 
-.btn-bento-consult {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #d4af37 0%, #c59b27 50%, #b8860b 100%);
-  color: #071324 !important;
-  border: 1px solid rgba(255, 215, 0, 0.6);
-  padding: 11px 20px;
-  border-radius: 11px;
-  font-size: 0.86rem;
-  font-weight: 800;
-  text-decoration: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
-  white-space: nowrap;
+.btn-bento-consult .btn-bento-arrow {
+  font-size: 11px;
+  transition: transform 0.22s ease;
 }
 
 .btn-bento-consult:hover {
-  background: linear-gradient(135deg, #e5bf42 0%, #d4af37 50%, #c59b27 100%);
+  border-color: rgba(250, 204, 21, 0.88);
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.5);
+  box-shadow: 0 12px 26px -8px rgba(2, 6, 23, 0.65), 0 0 16px rgba(212, 175, 55, 0.22);
+}
+
+.btn-bento-consult:hover .btn-bento-arrow {
+  transform: translateX(3px);
+}
+
+/* Secondary Emerald Glass Action */
+.btn-bento-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  color: #6ee7b7;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+[data-theme='light'] .btn-bento-wa {
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.35);
+  color: #047857;
+}
+
+.btn-bento-wa:hover {
+  background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+  border-color: #10b981;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -8px rgba(16, 185, 129, 0.45);
+}
+
+/* Tertiary Call Action */
+.btn-bento-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  border-radius: 10px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  color: var(--ft-text-soft);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.btn-bento-call i {
+  font-size: 12px;
+  color: var(--ft-gold);
+}
+
+.btn-bento-call:hover {
+  background: var(--ft-surface-row-hover);
+  border-color: var(--ft-border-hover);
+  color: var(--ft-gold);
+  transform: translateY(-2px);
 }
 
 /* ============================================================
-   2. MAIN FINTECH BENTO GRID ARCHITECTURE
+   2. MAIN SWISS-FINTECH BENTO GRID
    ============================================================ */
 
 .bento-main-section {
-  padding: 50px 0 54px 0;
+  padding: 40px 0 46px 0;
   position: relative;
   z-index: 2;
 }
 
 .bento-grid-row {
   display: grid;
-  gap: 22px;
+  gap: 20px;
+  align-items: stretch;
 }
 
 .bento-row-top {
-  grid-template-columns: 1.35fr 1fr 1fr;
+  grid-template-columns: 1.12fr 1.06fr 1fr;
 }
 
 .bento-row-bottom {
-  grid-template-columns: 1fr 1fr;
-  margin-top: 22px;
+  grid-template-columns: 1.15fr 0.85fr;
+  margin-top: 20px;
 }
 
-/* Bento Card Base */
-.bento-card {
-  background: rgba(13, 26, 45, 0.7);
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  padding: 26px 28px;
-  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(14px);
+/* Scoped Bento Card Shell */
+.bento-footer .bento-card {
+  background: var(--ft-surface);
+  border: 1px solid var(--ft-border);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: var(--ft-shadow-card);
   display: flex;
   flex-direction: column;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 100%;
   position: relative;
   overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.bento-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(212, 175, 55, 0.4);
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.08);
+.bento-footer .bento-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.35), transparent);
+  pointer-events: none;
 }
 
-/* Bento Card Headers */
-.bento-card-header {
+.bento-footer .bento-card:hover {
+  border-color: var(--ft-border-hover);
+}
+
+.bento-footer .bento-card-brand {
+  background: var(--ft-surface-brand);
+  border-color: var(--ft-border-brand);
+}
+
+/* Scoped Bento Card Headers */
+.bento-footer .bento-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .bento-pill-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.68rem;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 10.5px;
   font-weight: 800;
-  color: #fbbf24;
+  color: var(--ft-gold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.25);
-  padding: 3px 9px;
-  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.bento-pill-tag i {
+  font-size: 11px;
 }
 
 .bento-accent-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #d4af37;
-  box-shadow: 0 0 6px #d4af37;
+  background: var(--ft-gold-dim);
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.55);
+  flex-shrink: 0;
 }
 
 .bento-status-live {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.65rem;
+  font-size: 10.5px;
   font-weight: 750;
-  color: #34d399;
+  color: var(--ft-emerald);
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.3);
-  padding: 2px 8px;
-  border-radius: 20px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+[data-theme='light'] .bento-status-live {
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.3);
 }
 
 .bento-status-live .status-ping {
@@ -314,48 +445,67 @@
 }
 
 .bento-region-badge {
-  font-size: 0.66rem;
+  font-size: 10.5px;
   font-weight: 700;
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 2px 7px;
-  border-radius: 5px;
+  color: var(--ft-muted);
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bento-card-sublabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ft-subtle);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .bento-title-group {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .bento-gold-indicator {
-  width: 24px;
-  height: 3px;
+  width: 18px;
+  height: 2.5px;
   background: linear-gradient(90deg, #d4af37, #fbbf24);
   border-radius: 3px;
-  box-shadow: 0 0 6px rgba(212, 175, 55, 0.4);
+  flex-shrink: 0;
 }
 
 .bento-section-title {
-  font-size: 0.92rem;
-  font-weight: 850;
-  color: #ffffff;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ft-text);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   margin: 0;
 }
 
 /* ============================================================
-   CARD 1: BRAND & CHARTER BENTO
+   CARD 1: BRAND & CHARTER
    ============================================================ */
+
+.brand-split-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
 
 .bento-brand-hero {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   text-decoration: none;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   transition: transform 0.2s ease;
 }
 
@@ -365,8 +515,8 @@
 
 .bento-logo-badge {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   flex-shrink: 0;
   display: flex;
@@ -375,18 +525,18 @@
 }
 
 .bento-logo-img {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   object-fit: cover;
   background: #ffffff;
-  border: 1.5px solid rgba(212, 175, 55, 0.48);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
 .bento-brand-hero:hover .bento-logo-img {
-  transform: scale(1.05);
+  transform: scale(1.04);
   border-color: #fbbf24;
 }
 
@@ -394,9 +544,9 @@
   position: absolute;
   inset: -3.5px;
   border-radius: 50%;
-  border: 1px dashed rgba(212, 175, 55, 0.4);
+  border: 1px dashed rgba(212, 175, 55, 0.42);
   pointer-events: none;
-  animation: bentoSpinRing 26s linear infinite;
+  animation: bentoSpinRing 28s linear infinite;
 }
 
 @keyframes bentoSpinRing {
@@ -411,78 +561,133 @@
 }
 
 .bento-firm-title {
-  font-size: clamp(12px, 0.95vw, 14.5px);
-  font-weight: 850;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(12.5px, 0.96vw, 14px);
+  font-weight: 800;
   letter-spacing: 0.03em;
-  color: #ffffff;
-  line-height: 1.2;
+  color: var(--ft-text);
+  line-height: 1.25;
   margin: 0;
-  white-space: normal;
-  word-break: normal;
-  transition: color 0.25s ease, text-shadow 0.25s ease;
+  transition: color 0.2s ease;
 }
 
 .bento-brand-hero:hover .bento-firm-title {
-  color: #fbbf24;
-  text-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+  color: var(--ft-gold);
 }
 
 .bento-firm-tagline {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 3.5px;
+  margin-top: 3px;
   line-height: 1;
 }
 
 .tag-part {
-  font-size: 8px;
+  font-size: 8.5px;
   font-weight: 800;
-  letter-spacing: 1.2px;
-  color: #fbbf24;
+  letter-spacing: 1.15px;
+  color: var(--ft-gold);
   text-transform: uppercase;
 }
 
 .tag-sep {
   font-size: 6.5px;
-  color: #d4af37;
+  color: var(--ft-gold-dim);
 }
 
 .bento-brand-manifesto {
-  font-size: 0.83rem;
-  color: #94a3b8;
-  line-height: 1.6;
-  margin: 0 0 16px 0;
+  font-size: 12.8px;
+  color: var(--ft-muted);
+  line-height: 1.58;
+  margin: 0;
+}
+
+.brand-trust-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .bento-credentials-cluster {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 18px;
 }
 
 .bento-credential-item {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.70rem;
-  font-weight: 750;
+  font-size: 11px;
+  font-weight: 700;
   padding: 5px 10px;
   border-radius: 8px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
 }
 
 .bento-credential-item.item-statutory {
   color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.26);
 }
 
 .bento-credential-item.item-security {
   color: #60a5fa;
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.28);
+  background: rgba(59, 130, 246, 0.11);
+  border: 1px solid rgba(59, 130, 246, 0.26);
+}
+
+[data-theme='light'] .bento-credential-item.item-statutory {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.28);
+}
+
+[data-theme='light'] .bento-credential-item.item-security {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: rgba(29, 78, 216, 0.25);
+}
+
+/* Practice Charter Micro Strip */
+.brand-charter-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-hairline);
+}
+
+.brand-charter-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.charter-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ft-subtle);
+}
+
+.charter-val {
+  font-size: 11.8px;
+  font-weight: 700;
+  color: var(--ft-text-soft);
+  line-height: 1.3;
+}
+
+.brand-charter-divider {
+  width: 1px;
+  background: var(--ft-hairline);
+  flex-shrink: 0;
 }
 
 .bento-social-row {
@@ -491,16 +696,16 @@
   justify-content: space-between;
   gap: 12px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  margin-top: auto;
+  border-top: 1px solid var(--ft-hairline);
+  margin-top: 14px;
 }
 
 .bento-social-label {
-  font-size: 0.70rem;
+  font-size: 10.5px;
   font-weight: 800;
-  color: #64748b;
+  color: var(--ft-subtle);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .bento-social-icons {
@@ -512,99 +717,120 @@
 .bento-social-btn {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
+  border-radius: 9px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  color: var(--ft-text-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: 14px;
   text-decoration: none;
   transition: all 0.22s ease;
 }
 
 .bento-social-btn.social-whatsapp:hover {
-  background: linear-gradient(135deg, #22c55e, #16a34a) !important;
-  color: #ffffff !important;
-  border-color: #22c55e !important;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  border-color: #22c55e;
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.45);
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
 }
 
 .bento-social-btn.social-instagram:hover {
-  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 65%, #285aeb 90%) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 65%, #285aeb 90%);
+  color: #ffffff;
+  border-color: transparent;
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(214, 36, 159, 0.45);
+  box-shadow: 0 4px 14px rgba(214, 36, 159, 0.35);
 }
 
 .bento-social-btn.social-facebook:hover {
-  background: linear-gradient(135deg, #1877f2, #0d65d9) !important;
-  color: #ffffff !important;
-  border-color: #1877f2 !important;
+  background: linear-gradient(135deg, #1877f2, #0d65d9);
+  color: #ffffff;
+  border-color: #1877f2;
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(24, 119, 242, 0.45);
+  box-shadow: 0 4px 14px rgba(24, 119, 242, 0.35);
 }
 
 /* ============================================================
-   CARD 2: DIRECT ADVISORY DESK BENTO
+   CARD 2: DIRECT ADVISORY DESK (HAIRLINE LEDGER)
    ============================================================ */
 
 .bento-advisory-items {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-hairline);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 14px;
 }
 
 .bento-advisory-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 12px 14px;
   text-decoration: none;
   color: inherit;
-  transition: all 0.22s ease;
+  transition: background 0.2s ease;
 }
 
-.bento-advisory-row:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(212, 175, 55, 0.35);
-  transform: translateX(2px);
+.bento-advisory-row + .bento-advisory-row {
+  border-top: 1px solid var(--ft-hairline);
+}
+
+.bento-advisory-link:hover,
+.bento-inbox-row:hover {
+  background: var(--ft-surface-row-hover);
 }
 
 .bento-row-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  font-size: 13.5px;
   flex-shrink: 0;
 }
 
 .icon-phone {
   background: rgba(16, 185, 129, 0.12);
   color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  border: 1px solid rgba(16, 185, 129, 0.28);
 }
 
 .icon-email {
   background: rgba(212, 175, 55, 0.12);
   color: #fbbf24;
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(212, 175, 55, 0.28);
 }
 
 .icon-clock {
-  background: rgba(96, 165, 250, 0.12);
+  background: rgba(59, 130, 246, 0.12);
   color: #60a5fa;
-  border: 1px solid rgba(96, 165, 250, 0.25);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+}
+
+[data-theme='light'] .icon-phone {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: rgba(5, 150, 105, 0.25);
+}
+
+[data-theme='light'] .icon-email {
+  background: #fffbeb;
+  color: #9a6700;
+  border-color: rgba(180, 130, 20, 0.28);
+}
+
+[data-theme='light'] .icon-clock {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: rgba(29, 78, 216, 0.24);
 }
 
 .bento-row-details {
@@ -614,120 +840,130 @@
   flex: 1;
 }
 
-.bento-row-kicker {
-  font-size: 0.64rem;
-  font-weight: 800;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 2px;
-}
-
-.bento-row-val {
-  font-size: 0.86rem;
-  font-weight: 750;
-  color: #ffffff;
-  line-height: 1.3;
-}
-
-.bento-email-val {
-  font-size: 0.78rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.bento-row-sub {
-  font-size: 0.68rem;
-  color: #94a3b8;
-  margin-top: 1px;
-}
-
-.bento-action-arrow {
-  color: #64748b;
-  font-size: 0.72rem;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.bento-advisory-row:hover .bento-action-arrow {
-  color: #fbbf24;
-  transform: translateX(3px);
-}
-
-.bento-inbox-row {
+.bento-inbox-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
+  gap: 8px;
+  margin-bottom: 2px;
 }
 
-.bento-inbox-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.bento-row-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--ft-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.bento-inbox-top .bento-row-kicker {
+  margin-bottom: 0;
+}
+
+.bento-row-val {
+  font-size: 13.2px;
+  font-weight: 700;
+  color: var(--ft-text);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-email-val {
+  display: block;
+  font-size: clamp(11px, 0.8vw, 12px);
+  color: var(--ft-text);
   text-decoration: none;
-  color: inherit;
-  flex: 1;
-  min-width: 0;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+  transition: color 0.2s ease;
 }
 
-.btn-bento-copy {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #94a3b8;
-  display: flex;
+.bento-email-val:hover {
+  color: var(--ft-gold);
+}
+
+.bento-row-sub {
+  font-size: 11px;
+  color: var(--ft-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.bento-action-arrow {
+  color: var(--ft-subtle);
+  font-size: 10.5px;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.bento-advisory-link:hover .bento-action-arrow {
+  color: var(--ft-gold);
+  transform: translateX(3px);
+}
+
+.btn-bento-copy-pill {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 0.78rem;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ft-surface-row-hover);
+  border: 1px solid var(--ft-border);
+  color: var(--ft-text-soft);
+  font-size: 10px;
+  font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s ease;
-  flex-shrink: 0;
 }
 
-.btn-bento-copy:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  border-color: #d4af37;
+.btn-bento-copy-pill:hover {
+  border-color: var(--ft-border-hover);
+  color: var(--ft-gold);
 }
 
-.btn-bento-copy.copied {
-  background: rgba(16, 185, 129, 0.18) !important;
-  color: #34d399 !important;
-  border-color: #10b981 !important;
+.btn-bento-copy-pill.copied {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: var(--ft-emerald);
 }
 
 .bento-wa-consult-btn {
   width: 100%;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: rgba(37, 211, 102, 0.12);
-  border: 1.5px solid rgba(37, 211, 102, 0.35);
-  color: #34d399;
-  padding: 10px 14px;
-  border-radius: 11px;
-  font-size: 0.82rem;
-  font-weight: 750;
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  color: #6ee7b7;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.6px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all 0.22s ease;
   margin-top: auto;
 }
 
+[data-theme='light'] .bento-wa-consult-btn {
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.32);
+  color: #047857;
+}
+
 .bento-wa-consult-btn:hover {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  border-color: #22c55e;
+  background: linear-gradient(135deg, #16a34a, #059669);
+  border-color: #10b981;
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+  box-shadow: 0 8px 18px -6px rgba(16, 185, 129, 0.4);
   transform: translateY(-1px);
 }
 
 /* ============================================================
-   CARD 3: AHMEDABAD CHAMBERS & MAP BENTO
+   CARD 3: REGISTERED CHAMBERS & VECTOR STREET MAP
    ============================================================ */
 
 .bento-chambers-address {
@@ -735,39 +971,62 @@
 }
 
 .chambers-building {
-  font-size: 0.95rem;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14.5px;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--ft-text);
   display: block;
-  margin-bottom: 3px;
-  letter-spacing: 0.01em;
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
 }
 
 .chambers-street {
-  font-size: 0.80rem;
-  color: #94a3b8;
+  font-size: 12.2px;
+  color: var(--ft-muted);
   line-height: 1.5;
   margin: 0;
 }
 
-.bento-map-frame {
+.chambers-vector-map {
   position: relative;
+  display: block;
   width: 100%;
-  height: 115px;
+  height: 124px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--ft-border);
+  background: var(--ft-map-bg);
+  color: var(--ft-map-stroke);
+  text-decoration: none;
   margin-bottom: 14px;
-  background: #071324;
+  flex-shrink: 0;
+  transition: border-color 0.25s ease, transform 0.25s ease;
 }
 
-.bento-map-iframe {
+.chambers-vector-map:hover {
+  border-color: var(--ft-border-hover);
+}
+
+.chambers-map-svg {
   width: 100%;
   height: 100%;
-  border: 0;
   display: block;
-  filter: invert(90%) hue-rotate(180deg) contrast(110%) brightness(88%) saturate(75%);
-  transition: filter 0.3s ease;
+}
+
+.map-coords-chip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(7, 19, 36, 0.86);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.02em;
 }
 
 .bento-map-pill {
@@ -779,21 +1038,66 @@
   gap: 5px;
   background: rgba(7, 19, 36, 0.9);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(212, 175, 55, 0.4);
+  border: 1px solid rgba(212, 175, 55, 0.48);
   color: #fbbf24;
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  text-decoration: none;
+  font-size: 10px;
+  font-weight: 750;
   transition: all 0.2s ease;
-  z-index: 2;
 }
 
-.bento-map-pill:hover {
+.chambers-vector-map:hover .bento-map-pill {
   background: #d4af37;
   color: #071324;
-  transform: translateY(-1px);
+}
+
+[data-theme='light'] .map-coords-chip {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+[data-theme='light'] .bento-map-pill {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(180, 125, 20, 0.45);
+  color: #9a6700;
+}
+
+[data-theme='light'] .chambers-vector-map:hover .bento-map-pill {
+  background: #071324;
+  color: #fbbf24;
+}
+
+.map-corridor-caption {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(7, 19, 36, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+[data-theme='light'] .map-corridor-caption {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.corridor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 6px rgba(251, 191, 36, 0.75);
 }
 
 .bento-chambers-buttons {
@@ -805,289 +1109,70 @@
 
 .btn-bento-directions {
   flex: 1;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: linear-gradient(155deg, #16294a 0%, #0b162b 58%, #060d1c 100%);
+  border: 1px solid rgba(212, 175, 55, 0.52);
+  color: #f8fafc !important;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -6px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+  transition: all 0.22s ease;
+}
+
+.btn-bento-directions i {
+  font-size: 11px;
+  color: #fbbf24;
+}
+
+.btn-bento-directions:hover {
+  border-color: rgba(250, 204, 21, 0.88);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px -6px rgba(2, 6, 23, 0.55), 0 0 14px rgba(212, 175, 55, 0.22);
+}
+
+.btn-bento-address-copy {
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
-  color: #071324 !important;
-  padding: 9px 12px;
-  border-radius: 9px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-decoration: none;
-  transition: all 0.22s ease;
-  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
-  white-space: nowrap;
-}
-
-.btn-bento-directions:hover {
-  background: linear-gradient(135deg, #e5bf42 0%, #c59b27 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
-}
-
-.btn-bento-address-copy {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #cbd5e1;
-  padding: 9px 12px;
-  border-radius: 9px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  color: var(--ft-text-soft);
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 650;
   cursor: pointer;
-  transition: all 0.22s ease;
   white-space: nowrap;
+  transition: all 0.2s ease;
 }
 
 .btn-bento-address-copy:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #ffffff;
+  background: var(--ft-surface-row-hover);
+  border-color: var(--ft-border-hover);
+  color: var(--ft-text);
 }
 
 .btn-bento-address-copy.copied {
-  background: rgba(16, 185, 129, 0.15) !important;
-  border-color: #10b981 !important;
-  color: #34d399 !important;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: var(--ft-emerald);
 }
 
 /* ============================================================
-   CARD 4: PRACTICE DISCIPLINES BENTO (EXECUTIVE LIST)
+   Copy Tooltip System
    ============================================================ */
 
-.bento-disciplines-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.bento-discipline-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bento-discipline-row:hover {
-  background: rgba(212, 175, 55, 0.08);
-  border-color: rgba(212, 175, 55, 0.3);
-  transform: translateX(3px);
-}
-
-.discipline-row-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  flex: 1;
-}
-
-.discipline-icon-box {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.90rem;
-  flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-
-.bento-discipline-row:hover .discipline-icon-box {
-  transform: scale(1.08);
-}
-
-.discipline-icon-box.icon-gold {
-  background: rgba(212, 175, 55, 0.12);
-  color: #fbbf24;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-}
-
-.discipline-icon-box.icon-emerald {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.28);
-}
-
-.discipline-icon-box.icon-blue {
-  background: rgba(37, 99, 235, 0.12);
-  color: #60a5fa;
-  border: 1px solid rgba(37, 99, 235, 0.28);
-}
-
-.discipline-icon-box.icon-purple {
-  background: rgba(168, 85, 247, 0.12);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.28);
-}
-
-.discipline-icon-box.icon-amber {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.28);
-}
-
-.discipline-icon-box.icon-rose {
-  background: rgba(244, 63, 94, 0.12);
-  color: #fb7185;
-  border: 1px solid rgba(244, 63, 94, 0.28);
-}
-
-.discipline-row-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.discipline-row-title {
-  font-size: 0.84rem;
-  font-weight: 750;
-  color: #ffffff;
-  line-height: 1.3;
-  transition: color 0.2s ease;
-}
-
-.bento-discipline-row:hover .discipline-row-title {
-  color: #fbbf24;
-}
-
-.discipline-row-desc {
-  font-size: 0.70rem;
-  color: #94a3b8;
-  margin-top: 1px;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.discipline-row-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.discipline-spec-badge {
-  font-size: 0.62rem;
-  font-weight: 750;
-  padding: 2px 7px;
-  border-radius: 5px;
-  letter-spacing: 0.02em;
-}
-
-.discipline-spec-badge.badge-gold {
-  color: #fbbf24;
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-}
-
-.discipline-spec-badge.badge-emerald {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.28);
-}
-
-.discipline-spec-badge.badge-blue {
-  color: #60a5fa;
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.28);
-}
-
-.discipline-spec-badge.badge-purple {
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.28);
-}
-
-.discipline-spec-badge.badge-amber {
-  color: #fcd34d;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.28);
-}
-
-.discipline-spec-badge.badge-rose {
-  color: #fb7185;
-  background: rgba(244, 63, 94, 0.12);
-  border: 1px solid rgba(244, 63, 94, 0.28);
-}
-
-.discipline-row-arrow {
-  font-size: 0.70rem;
-  color: #64748b;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.bento-discipline-row:hover .discipline-row-arrow {
-  color: #fbbf24;
-  transform: translateX(3px);
-}
-
-/* Card 4 Bottom Equalizer Strip */
-.bento-disciplines-footer {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.btn-disciplines-more {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  border-radius: 9px;
-  background: rgba(212, 175, 55, 0.06);
-  border: 1px dashed rgba(212, 175, 55, 0.3);
-  color: #fbbf24;
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.22s ease;
-}
-
-.btn-disciplines-more:hover {
-  background: rgba(212, 175, 55, 0.14);
-  border-color: #d4af37;
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.disciplines-more-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.disciplines-more-left i {
-  font-size: 0.82rem;
-  color: #fbbf24;
-}
-
-.disciplines-more-arrow {
-  font-size: 0.70rem;
-  transition: transform 0.2s ease;
-}
-
-.btn-disciplines-more:hover .disciplines-more-arrow {
-  transform: translateX(3px);
-}
-
-/* Copy Tooltip System */
 .bento-copy-wrap {
   position: relative;
   display: inline-flex;
@@ -1100,26 +1185,15 @@
   right: 0;
   background: #071324;
   color: #34d399;
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
   white-space: nowrap;
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  border: 1px solid rgba(16, 185, 129, 0.45);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   pointer-events: none;
-  animation: bentoTooltipPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   z-index: 10;
-}
-
-.bento-copy-tooltip::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  right: 10px;
-  border-width: 4px;
-  border-style: solid;
-  border-color: #071324 transparent transparent transparent;
 }
 
 .bento-copy-wrap-addr .bento-copy-tooltip {
@@ -1127,76 +1201,110 @@
   transform: translateX(50%);
 }
 
-.bento-copy-wrap-addr .bento-copy-tooltip::after {
-  right: calc(50% - 4px);
-}
-
-@keyframes bentoTooltipPop {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 /* ============================================================
-   CARD 5: PORTALS & KNOWLEDGE BENTO
+   CARD 4 & 5: DIRECTORY DECK (HAIRLINE ROWS + SYMMETRIC FOOTERS)
    ============================================================ */
 
+.bento-disciplines-list,
 .bento-portals-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
+.bento-discipline-row,
 .bento-portal-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 10px 8px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--ft-hairline);
   text-decoration: none;
-  color: #94a3b8;
-  transition: all 0.2s ease;
+  color: inherit;
+  transition: background 0.18s ease, transform 0.18s ease, color 0.18s ease;
 }
 
+.bento-discipline-row:last-child,
+.bento-portal-item:last-child {
+  border-bottom-color: transparent;
+}
+
+.bento-discipline-row:hover,
 .bento-portal-item:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(212, 175, 55, 0.25);
-  color: #fbbf24;
-  transform: translateX(3px);
+  background: var(--ft-surface-row-hover);
+  transform: translateX(2px);
 }
 
-.portal-item-left {
+.discipline-row-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
+  flex: 1;
 }
 
-.portal-item-left i {
-  font-size: 0.80rem;
-  color: #64748b;
+.discipline-icon-box,
+.portal-icon-chip {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
   flex-shrink: 0;
+  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.bento-discipline-row:hover .discipline-icon-box {
+  transform: scale(1.06);
+}
+
+.discipline-icon-box.icon-gold   { background: rgba(212, 175, 55, 0.12); color: #fbbf24; border: 1px solid rgba(212, 175, 55, 0.26); }
+.discipline-icon-box.icon-emerald{ background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.26); }
+.discipline-icon-box.icon-blue   { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.26); }
+.discipline-icon-box.icon-purple { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.26); }
+.discipline-icon-box.icon-amber  { background: rgba(245, 158, 11, 0.12); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.26); }
+.discipline-icon-box.icon-rose   { background: rgba(244, 63, 94, 0.12); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.26); }
+
+[data-theme='light'] .discipline-icon-box.icon-gold   { background: #fffbeb; color: #9a6700; border-color: rgba(180, 130, 20, 0.26); }
+[data-theme='light'] .discipline-icon-box.icon-emerald{ background: #ecfdf5; color: #047857; border-color: rgba(5, 150, 105, 0.24); }
+[data-theme='light'] .discipline-icon-box.icon-blue   { background: #eff6ff; color: #1d4ed8; border-color: rgba(29, 78, 216, 0.24); }
+[data-theme='light'] .discipline-icon-box.icon-purple { background: #faf5ff; color: #7e22ce; border-color: rgba(126, 34, 206, 0.24); }
+[data-theme='light'] .discipline-icon-box.icon-amber  { background: #fffbeb; color: #b45309; border-color: rgba(180, 83, 9, 0.24); }
+[data-theme='light'] .discipline-icon-box.icon-rose   { background: #fff1f2; color: #be123c; border-color: rgba(190, 18, 60, 0.24); }
+
+.discipline-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.discipline-row-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ft-text);
+  line-height: 1.32;
   transition: color 0.2s ease;
 }
 
-.bento-portal-item:hover .portal-item-left i {
-  color: #fbbf24;
+.bento-discipline-row:hover .discipline-row-title {
+  color: var(--ft-gold);
 }
 
-.portal-item-label {
-  font-size: 0.82rem;
-  font-weight: 550;
-  line-height: 1.3;
+.discipline-row-desc {
+  font-size: 11.4px;
+  color: var(--ft-muted);
+  margin-top: 2px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+.discipline-row-right,
 .portal-item-right {
   display: flex;
   align-items: center;
@@ -1204,240 +1312,256 @@
   flex-shrink: 0;
 }
 
-.bento-micro-badge {
-  font-size: 0.62rem;
-  font-weight: 750;
-  padding: 1px 6px;
-  border-radius: 4px;
-  text-transform: uppercase;
+.discipline-spec-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7.5px;
+  border-radius: 5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.badge-client {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-}
+.discipline-spec-badge.badge-gold   { color: #fbbf24; background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.25); }
+.discipline-spec-badge.badge-emerald{ color: #34d399; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); }
+.discipline-spec-badge.badge-blue   { color: #60a5fa; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25); }
+.discipline-spec-badge.badge-purple { color: #c084fc; background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.25); }
+.discipline-spec-badge.badge-amber  { color: #fcd34d; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.25); }
+.discipline-spec-badge.badge-rose   { color: #fb7185; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.25); }
 
-.badge-new {
-  color: #fbbf24;
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.25);
-}
+[data-theme='light'] .discipline-spec-badge.badge-gold   { color: #9a6700; background: #fffbeb; border-color: rgba(180, 130, 20, 0.25); }
+[data-theme='light'] .discipline-spec-badge.badge-emerald{ color: #047857; background: #ecfdf5; border-color: rgba(5, 150, 105, 0.25); }
+[data-theme='light'] .discipline-spec-badge.badge-blue   { color: #1d4ed8; background: #eff6ff; border-color: rgba(29, 78, 216, 0.22); }
+[data-theme='light'] .discipline-spec-badge.badge-purple { color: #7e22ce; background: #faf5ff; border-color: rgba(126, 34, 206, 0.22); }
+[data-theme='light'] .discipline-spec-badge.badge-amber  { color: #b45309; background: #fffbeb; border-color: rgba(180, 83, 9, 0.24); }
+[data-theme='light'] .discipline-spec-badge.badge-rose   { color: #be123c; background: #fff1f2; border-color: rgba(190, 18, 60, 0.22); }
 
-.badge-official {
-  color: #60a5fa;
-  background: rgba(37, 99, 235, 0.12);
-  border: 1px solid rgba(37, 99, 235, 0.25);
-}
-
-.chevron-icon,
-.external-icon {
-  font-size: 0.68rem;
-  color: #64748b;
+.discipline-row-arrow,
+.chevron-icon {
+  font-size: 10px;
+  color: var(--ft-subtle);
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.bento-portal-item:hover .chevron-icon,
-.bento-portal-item:hover .external-icon {
+.bento-discipline-row:hover .discipline-row-arrow,
+.bento-portal-item:hover .chevron-icon {
+  color: var(--ft-gold);
+  transform: translateX(3px);
+}
+
+/* Right Portals Card List */
+.portal-item-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.portal-icon-chip {
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-hairline);
+  color: var(--ft-muted);
+}
+
+.bento-portal-item:hover .portal-icon-chip {
+  border-color: var(--ft-border-hover);
+  color: var(--ft-gold);
+}
+
+.portal-item-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ft-text-soft);
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+.bento-portal-item:hover .portal-item-label {
+  color: var(--ft-gold);
+}
+
+.bento-micro-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6.5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bento-micro-badge.badge-client {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.13);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.bento-micro-badge.badge-new {
   color: #fbbf24;
-  transform: translateX(2px);
+  background: rgba(212, 175, 55, 0.13);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+[data-theme='light'] .bento-micro-badge.badge-client {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.28);
+}
+
+[data-theme='light'] .bento-micro-badge.badge-new {
+  color: #9a6700;
+  background: #fffbeb;
+  border-color: rgba(180, 130, 20, 0.28);
+}
+
+/* Card 4 Bottom CTA */
+.bento-disciplines-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--ft-hairline);
+}
+
+.btn-disciplines-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  color: var(--ft-gold);
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 12.2px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: all 0.22s ease;
+}
+
+[data-theme='light'] .btn-disciplines-more {
+  background: #fffbeb;
+  border-color: rgba(180, 130, 20, 0.3);
+  color: #9a6700;
+}
+
+.btn-disciplines-more:hover {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: var(--ft-gold-dim);
+  transform: translateY(-1px);
+}
+
+.disciplines-more-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.disciplines-more-arrow {
+  font-size: 11px;
+  transition: transform 0.2s ease;
+}
+
+.btn-disciplines-more:hover .disciplines-more-arrow {
+  transform: translateX(3px);
+}
+
+/* Card 5 Paired Official Government Gateway Cards */
+.bento-gov-portals-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--ft-hairline);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bento-gov-portal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  text-decoration: none;
+  transition: all 0.22s ease;
+}
+
+.bento-gov-portal-card:hover {
+  background: var(--ft-surface-row-hover);
+  border-color: var(--ft-border-hover);
+  transform: translateY(-1px);
+}
+
+.gov-portal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gov-portal-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #60a5fa;
+}
+
+[data-theme='light'] .gov-portal-kicker {
+  color: #1d4ed8;
+}
+
+.gov-portal-ext {
+  font-size: 10px;
+  color: var(--ft-subtle);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.bento-gov-portal-card:hover .gov-portal-ext {
+  color: var(--ft-gold);
+  transform: translate(1px, -1px);
+}
+
+.gov-portal-title {
+  font-size: 12.6px;
+  font-weight: 750;
+  color: var(--ft-text);
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+.bento-gov-portal-card:hover .gov-portal-title {
+  color: var(--ft-gold);
+}
+
+.gov-portal-domain {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ft-subtle);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* ============================================================
    3. BOTTOM REGULATORY & LEGAL CLEARANCE BAR
-   Institutional Governance, Statutory Authority & System Dock
    ============================================================ */
 
 .bento-bottom-bar {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 24px 0 20px 0;
-  background: #010307;
+  border-top: 1px solid var(--ft-hairline);
+  padding: 22px 0 20px 0;
+  background: var(--ft-bottom-bg);
   position: relative;
   z-index: 2;
 }
 
 .bento-bottom-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-/* Tier 1: Primary Meta Row */
-.bottom-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-
-/* Brand & Attribution */
-.bottom-firm-attribution {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.firm-copyright-cluster {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.firm-c-mark {
-  color: #fbbf24;
-  font-size: 0.95rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.firm-c-year {
-  color: #94a3b8;
-  font-size: 0.88rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
-}
-
-.firm-c-entity {
-  color: #ffffff;
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.firm-c-rights {
-  color: #64748b;
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-.firm-rights-caption {
-  margin: 0;
-  font-size: 0.74rem;
-  color: #64748b;
-  line-height: 1.45;
-  max-width: 620px;
-}
-
-/* Utility Dock: Legal Nav & Appearance Capsule */
-.bottom-utility-dock {
-  display: inline-flex;
-  align-items: center;
   gap: 14px;
-  flex-wrap: wrap;
 }
 
-.bottom-legal-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.legal-nav-anchor {
-  color: #94a3b8;
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-decoration: none;
-  letter-spacing: 0.01em;
-  transition: color 0.2s ease;
-  position: relative;
-  padding: 2px 0;
-}
-
-.legal-nav-anchor:hover {
-  color: #fbbf24;
-}
-
-.legal-nav-pipe {
-  width: 1px;
-  height: 12px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.bottom-dock-sep {
-  width: 1px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* High-Grade Appearance Capsule */
-.bottom-theme-capsule {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 6px 3px 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 999px;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.bottom-theme-capsule:hover {
-  border-color: rgba(212, 175, 55, 0.35);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.capsule-label {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #64748b;
-  user-select: none;
-}
-
-/* Back to Top Smooth Micro-Control */
-.bottom-back-to-top {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 999px;
-  color: #94a3b8;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-sizing: border-box;
-}
-
-.bottom-back-to-top i {
-  font-size: 0.68rem;
-  color: #d4af37;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.bottom-back-to-top:hover {
-  background: rgba(212, 175, 55, 0.1);
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.15);
-}
-
-.bottom-back-to-top:hover i {
-  transform: translateY(-2px);
-  color: #fbbf24;
-}
-
-.bottom-back-to-top:active {
-  transform: scale(0.96);
-}
-
-/* Tier 2: Lower Statutory & Compliance Strip */
-.bottom-statutory-strip {
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  padding-top: 14px;
+.bottom-meta-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1445,10 +1569,170 @@
   flex-wrap: wrap;
 }
 
+.bottom-firm-attribution {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.firm-copyright-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.firm-c-mark {
+  color: var(--ft-gold);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.firm-c-year {
+  color: var(--ft-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.firm-c-entity {
+  color: var(--ft-text);
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.firm-c-rights {
+  color: var(--ft-subtle);
+  font-size: 12.2px;
+  font-weight: 500;
+}
+
+.firm-rights-caption {
+  margin: 0;
+  font-size: 11.8px;
+  color: var(--ft-muted);
+  line-height: 1.45;
+  max-width: 580px;
+}
+
+/* Right Utility Dock */
+.bottom-utility-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bottom-legal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.legal-nav-anchor {
+  color: var(--ft-muted);
+  font-size: 12px;
+  font-weight: 550;
+  text-decoration: none;
+  padding: 2px 0;
+  transition: color 0.2s ease;
+}
+
+.legal-nav-anchor:hover {
+  color: var(--ft-gold);
+}
+
+.legal-nav-pipe {
+  width: 1px;
+  height: 11px;
+  background: var(--ft-hairline);
+}
+
+.bottom-dock-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--ft-hairline);
+}
+
+.bottom-theme-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 3px 6px 3px 11px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  border-radius: 999px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.bottom-theme-capsule:hover {
+  border-color: var(--ft-border-hover);
+  background: var(--ft-surface-row-hover);
+}
+
+.capsule-label {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ft-subtle);
+  user-select: none;
+}
+
+.bottom-back-to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  background: var(--ft-surface-row);
+  border: 1px solid var(--ft-border);
+  border-radius: 999px;
+  color: var(--ft-text-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.bottom-back-to-top i {
+  font-size: 10px;
+  color: var(--ft-gold);
+  transition: transform 0.2s ease;
+}
+
+.bottom-back-to-top:hover {
+  border-color: var(--ft-border-hover);
+  color: var(--ft-text);
+  background: var(--ft-surface-row-hover);
+}
+
+.bottom-back-to-top:hover i {
+  transform: translateY(-2px);
+}
+
+/* Tier 2 Statutory Strip — Guaranteed Right Dock Clearance on Desktop */
+.bottom-statutory-strip {
+  border-top: 1px solid var(--ft-hairline);
+  padding-top: 14px;
+  padding-right: clamp(220px, 20vw, 240px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+
 .statutory-badges-group {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   flex-wrap: wrap;
 }
 
@@ -1456,32 +1740,30 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #64748b;
-  font-size: 0.72rem;
-  font-weight: 400;
+  color: var(--ft-muted);
+  font-size: 11.5px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
 .statutory-badge i {
-  color: #d4af37;
-  font-size: 0.74rem;
-  flex-shrink: 0;
+  color: var(--ft-gold-dim);
+  font-size: 11.5px;
 }
 
 .statutory-dot {
-  color: #334155;
-  font-size: 0.75rem;
-  line-height: 1;
+  color: var(--ft-subtle);
+  font-size: 11px;
+  opacity: 0.6;
 }
 
 .statutory-bench-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #64748b;
-  font-size: 0.72rem;
-  font-weight: 400;
-  white-space: nowrap;
+  color: var(--ft-muted);
+  font-size: 11.5px;
+  font-weight: 500;
   padding: 3px 8px;
   border-radius: 6px;
   cursor: help;
@@ -1489,8 +1771,8 @@
 }
 
 .statutory-bench-badge:hover {
-  color: #94a3b8;
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--ft-text);
+  background: var(--ft-surface-row);
 }
 
 .statutory-bench-dot {
@@ -1506,574 +1788,22 @@
 
 .pulse-ring {
   position: absolute;
-  top: -3px;
-  left: -3px;
-  right: -3px;
-  bottom: -3px;
+  inset: -3px;
   border-radius: 50%;
   border: 1.5px solid rgba(16, 185, 129, 0.65);
   animation: benchPulse 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
 }
 
 @keyframes benchPulse {
-  0% {
-    transform: scale(0.8);
-    opacity: 0.9;
-  }
-  65% {
-    transform: scale(2.3);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.3);
-    opacity: 0;
-  }
+  0% { transform: scale(0.8); opacity: 0.9; }
+  65%, 100% { transform: scale(2.25); opacity: 0; }
 }
 
 /* ============================================================
-   4. WORLD-CLASS LIGHT THEME OVERRIDES ([data-theme='light'])
-   Pure Architectural Elegance, Flawless Contrast & Warmth
+   4. RESPONSIVE BREAKPOINTS
    ============================================================ */
 
-[data-theme='light'] .bento-footer {
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 60%, #eef2f6 100%);
-  color: #0f172a;
-}
-
-[data-theme='light'] .bento-top-line {
-  background: linear-gradient(90deg, #996515 0%, #d4af37 35%, #b8860b 50%, #d4af37 65%, #996515 100%);
-  box-shadow: 0 2px 10px rgba(184, 134, 11, 0.25);
-}
-
-/* Pre-Banner Light Theme */
-[data-theme='light'] .bento-pre-banner {
-  background: linear-gradient(135deg, #ffffff 0%, #fdfcf9 100%);
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
-  box-shadow: 0 14px 40px -8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8);
-}
-
-[data-theme='light'] .bento-pre-icon {
-  background: rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #996515;
-  box-shadow: 0 4px 14px rgba(184, 134, 11, 0.12);
-}
-
-[data-theme='light'] .bento-live-badge {
-  color: #996515;
-  background: rgba(212, 175, 55, 0.1);
-  border-color: rgba(212, 175, 55, 0.28);
-}
-
-[data-theme='light'] .bento-pre-heading {
-  color: #071324;
-}
-
-[data-theme='light'] .bento-pre-lead {
-  color: #475569;
-}
-
-[data-theme='light'] .btn-bento-call {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #071324;
-}
-
-[data-theme='light'] .btn-bento-call:hover {
-  background: #ffffff;
-  border-color: #d4af37;
-  color: #996515;
-}
-
-/* Bento Cards Light Theme */
-[data-theme='light'] .bento-card {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(226, 232, 240, 0.6);
-}
-
-[data-theme='light'] .bento-card:hover {
-  border-color: rgba(212, 175, 55, 0.45);
-  box-shadow: 0 14px 34px -4px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(212, 175, 55, 0.2);
-}
-
-[data-theme='light'] .bento-pill-tag {
-  color: #996515;
-  background: rgba(212, 175, 55, 0.1);
-  border-color: rgba(212, 175, 55, 0.28);
-}
-
-[data-theme='light'] .bento-status-live {
-  color: #047857;
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-[data-theme='light'] .bento-region-badge {
-  color: #475569;
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-[data-theme='light'] .bento-section-title {
-  color: #071324;
-}
-
-/* Card 1 Brand Light Theme */
-[data-theme='light'] .bento-logo-img {
-  background: #ffffff;
-  border-color: rgba(212, 175, 55, 0.48);
-  box-shadow: 0 2px 8px rgba(7, 19, 36, 0.08);
-}
-
-[data-theme='light'] .bento-logo-halo {
-  border-color: rgba(180, 117, 0, 0.38);
-}
-
-[data-theme='light'] .bento-firm-title {
-  color: #071324;
-}
-
-[data-theme='light'] .bento-brand-hero:hover .bento-firm-title {
-  color: #0c2340;
-  text-shadow: 0 0 10px rgba(12, 35, 64, 0.2);
-}
-
-[data-theme='light'] .tag-part {
-  color: #b47500;
-}
-
-[data-theme='light'] .tag-sep {
-  color: #d4af37;
-}
-
-[data-theme='light'] .bento-brand-manifesto {
-  color: #475569;
-}
-
-[data-theme='light'] .bento-credential-item.item-statutory {
-  color: #047857;
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-[data-theme='light'] .bento-credential-item.item-security {
-  color: #1d4ed8;
-  background: rgba(37, 99, 235, 0.08);
-  border-color: rgba(37, 99, 235, 0.25);
-}
-
-[data-theme='light'] .bento-social-row {
-  border-top-color: #f1f5f9;
-}
-
-[data-theme='light'] .bento-social-label {
-  color: #64748b;
-}
-
-[data-theme='light'] .bento-social-btn {
-  background: #ffffff;
-  border: 1.5px solid #e2e8f0;
-  color: #475569;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-}
-
-/* Card 2 Advisory Light Theme */
-[data-theme='light'] .bento-advisory-row {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-}
-
-[data-theme='light'] .bento-advisory-row:hover {
-  background: #ffffff;
-  border-color: rgba(212, 175, 55, 0.4);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-}
-
-[data-theme='light'] .icon-phone {
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.25);
-  color: #059669;
-}
-
-[data-theme='light'] .icon-email {
-  background: rgba(212, 175, 55, 0.1);
-  border-color: rgba(212, 175, 55, 0.25);
-  color: #996515;
-}
-
-[data-theme='light'] .icon-clock {
-  background: rgba(37, 99, 235, 0.1);
-  border-color: rgba(37, 99, 235, 0.25);
-  color: #1d4ed8;
-}
-
-[data-theme='light'] .bento-row-kicker {
-  color: #64748b;
-}
-
-[data-theme='light'] .bento-row-val {
-  color: #071324;
-}
-
-[data-theme='light'] .bento-row-sub {
-  color: #64748b;
-}
-
-[data-theme='light'] .btn-bento-copy {
-  background: #ffffff;
-  border-color: #cbd5e1;
-  color: #475569;
-}
-
-[data-theme='light'] .btn-bento-copy:hover {
-  background: #f8fafc;
-  border-color: #996515;
-  color: #071324;
-}
-
-[data-theme='light'] .btn-bento-copy.copied {
-  background: rgba(16, 185, 129, 0.15) !important;
-  color: #047857 !important;
-  border-color: #10b981 !important;
-}
-
-[data-theme='light'] .bento-wa-consult-btn {
-  background: rgba(37, 211, 102, 0.08);
-  border-color: rgba(37, 211, 102, 0.35);
-  color: #15803d;
-}
-
-[data-theme='light'] .bento-wa-consult-btn:hover {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-  color: #ffffff;
-}
-
-/* Card 3 Chambers Light Theme */
-[data-theme='light'] .chambers-building {
-  color: #071324;
-}
-
-[data-theme='light'] .chambers-street {
-  color: #475569;
-}
-
-[data-theme='light'] .bento-map-frame {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-[data-theme='light'] .bento-map-iframe {
-  filter: contrast(102%) saturate(100%);
-}
-
-[data-theme='light'] .bento-map-pill {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: #cbd5e1;
-  color: #071324;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-}
-
-[data-theme='light'] .bento-map-pill:hover {
-  background: #071324;
-  color: #ffffff;
-  border-color: #071324;
-}
-
-[data-theme='light'] .btn-bento-directions {
-  background: #071324;
-  color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(7, 19, 36, 0.25);
-}
-
-[data-theme='light'] .btn-bento-directions:hover {
-  background: #11223b;
-  box-shadow: 0 4px 14px rgba(7, 19, 36, 0.35);
-}
-
-[data-theme='light'] .btn-bento-address-copy {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #334155;
-}
-
-[data-theme='light'] .btn-bento-address-copy:hover {
-  background: #ffffff;
-  border-color: #94a3b8;
-  color: #071324;
-}
-
-[data-theme='light'] .btn-bento-address-copy.copied {
-  background: rgba(16, 185, 129, 0.15) !important;
-  color: #047857 !important;
-  border-color: #10b981 !important;
-}
-
-/* Card 4 Disciplines Light Theme */
-[data-theme='light'] .bento-discipline-row {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-}
-
-[data-theme='light'] .bento-discipline-row:hover {
-  background: #ffffff;
-  border-color: rgba(212, 175, 55, 0.45);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-}
-
-[data-theme='light'] .discipline-row-title {
-  color: #071324;
-}
-
-[data-theme='light'] .bento-discipline-row:hover .discipline-row-title {
-  color: #996515;
-}
-
-[data-theme='light'] .discipline-row-desc {
-  color: #64748b;
-}
-
-[data-theme='light'] .discipline-icon-box.icon-gold {
-  background: rgba(212, 175, 55, 0.1);
-  color: #996515;
-  border-color: rgba(212, 175, 55, 0.25);
-}
-
-[data-theme='light'] .discipline-icon-box.icon-emerald {
-  background: rgba(16, 185, 129, 0.1);
-  color: #047857;
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-[data-theme='light'] .discipline-icon-box.icon-blue {
-  background: rgba(37, 99, 235, 0.1);
-  color: #1d4ed8;
-  border-color: rgba(37, 99, 235, 0.25);
-}
-
-[data-theme='light'] .discipline-icon-box.icon-purple {
-  background: rgba(168, 85, 247, 0.1);
-  color: #7e22ce;
-  border-color: rgba(168, 85, 247, 0.25);
-}
-
-[data-theme='light'] .discipline-icon-box.icon-amber {
-  background: rgba(245, 158, 11, 0.1);
-  color: #b45309;
-  border-color: rgba(245, 158, 11, 0.25);
-}
-
-[data-theme='light'] .discipline-icon-box.icon-rose {
-  background: rgba(244, 63, 94, 0.1);
-  color: #be123c;
-  border-color: rgba(244, 63, 94, 0.25);
-}
-
-[data-theme='light'] .discipline-spec-badge.badge-gold {
-  color: #996515;
-  background: rgba(212, 175, 55, 0.08);
-  border-color: rgba(212, 175, 55, 0.25);
-}
-
-[data-theme='light'] .discipline-spec-badge.badge-emerald {
-  color: #047857;
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.25);
-}
-
-[data-theme='light'] .discipline-spec-badge.badge-blue {
-  color: #1d4ed8;
-  background: rgba(37, 99, 235, 0.08);
-  border-color: rgba(37, 99, 235, 0.25);
-}
-
-[data-theme='light'] .discipline-spec-badge.badge-purple {
-  color: #7e22ce;
-  background: rgba(168, 85, 247, 0.08);
-  border-color: rgba(168, 85, 247, 0.25);
-}
-
-[data-theme='light'] .discipline-spec-badge.badge-amber {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.08);
-  border-color: rgba(245, 158, 11, 0.25);
-}
-
-[data-theme='light'] .discipline-spec-badge.badge-rose {
-  color: #be123c;
-  background: rgba(244, 63, 94, 0.08);
-  border-color: rgba(244, 63, 94, 0.25);
-}
-
-[data-theme='light'] .discipline-row-arrow {
-  color: #94a3b8;
-}
-
-[data-theme='light'] .bento-discipline-row:hover .discipline-row-arrow {
-  color: #996515;
-}
-
-[data-theme='light'] .bento-disciplines-footer {
-  border-top-color: #e2e8f0;
-}
-
-[data-theme='light'] .btn-disciplines-more {
-  background: rgba(212, 175, 55, 0.07);
-  border-color: rgba(212, 175, 55, 0.4);
-  color: #996515;
-}
-
-[data-theme='light'] .btn-disciplines-more:hover {
-  background: rgba(212, 175, 55, 0.14);
-  border-color: #996515;
-  color: #071324;
-}
-
-[data-theme='light'] .disciplines-more-left i {
-  color: #996515;
-}
-
-/* Card 5 Portals Light Theme */
-[data-theme='light'] .bento-portal-item {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-  color: #475569;
-}
-
-[data-theme='light'] .bento-portal-item:hover {
-  background: #ffffff;
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #996515;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-}
-
-[data-theme='light'] .portal-item-left i {
-  color: #94a3b8;
-}
-
-[data-theme='light'] .bento-portal-item:hover .portal-item-left i {
-  color: #996515;
-}
-
-/* Bottom Bar Light Theme */
-[data-theme='light'] .bento-bottom-bar {
-  background: #ffffff;
-  border-top-color: #e2e8f0;
-  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.02);
-}
-
-[data-theme='light'] .firm-c-mark {
-  color: #996515;
-}
-
-[data-theme='light'] .firm-c-year {
-  color: #64748b;
-}
-
-[data-theme='light'] .firm-c-entity {
-  color: #071324;
-}
-
-[data-theme='light'] .firm-c-rights {
-  color: #64748b;
-}
-
-[data-theme='light'] .firm-rights-caption {
-  color: #64748b;
-}
-
-[data-theme='light'] .legal-nav-anchor {
-  color: #475569;
-}
-
-[data-theme='light'] .legal-nav-anchor:hover {
-  color: #996515;
-}
-
-[data-theme='light'] .legal-nav-pipe {
-  background: #cbd5e1;
-}
-
-[data-theme='light'] .bottom-dock-sep {
-  background: #e2e8f0;
-}
-
-[data-theme='light'] .bottom-theme-capsule {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-}
-
-[data-theme='light'] .bottom-theme-capsule:hover {
-  border-color: #cbd5e1;
-  background: #ffffff;
-}
-
-[data-theme='light'] .capsule-label {
-  color: #64748b;
-}
-
-[data-theme='light'] .bottom-back-to-top {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-  color: #475569;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
-}
-
-[data-theme='light'] .bottom-back-to-top i {
-  color: #996515;
-}
-
-[data-theme='light'] .bottom-back-to-top:hover {
-  background: #ffffff;
-  border-color: #cbd5e1;
-  color: #071324;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
-}
-
-[data-theme='light'] .bottom-back-to-top:hover i {
-  color: #996515;
-}
-
-[data-theme='light'] .bottom-statutory-strip {
-  border-top-color: #f1f5f9;
-}
-
-[data-theme='light'] .statutory-badge {
-  color: #64748b;
-}
-
-[data-theme='light'] .statutory-badge i {
-  color: #996515;
-}
-
-[data-theme='light'] .statutory-dot {
-  color: #cbd5e1;
-}
-
-[data-theme='light'] .statutory-bench-badge {
-  color: #64748b;
-}
-
-[data-theme='light'] .statutory-bench-badge:hover {
-  color: #071324;
-  background: rgba(15, 23, 42, 0.04);
-}
-
-[data-theme='light'] .statutory-bench-dot {
-  background: #059669;
-  box-shadow: 0 0 5px rgba(5, 150, 105, 0.4);
-}
-
-[data-theme='light'] .pulse-ring {
-  border-color: rgba(5, 150, 105, 0.5);
-}
-
-/* ============================================================
-   5. RESPONSIVE BREAKPOINTS
-   ============================================================ */
-
-@media (max-width: 1100px) {
+@media (max-width: 1120px) {
   .bento-row-top {
     grid-template-columns: 1fr 1fr;
   }
@@ -2082,75 +1812,45 @@
     grid-column: span 2;
   }
 
+  .brand-split-body {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand-identity-pane {
+    flex: 1.2;
+  }
+
+  .brand-trust-pane {
+    flex: 1;
+    max-width: 400px;
+  }
+
   .bento-row-bottom {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 768px) {
-  .bento-pre-banner-wrapper {
-    padding: 36px 0 0 0;
-  }
-
+@media (max-width: 960px) {
   .bento-pre-banner {
-    padding: 22px 18px;
-    border-radius: 16px;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 20px;
+    align-items: flex-start;
+    gap: 18px;
   }
 
   .bento-pre-left {
-    min-width: 100%;
+    flex: none;
     width: 100%;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
   }
 
   .bento-pre-actions {
     width: 100%;
-    flex-direction: column;
-    gap: 10px;
   }
 
-  .btn-bento-wa,
-  .btn-bento-call,
-  .btn-bento-consult {
-    width: 100%;
-    height: 44px;
-    justify-content: center;
-    box-sizing: border-box;
-  }
-
-  .bento-main-section {
-    padding: 36px 0 32px 0;
-  }
-
-  .bento-row-top {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .bento-card-brand {
-    grid-column: span 1;
-  }
-
-  .bento-row-bottom {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    margin-top: 16px;
-  }
-
-  .bento-disciplines-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .bento-card {
-    padding: 20px 18px;
-    border-radius: 16px;
+  .bento-bottom-bar {
+    padding-bottom: 84px;
   }
 
   .bottom-meta-row {
@@ -2168,15 +1868,73 @@
     justify-content: center;
   }
 
-  .firm-rights-caption {
-    text-align: center;
+  .bottom-utility-dock {
+    justify-content: center;
   }
 
-  .bottom-utility-dock {
-    flex-wrap: wrap;
-    justify-content: center;
+  .bottom-statutory-strip {
+    padding-right: 0;
+    flex-direction: column;
     align-items: center;
-    gap: 12px 14px;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .statutory-badges-group {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .bento-pre-banner-wrapper {
+    padding-top: 32px;
+  }
+
+  .bento-pre-banner {
+    padding: 20px 18px;
+    border-radius: 16px;
+  }
+
+  .bento-pre-left {
+    gap: 12px;
+  }
+
+  .bento-pre-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .btn-bento-consult {
+    grid-column: span 2;
+  }
+
+  .bento-main-section {
+    padding: 28px 0 34px 0;
+  }
+
+  .bento-row-top {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .bento-card-brand {
+    grid-column: span 1;
+  }
+
+  .brand-split-body {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .brand-trust-pane {
+    max-width: none;
+  }
+
+  .bento-footer .bento-card {
+    padding: 20px 18px;
+    border-radius: 16px;
   }
 
   .bottom-legal-nav {
@@ -2187,155 +1945,66 @@
   .bottom-dock-sep {
     display: none;
   }
-
-  .bottom-statutory-strip {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
-    padding-top: 12px;
-  }
-
-  .statutory-badges-group {
-    justify-content: center;
-  }
-
-  .statutory-bench-badge {
-    justify-content: center;
-    white-space: normal;
-    text-align: center;
-  }
 }
 
 @media (max-width: 480px) {
-  .bento-pre-heading {
-    font-size: 1.15rem;
+  .bento-pre-actions {
+    grid-template-columns: 1fr;
   }
 
-  .bento-card {
+  .btn-bento-consult {
+    grid-column: span 1;
+  }
+
+  .bento-footer .bento-card {
     padding: 16px 14px;
     border-radius: 14px;
   }
 
-  .bento-card-header {
-    margin-bottom: 12px;
-  }
-
-  .bento-brand-hero {
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .bento-logo-badge {
-    width: 40px;
-    height: 40px;
-  }
-
-  .bento-logo-img {
-    width: 38px;
-    height: 38px;
-  }
-
-  .bento-firm-title {
-    font-size: clamp(0.76rem, 3.4vw, 0.88rem);
-    line-height: 1.25;
-    white-space: normal;
-    word-break: normal;
-  }
-
-  .bento-brand-manifesto {
-    font-size: 0.78rem;
-    line-height: 1.5;
-    margin-bottom: 12px;
-  }
-
-  .bento-credentials-cluster {
-    gap: 6px;
-  }
-
-  .bento-credential-item {
-    font-size: 0.62rem;
-    padding: 4px 8px;
-  }
-
-  .bento-advisory-row {
-    padding: 8px 10px;
-    gap: 10px;
-  }
-
-  .bento-row-icon {
-    width: 32px;
-    height: 32px;
-    font-size: 0.82rem;
-  }
-
-  .bento-row-val {
-    font-size: 0.80rem;
-  }
-
   .bento-email-val {
-    font-size: 0.72rem;
-    max-width: 140px;
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .btn-bento-copy {
-    width: 28px;
-    height: 28px;
-    font-size: 0.72rem;
-  }
-
-  .bento-discipline-row {
-    padding: 8px 10px;
-    gap: 8px;
-  }
-
-  .discipline-row-left {
-    gap: 8px;
-  }
-
-  .discipline-icon-box {
-    width: 30px;
-    height: 30px;
-    font-size: 0.80rem;
-  }
-
-  .discipline-row-title {
-    font-size: 0.78rem;
-    line-height: 1.25;
+    font-size: 11.2px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   .discipline-row-desc {
     display: none;
   }
 
-  .discipline-spec-badge {
-    font-size: 0.58rem;
-    padding: 2px 5px;
+  .bento-gov-portals-footer {
+    grid-template-columns: 1fr;
   }
 
-  .btn-disciplines-more {
-    padding: 9px 12px;
-    font-size: 0.76rem;
-    white-space: normal;
+  .brand-charter-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 
-  .firm-c-entity {
-    font-size: 0.86rem;
-  }
-
-  .bottom-legal-nav {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 10px;
+  .brand-charter-divider {
+    display: none;
   }
 
   .statutory-badges-group {
     flex-direction: column;
     gap: 6px;
+  }
+
+  .statutory-bench-badge {
+    display: block;
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.5;
+    max-width: 100%;
+    padding: 4px 6px;
+  }
+
+  .statutory-bench-badge .statutory-bench-dot {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 7px;
+    margin-top: -1px;
   }
 
   .statutory-dot {
@@ -2345,31 +2014,14 @@
 
 @media (max-width: 360px) {
   .bento-pre-banner {
-    padding: 16px 12px;
-  }
-  .bento-pre-heading {
-    font-size: 1.05rem;
-  }
-  .bento-card {
-    padding: 14px 11px;
+    padding: 16px 13px;
   }
 
   .bento-firm-title {
-    font-size: 0.75rem;
-    letter-spacing: 0.01em;
-  }
-
-  .bento-email-val {
-    max-width: 115px;
+    font-size: 12px;
   }
 
   .discipline-spec-badge {
     display: none;
-  }
-
-  .bento-social-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 0.85rem;
   }
 }

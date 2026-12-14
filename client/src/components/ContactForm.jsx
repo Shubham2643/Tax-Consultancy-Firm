@@ -208,63 +208,82 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
     }
   };
 
+  const selectedDayDisplay = useMemo(() => {
+    const found = businessDays.find((b) => b.id === selectedDateId) || businessDays[0];
+    return found ? `${found.dateStr} (${found.dayName})` : 'Earliest Slot';
+  }, [businessDays, selectedDateId]);
+
+  const modeDisplay = consultationMode === 'office'
+    ? 'In-Person Chambers'
+    : consultationMode === 'virtual'
+    ? 'Google Meet HD'
+    : 'Direct Partner Line';
+
+  const slotDisplay = preferredSlot === 'morning'
+    ? 'Morning · 10:30 AM – 1:00 PM'
+    : preferredSlot === 'afternoon'
+    ? 'Afternoon · 2:00 PM – 5:00 PM'
+    : 'Evening · 5:00 PM – 7:00 PM';
+
   return (
     <div className="contact-bento-form-wrap">
-      {/* Symmetrical Mode Switcher Tabs */}
-      <div className="contact-mode-tabs">
+      {/* Flush Architectural Mode Switcher */}
+      <div className="contact-mode-tabs" role="tablist" aria-label="Consultation or General Inquiry">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'inquiry'}
           className={`mode-tab-btn ${activeTab === 'inquiry' ? 'active' : ''}`}
           onClick={() => handleTabSwitch('inquiry')}
         >
-          <div className="tab-icon-wrap">
+          <span className="tab-icon-wrap" aria-hidden="true">
             <i className="fas fa-file-invoice"></i>
-          </div>
-          <span className="tab-text-title">General Inquiry</span>
+          </span>
+          <span className="tab-text-stack">
+            <span className="tab-text-title">General Inquiry</span>
+            <span className="tab-text-sub">Written brief &amp; fee quote</span>
+          </span>
           <span className="tab-pill-badge fast-response">Quick Intake</span>
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'consultation'}
           className={`mode-tab-btn ${activeTab === 'consultation' ? 'active' : ''}`}
           onClick={() => handleTabSwitch('consultation')}
         >
-          <div className="tab-icon-wrap">
+          <span className="tab-icon-wrap" aria-hidden="true">
             <i className="fas fa-calendar-check"></i>
-          </div>
-          <span className="tab-text-title">Book 1-on-1 Session</span>
-          <span className="tab-pill-badge direct-partner">Priority Advisory</span>
+          </span>
+          <span className="tab-text-stack">
+            <span className="tab-text-title">1-on-1 Session</span>
+            <span className="tab-text-sub">Schedule partner calendar</span>
+          </span>
+          <span className="tab-pill-badge direct-partner">Priority</span>
         </button>
       </div>
 
       <div className="contact-bento-form-header executive-intake-header">
         <div className="form-header-left">
-          <div className={`contact-bento-icon ${activeTab === 'consultation' ? 'partner-consultation-icon' : ''}`}>
+          <div className={`contact-bento-icon ${activeTab === 'consultation' ? 'partner-consultation-icon' : ''}`} aria-hidden="true">
             <i className={activeTab === 'consultation' ? 'fas fa-scale-balanced' : 'fas fa-paper-plane'}></i>
           </div>
           <div className="contact-bento-title-wrap">
-            <div className="header-meta-row">
-              <span className="contact-bento-kicker">
-                {activeTab === 'consultation' ? 'SENIOR PARTNER ADVISORY CHAMBERS' : 'OFFICIAL INQUIRY DESK'}
-              </span>
-              <span className="header-confidential-pill">
-                <i className="fas fa-lock"></i> 100% Confidential
-              </span>
-              {activeTab === 'consultation' && (
-                <span className="header-fiduciary-pill">
-                  <i className="fas fa-check-double"></i> Fiduciary Standard
-                </span>
-              )}
-            </div>
+            <span className="contact-bento-kicker">
+              {activeTab === 'consultation'
+                ? 'SENIOR PARTNER ADVISORY CHAMBERS • 100% CONFIDENTIAL'
+                : 'OFFICIAL INQUIRY DESK • CONFIDENTIAL INTAKE'}
+            </span>
             <h3>
               {activeTab === 'consultation'
                 ? 'Reserve 1-on-1 Senior Advisory Consultation'
-                : 'Send An Official Inquiry'}
+                : 'Send an Official Inquiry'}
             </h3>
           </div>
         </div>
 
         <div className="header-triage-badge">
-          <span className="triage-dot"></span>
+          <span className="triage-dot" aria-hidden="true"></span>
           <span>{activeTab === 'consultation' ? 'Partner Direct' : 'Active Intake'}</span>
         </div>
       </div>
@@ -394,7 +413,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                   <i className="fas fa-user-shield"></i>
                   <div className="scope-text">
                     <strong>Partner-Led (30–45m)</strong>
-                    <span>Senior Partner Direct Oversight</span>
+                    <span>Direct Partner Oversight</span>
                   </div>
                 </div>
                 <div className="scope-divider"></div>
@@ -484,14 +503,15 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                           <button
                             key={d.id}
                             type="button"
-                            className={`compact-date-card ${isSelected ? 'active' : ''}`}
+                            className={`compact-date-card ${isSelected ? 'active' : ''} ${d.isFastest ? 'is-fastest' : ''}`}
                             onClick={() => setSelectedDateId(d.id)}
                           >
-                            <span className="date-card-label">{d.label}</span>
+                            <span className="date-card-top">
+                              <span className="date-card-label">{d.isFastest ? 'Earliest' : d.label}</span>
+                              {isSelected && <i className="fas fa-check-circle date-check-icon" aria-hidden="true"></i>}
+                            </span>
                             <strong className="date-card-num">{d.dateStr}</strong>
                             <span className="date-card-sub">{d.dayName}</span>
-                            {d.isFastest && <span className="date-card-fastest-pill">Fastest</span>}
-                            {isSelected && <i className="fas fa-check-circle date-check-icon"></i>}
                           </button>
                         );
                       })}
@@ -573,12 +593,16 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
               </div>
 
               {/* Core Contact Inputs */}
+              <div className="form-section-divider">
+                <span>Client Credentials &amp; Matter Scope</span>
+              </div>
+
               <div className="contact-form-group">
                 <label htmlFor="contact-name" className="luxury-input-label">
                   Full Name or Organization <span className="req-star">*</span>
                 </label>
                 <div className="input-with-icon">
-                  <i className="fas fa-user input-icon"></i>
+                  <i className="fas fa-user input-icon" aria-hidden="true"></i>
                   <input
                     type="text"
                     id="contact-name"
@@ -598,7 +622,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                     Official Email Address <span className="req-star">*</span>
                   </label>
                   <div className="input-with-icon">
-                    <i className="fas fa-envelope input-icon"></i>
+                    <i className="fas fa-envelope input-icon" aria-hidden="true"></i>
                     <input
                       type="email"
                       id="contact-email"
@@ -613,12 +637,22 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                 </div>
 
                 <div className="contact-form-group">
-                  <label htmlFor="contact-phone" className="luxury-input-label">
-                    Phone Number <span className="label-sub-tag">WhatsApp Enabled</span>
-                  </label>
+                  <div className="field-label-row">
+                    <label htmlFor="contact-phone" className="luxury-input-label">
+                      Phone Number
+                    </label>
+                    <span className="field-meta-hint">
+                      <span className="wa-dot" aria-hidden="true"></span> WhatsApp active
+                    </span>
+                  </div>
                   <div className="unified-phone-box">
-                    <div className="phone-flag-segment">
-                      <span className="country-flag-icon">🇮🇳</span>
+                    <div className="phone-flag-segment" aria-hidden="true">
+                      <svg width="16" height="11" viewBox="0 0 18 12" fill="none" xmlns="http://www.w3.org/2000/svg" className="in-flag-svg">
+                        <rect width="18" height="4" fill="#FF9933" rx="0.5" />
+                        <rect y="4" width="18" height="4" fill="#FFFFFF" />
+                        <rect y="8" width="18" height="4" fill="#138808" rx="0.5" />
+                        <circle cx="9" cy="6" r="1.4" stroke="#000080" strokeWidth="0.6" />
+                      </svg>
                       <span className="prefix-code">+91</span>
                     </div>
                     <input
@@ -648,7 +682,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
               </div>
 
               <div className="contact-form-group">
-                <div className="textarea-label-row">
+                <div className="field-label-row">
                   <label htmlFor="contact-message" className="luxury-input-label">
                     Case Details or Business Inquiry <span className="req-star">*</span>
                   </label>
@@ -674,68 +708,54 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                 ></textarea>
               </div>
 
+              {activeTab === 'consultation' && (
+                <div className="booking-live-summary fade-in" aria-live="polite">
+                  <span className="summary-label">
+                    <i className="fas fa-calendar-check" aria-hidden="true"></i> Selected Slot
+                  </span>
+                  <div className="summary-values">
+                    <span>{modeDisplay}</span>
+                    <span className="summary-dot" aria-hidden="true">&bull;</span>
+                    <span>{selectedDayDisplay}</span>
+                    <span className="summary-dot" aria-hidden="true">&bull;</span>
+                    <span>{slotDisplay}</span>
+                  </div>
+                </div>
+              )}
+
               <button
                 type="submit"
                 className={`btn-contact-submit ${status.submitting ? 'submitting' : ''}`}
                 disabled={status.submitting}
               >
                 {status.submitting ? (
-                  <span className="submit-btn-content">
-                    <span className="submit-btn-icon-seal">
-                      <i className="fas fa-circle-notch fa-spin"></i>
-                    </span>
-                    <span className="submit-btn-title">Securing Transmission to Partners...</span>
-                  </span>
+                  <>
+                    <i className="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
+                    <span>Securing Transmission to Partners...</span>
+                  </>
                 ) : (
-                  <span className="submit-btn-content">
-                    <span className="submit-btn-icon-seal">
-                      <i className={activeTab === 'consultation' ? 'fas fa-calendar-check' : 'fas fa-paper-plane'}></i>
-                    </span>
-                    <span className="submit-btn-title">
+                  <>
+                    <span>
                       {activeTab === 'consultation' ? 'Confirm & Reserve Advisory Consultation' : 'Submit Official Inquiry'}
                     </span>
-                    <span className="submit-btn-arrow-disc">
-                      <i className="fas fa-arrow-right"></i>
-                    </span>
-                  </span>
+                    <i className="fas fa-arrow-right btn-cta-arrow" aria-hidden="true"></i>
+                  </>
                 )}
               </button>
             </form>
 
-            <div className="form-security-ribbon">
-              <div className="security-ribbon-item">
-                <div className="security-icon-circle">
-                  <i className="fas fa-shield-halved"></i>
-                </div>
-                <div className="security-text-group">
-                  <strong className="security-title">Bank-Grade SSL</strong>
-                  <span className="security-subtitle">End-to-End Encryption</span>
-                </div>
-              </div>
-
-              <div className="security-ribbon-divider"></div>
-
-              <div className="security-ribbon-item">
-                <div className="security-icon-circle">
-                  <i className="fas fa-scale-balanced"></i>
-                </div>
-                <div className="security-text-group">
-                  <strong className="security-title">Fiduciary Standards</strong>
-                  <span className="security-subtitle">Statutory Privilege</span>
-                </div>
-              </div>
-
-              <div className="security-ribbon-divider"></div>
-
-              <div className="security-ribbon-item">
-                <div className="security-icon-circle">
-                  <i className="fas fa-bolt"></i>
-                </div>
-                <div className="security-text-group">
-                  <strong className="security-title">Priority Triage</strong>
-                  <span className="security-subtitle">&lt; 30-Min SLA</span>
-                </div>
-              </div>
+            <div className="form-assurance-bar">
+              <span className="assurance-token">
+                <i className="fas fa-lock" aria-hidden="true"></i> 256-Bit Encrypted
+              </span>
+              <span className="assurance-sep" aria-hidden="true">&bull;</span>
+              <span className="assurance-token">
+                <i className="fas fa-scale-balanced" aria-hidden="true"></i> Mutual NDA Privilege
+              </span>
+              <span className="assurance-sep" aria-hidden="true">&bull;</span>
+              <span className="assurance-token">
+                <i className="fas fa-clock" aria-hidden="true"></i> Partner Triage &lt; 30m
+              </span>
             </div>
           </>
         )}

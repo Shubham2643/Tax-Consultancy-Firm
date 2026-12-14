@@ -281,9 +281,11 @@ const About = () => {
     {
       index: '01',
       number: '4+',
-      label: 'YEARS IN ACTIVE PRACTICE',
-      caption: 'Continuous direct tax, GST & corporate regulatory counsel delivered across Gujarat.',
+      unit: 'Years',
+      label: 'Active Practice Tenure',
+      caption: 'Dedicated direct tax, GST & regulatory counseling structured for Gujarat enterprise leaders.',
       statute: 'Est. 2023 • Ahmedabad',
+      scopeChip: 'EST. 2023',
       icon: 'fa-solid fa-award',
       accentColor: 'gold',
       assuranceTag: 'Active Practice',
@@ -291,9 +293,10 @@ const About = () => {
     {
       index: '02',
       number: '250+',
-      label: 'RETAINED ENTERPRISE CLIENTS',
+      label: 'Retained Enterprise Clients',
       caption: 'Mid-market manufacturing, trading enterprises & LLP leaders managed under annual retainers.',
       statute: 'Gujarat Commercial Sector',
+      scopeChip: 'GUJARAT HUB',
       icon: 'fa-solid fa-building',
       accentColor: 'blue',
       assuranceTag: 'Annual Retainers',
@@ -301,19 +304,21 @@ const About = () => {
     {
       index: '03',
       number: '1,500+',
-      label: 'STATUTORY AUDIT & TAX FILINGS',
+      label: 'Statutory Audit & Tax Filings',
       caption: '100% on-time submission rate across Income Tax ITRs, GST returns & MCA secretarial forms.',
       statute: 'Zero Portal Rejection Track',
+      scopeChip: '100% ON-TIME',
       icon: 'fa-solid fa-file-invoice-dollar',
       accentColor: 'purple',
       assuranceTag: 'Zero-Notice Accuracy',
     },
     {
       index: '04',
-      number: '₹15Cr+',
-      label: 'SCRUTINY EXPOSURE DEFENDED',
+      number: '₹15 Cr+',
+      label: 'Scrutiny Exposure Defended',
       caption: 'High-stakes assessment liabilities contested and defended before CIT(Appeals) & GST benches.',
       statute: 'Sec 148 & ASMT-10 Relief',
+      scopeChip: 'SEC 148 & GST',
       icon: 'fa-solid fa-shield-halved',
       accentColor: 'emerald',
       assuranceTag: 'Appellate Shield',
@@ -358,11 +363,9 @@ const About = () => {
       code: 'DESK 01',
       number: '01',
       title: 'Direct Tax & Appellate Litigation',
-      shortTitle: 'Direct Tax & Scrutiny',
-      scope: 'Income Tax • Scrutiny Assessments • Appellate Representation',
-      desc: 'Comprehensive representation for Section 143(3) scrutiny, Section 148 reassessments, and CIT(Appeals) submissions with complete statutory jurisprudence backing.',
+      desc: 'Representation for Section 143(3) scrutiny, Section 148 reassessments, and CIT(Appeals) filings with statutory jurisprudence backing.',
       badges: ['Sec 143/148 Defense', 'CIT(A) Submissions', 'Capital Gain Structuring'],
-      leadCounsel: 'Senior Direct Tax Counsel',
+      leadCounsel: 'Direct Tax Counsel',
       statute: 'Income Tax Act, 1961 • ITAT Appeals',
       governanceNote: 'Dual-Tier Senior Partner Sign-Off',
       targetService: 'Income Tax Sec 148 / 144 Notice Defense',
@@ -374,11 +377,9 @@ const About = () => {
       code: 'DESK 02',
       number: '02',
       title: 'GST Audit & ITC Reconciliations',
-      shortTitle: 'GST Audit & ITC',
-      scope: 'Indirect Tax • Input Tax Credit Optimization • Notice Resolution',
       desc: 'Algorithmic reconciliation of purchase registers against live GSTR-2B, defending ASMT-10 mismatch notices, and managing departmental GST audits.',
-      badges: ['ASMT-10 Dispute Resolution', 'GSTR-2B ITC Matching', 'E-Way Compliance'],
-      leadCounsel: 'Indirect Tax Advisory Desk',
+      badges: ['ASMT-10 Defense', 'GSTR-2B Matching', 'E-Way Compliance'],
+      leadCounsel: 'Indirect Tax Desk',
       statute: 'CGST & SGST Acts, 2017 • GST Portal',
       governanceNote: 'Algorithmic 3-Way Reconciliation',
       targetService: 'GST Scrutiny & ASMT-10 Notice Defense',
@@ -390,11 +391,9 @@ const About = () => {
       code: 'DESK 03',
       number: '03',
       title: 'Corporate Legal & ROC Governance',
-      shortTitle: 'Corporate Legal & ROC',
-      scope: 'Company Formation • SPICe+ MCA 21 • Secretarial Filings',
       desc: 'Turnkey structuring for Private Limited, LLP, and OPC entities, annual statutory MCA filings, board governance documentation, and startup tax exemptions.',
-      badges: ['MCA SPICe+ Processing', 'Annual ROC Governance', 'Startup India 80-IAC'],
-      leadCounsel: 'Corporate Secretarial Desk',
+      badges: ['MCA SPICe+ Filing', 'Annual ROC Compliance', 'Startup 80-IAC'],
+      leadCounsel: 'Secretarial Desk',
       statute: 'Companies Act, 2013 • MCA 21 Portal',
       governanceNote: 'Zero Regulatory Penalty Track Record',
       targetService: 'Company / LLP Turnkey Incorporation',
@@ -406,10 +405,8 @@ const About = () => {
       code: 'DESK 04',
       number: '04',
       title: 'Compliance Systems & Document Archival',
-      shortTitle: 'Compliance & Archival',
-      scope: 'Fintech Automation • Document Cloud Archival • Real-Time Filing Tracker',
-      desc: 'State-of-the-art paperless compliance infrastructure providing encrypted 24/7 document repositories, statutory deadline tracking, and audit retrievals.',
-      badges: ['Confidential Cloud Archival', 'Automated ITC Screening', 'Paperless Accounting'],
+      desc: 'Paperless compliance infrastructure delivering encrypted 24/7 document repositories, statutory deadline tracking, and instant departmental audit retrievals.',
+      badges: ['Encrypted Cloud Vault', 'Live ITC Screening', 'Paperless Ledgers'],
       leadCounsel: 'Digital Systems Desk',
       statute: 'ISO 27001 Data Security • Cloud Archival',
       governanceNote: 'Bank-Grade 256-Bit Vault Storage',
@@ -758,37 +755,43 @@ const About = () => {
             ============================================================ */}
         <section className="about-covenants-section" aria-label="Firm Scale & Quantitative Benchmarks">
           <div className="covenants-pedestal-grid" role="region" aria-label="Statutory Practice Benchmarks">
-            {stats.map((stat, idx) => (
-              <article key={idx} className={`covenant-pedestal-card covenant-accent-${stat.accentColor}`}>
-                <div className="card-top-hairline" aria-hidden="true"></div>
-                
-                {/* Top Meta Row: Index Chip and Clean Monochrome Statute Tag */}
+            {stats.map((stat) => (
+              <article
+                key={stat.index}
+                className={`covenant-pedestal-card covenant-accent-${stat.accentColor}`}
+              >
+                {/* Top Meta Row: Jewel Squircle Icon Badge & Compact Scope Tag */}
                 <div className="covenant-card-top-row">
-                  <span className="covenant-index-chip">{stat.index}</span>
-                  <span className="covenant-statute-tag">
-                    <i className={stat.icon} aria-hidden="true"></i>
-                    <span>{stat.statute}</span>
+                  <span className="covenant-icon-badge" aria-hidden="true">
+                    <i className={stat.icon}></i>
+                  </span>
+                  <span className="covenant-statute-tag" title={stat.statute}>
+                    {stat.scopeChip}
                   </span>
                 </div>
 
-                {/* Hero Number Display */}
+                {/* Hero Metric & Authoritative Title */}
                 <div className="covenant-metric-wrap">
-                  <span className="covenant-big-number">{stat.number}</span>
+                  <span className="covenant-big-number">
+                    {stat.number}
+                    {stat.unit && (
+                      <span className="covenant-number-unit">{stat.unit}</span>
+                    )}
+                  </span>
+                  <h3 className="covenant-card-label">{stat.label}</h3>
                 </div>
-
-                {/* Authoritative Uppercase Tracking Label */}
-                <h3 className="covenant-card-label">{stat.label}</h3>
-
-                <div className="covenant-divider" aria-hidden="true"></div>
 
                 {/* Narrative Scope */}
                 <p className="covenant-card-desc">{stat.caption}</p>
 
-                {/* Bottom Assurance Tag with Gold Verification Shield */}
+                {/* Grounded Verification Footer */}
                 <div className="covenant-card-footer">
-                  <span className="covenant-assurance-pill">
-                    <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                  <span className="covenant-assurance-badge">
+                    <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
                     <span>{stat.assuranceTag}</span>
+                  </span>
+                  <span className="covenant-index-code" aria-hidden="true">
+                    {stat.index}
                   </span>
                 </div>
               </article>
@@ -1072,54 +1075,48 @@ const About = () => {
             </p>
           </div>
 
-          {/* Prestigious 4-Desk Chambers Architecture Grid */}
+          {/* Unified 2x2 Swiss-Fintech Practice Desks Grid */}
           <div className="practice-desks-chambers-grid">
-            {practiceDesks.map((desk, idx) => (
-              <article key={idx} className={`desk-chambers-card ${desk.themeClass}`}>
-                <div className="card-top-hairline" aria-hidden="true"></div>
-
-                {/* Card Top Row: Code Pill, Live Status, and Icon Disc */}
+            {practiceDesks.map((desk) => (
+              <article key={desk.code} className={`desk-chambers-card ${desk.themeClass}`}>
+                {/* Card Top Header: Jewel Squircle Icon + Desk Code + Counsel Tag */}
                 <div className="desk-card-header-row">
-                  <div className="desk-card-header-left">
-                    <span className="desk-code-badge">{desk.code}</span>
-                    <span className="desk-counsel-badge">
-                      <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
-                      <span>{desk.leadCounsel}</span>
-                    </span>
+                  <div className="desk-card-identity">
+                    <div className={`desk-icon-emblem ${desk.accentClass}`} aria-hidden="true">
+                      <i className={desk.icon}></i>
+                    </div>
+                    <div className="desk-meta-stack">
+                      <span className="desk-code-tag">{desk.code}</span>
+                      <span className="desk-statute-jurisdiction">{desk.statute}</span>
+                    </div>
                   </div>
-                  <div className={`desk-icon-emblem ${desk.accentClass}`} aria-hidden="true">
-                    <i className={desk.icon}></i>
-                  </div>
+                  <span className="desk-counsel-badge">
+                    <span className="desk-counsel-dot" aria-hidden="true"></span>
+                    <span>{desk.leadCounsel}</span>
+                  </span>
                 </div>
 
-                {/* Statutory Jurisdiction & Title */}
-                <div className="desk-statute-jurisdiction">{desk.statute}</div>
+                {/* Authoritative Desk Title & Executive Scope */}
                 <h3 className="desk-card-title">{desk.title}</h3>
-                
-                <div className="desk-card-scope">
-                  <i className="fa-solid fa-layer-group" aria-hidden="true"></i>
-                  <span>{desk.scope}</span>
-                </div>
-
                 <p className="desk-card-desc">{desk.desc}</p>
 
                 {/* Core Practice Capabilities */}
                 <div className="desk-card-capabilities">
-                  <span className="capabilities-label">Core Mandate Capabilities:</span>
+                  <span className="capabilities-label">Core Mandate Scope</span>
                   <div className="capabilities-chips-wrap">
                     {desk.badges.map((b, bIdx) => (
                       <span key={bIdx} className="capability-tag">
-                        <i className="fa-solid fa-check" aria-hidden="true"></i>
+                        <i className="fa-solid fa-circle-check" aria-hidden="true"></i>
                         <span>{b}</span>
                       </span>
                     ))}
                   </div>
                 </div>
 
-                {/* Bottom Assurance Strip & Action Button */}
+                {/* Grounded Footer Assurance Strip & Action CTA */}
                 <div className="desk-card-footer">
                   <div className="desk-governance-note">
-                    <i className="fa-solid fa-shield-halved text-emerald" aria-hidden="true"></i>
+                    <i className="fa-solid fa-shield-halved" aria-hidden="true"></i>
                     <span>{desk.governanceNote}</span>
                   </div>
                   <button

@@ -487,44 +487,118 @@
 }
 
 /* ============================================================
-   2. QUANTITATIVE BENCHMARKS — ARCHITECTURAL PEDESTAL CARDS
+   2. QUANTITATIVE BENCHMARKS — UNIFIED SWISS-FINTECH STATS GRID
    ============================================================ */
-.about-covenants-section {
-  margin-top: -32px;
-  margin-bottom: 76px;
+.about-page .about-covenants-section {
+  margin-top: 24px;
+  margin-bottom: 64px;
   position: relative;
-  z-index: 10;
+  z-index: 2;
 }
 
-.covenants-pedestal-grid {
+.about-page .covenants-pedestal-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
-.covenant-pedestal-card {
-  background: #ffffff;
-  border: 1px solid rgba(212, 175, 55, 0.32);
+.about-page .covenant-pedestal-card {
+  --stat-accent: #d97706;
+  --stat-ink: #b45309;
+  --stat-icon-bg: rgba(217, 119, 6, 0.1);
+  --stat-icon-border: rgba(217, 119, 6, 0.24);
+  --stat-border-hover: rgba(217, 119, 6, 0.44);
+  --stat-glow: rgba(245, 158, 11, 0.065);
+  --stat-tag-bg: #f8fafc;
+  --stat-tag-border: rgba(15, 23, 42, 0.1);
+  --stat-footer-line: rgba(15, 23, 42, 0.08);
+
+  background:
+    radial-gradient(circle at 50% 18%, var(--stat-glow), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   border-radius: 16px;
-  padding: 24px 22px 20px 22px;
-  box-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(212, 175, 55, 0.08);
+  padding: 22px 20px 18px 20px;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 26px -12px rgba(15, 23, 42, 0.08);
   position: relative;
   display: flex;
   flex-direction: column;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 100%;
+  transition: border-color 0.22s ease,
+              box-shadow 0.22s ease,
+              background 0.22s ease;
   overflow: hidden;
   box-sizing: border-box;
 }
 
-.covenant-pedestal-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(212, 175, 55, 0.65);
-  box-shadow: 0 18px 36px -4px rgba(15, 23, 42, 0.12), 0 0 16px rgba(212, 175, 55, 0.15);
+.about-page .covenant-pedestal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, var(--stat-accent), transparent);
+  opacity: 0.45;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
 }
 
-.covenant-card-top-row {
+.about-page .covenant-pedestal-card.covenant-accent-gold {
+  --stat-accent: #d97706;
+  --stat-ink: #b45309;
+  --stat-icon-bg: rgba(217, 119, 6, 0.1);
+  --stat-icon-border: rgba(217, 119, 6, 0.24);
+  --stat-border-hover: rgba(217, 119, 6, 0.44);
+  --stat-glow: rgba(245, 158, 11, 0.065);
+}
+
+.about-page .covenant-pedestal-card.covenant-accent-blue {
+  --stat-accent: #0284c7;
+  --stat-ink: #0369a1;
+  --stat-icon-bg: rgba(2, 132, 199, 0.09);
+  --stat-icon-border: rgba(2, 132, 199, 0.22);
+  --stat-border-hover: rgba(2, 132, 199, 0.42);
+  --stat-glow: rgba(14, 165, 233, 0.06);
+}
+
+.about-page .covenant-pedestal-card.covenant-accent-purple {
+  --stat-accent: #7c3aed;
+  --stat-ink: #6d28d9;
+  --stat-icon-bg: rgba(124, 58, 237, 0.09);
+  --stat-icon-border: rgba(124, 58, 237, 0.22);
+  --stat-border-hover: rgba(124, 58, 237, 0.42);
+  --stat-glow: rgba(139, 92, 246, 0.06);
+}
+
+.about-page .covenant-pedestal-card.covenant-accent-emerald {
+  --stat-accent: #059669;
+  --stat-ink: #047857;
+  --stat-icon-bg: rgba(5, 150, 105, 0.09);
+  --stat-icon-border: rgba(5, 150, 105, 0.22);
+  --stat-border-hover: rgba(5, 150, 105, 0.42);
+  --stat-glow: rgba(16, 185, 129, 0.06);
+}
+
+.about-page .covenant-pedestal-card:hover {
+  transform: none;
+  border-color: var(--stat-border-hover);
+  box-shadow:
+    0 16px 36px -14px rgba(15, 23, 42, 0.14),
+    0 0 0 1px var(--stat-border-hover);
+}
+
+.about-page .covenant-pedestal-card:hover::before {
+  opacity: 1;
+}
+
+.about-page .covenant-card-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -532,110 +606,207 @@
   margin-bottom: 16px;
 }
 
-.covenant-index-chip {
-  font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  font-size: 11px;
-  font-weight: 700;
-  color: #b45309;
-  background: rgba(212, 175, 55, 0.14);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  padding: 2px 8px;
-  border-radius: 6px;
-  letter-spacing: 0.05em;
+.about-page .covenant-icon-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--stat-icon-bg);
+  border: 1px solid var(--stat-icon-border);
+  color: var(--stat-ink);
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
 }
 
-.covenant-statute-tag {
+.about-page .covenant-pedestal-card:hover .covenant-icon-badge {
+  transform: scale(1.04);
+}
+
+.about-page .covenant-statute-tag {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #334155;
+  background: var(--stat-tag-bg);
+  border: 1px solid var(--stat-tag-border);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.about-page .covenant-metric-wrap {
+  margin: 4px 0 10px 0;
+  text-align: center;
+}
+
+.about-page .covenant-big-number {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(31px, 2.3vw, 35px);
+  font-weight: 800;
+  color: #071324;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.about-page .covenant-number-unit {
+  font-size: 0.6em;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: inherit;
+  margin-left: 5px;
+}
+
+.about-page h3.covenant-card-label {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.about-page p.covenant-card-desc {
+  font-size: 12.75px;
+  line-height: 1.56;
+  color: #475569;
+  margin: 0 auto 18px auto;
+  text-align: center;
+}
+
+.about-page .covenant-card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--stat-footer-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.about-page .covenant-assurance-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  letter-spacing: 0.005em;
+}
+
+.about-page .covenant-assurance-badge i {
+  font-size: 12px;
+  color: var(--stat-ink);
+}
+
+.about-page .covenant-index-code {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   color: #64748b;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.05em;
+  transition: color 0.22s ease;
 }
 
-.covenant-statute-tag i {
-  color: #b45309;
-  font-size: 11.5px;
+.about-page .covenant-pedestal-card:hover .covenant-index-code {
+  color: var(--stat-ink);
 }
 
-.covenant-metric-wrap {
-  margin-bottom: 8px;
+[data-theme='dark'] .about-page .covenant-pedestal-card {
+  --stat-tag-bg: rgba(255, 255, 255, 0.045);
+  --stat-tag-border: rgba(255, 255, 255, 0.1);
+  --stat-footer-line: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 50% 18%, var(--stat-glow), transparent 62%),
+    linear-gradient(160deg, rgba(16, 30, 54, 0.94) 0%, rgba(8, 17, 34, 0.98) 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 30px -10px rgba(0, 0, 0, 0.55);
 }
 
-.covenant-big-number {
-  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
-  font-size: 38px;
-  font-weight: 850;
-  color: #081426;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-  display: inline-block;
+[data-theme='dark'] .about-page .covenant-pedestal-card.covenant-accent-gold {
+  --stat-accent: #f5c842;
+  --stat-ink: #fbbf24;
+  --stat-icon-bg: rgba(245, 158, 11, 0.14);
+  --stat-icon-border: rgba(251, 191, 36, 0.32);
+  --stat-border-hover: rgba(251, 191, 36, 0.45);
+  --stat-glow: rgba(245, 158, 11, 0.12);
 }
 
-.covenant-card-label {
-  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #475569;
-  margin: 0 0 14px 0;
-  line-height: 1.35;
-  min-height: 32px;
-  display: flex;
-  align-items: center;
+[data-theme='dark'] .about-page .covenant-pedestal-card.covenant-accent-blue {
+  --stat-accent: #38bdf8;
+  --stat-ink: #60a5fa;
+  --stat-icon-bg: rgba(56, 189, 248, 0.14);
+  --stat-icon-border: rgba(96, 165, 250, 0.32);
+  --stat-border-hover: rgba(96, 165, 250, 0.45);
+  --stat-glow: rgba(56, 189, 248, 0.12);
 }
 
-.covenant-divider {
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0.05) 100%);
-  margin-bottom: 12px;
+[data-theme='dark'] .about-page .covenant-pedestal-card.covenant-accent-purple {
+  --stat-accent: #a78bfa;
+  --stat-ink: #c084fc;
+  --stat-icon-bg: rgba(167, 139, 250, 0.14);
+  --stat-icon-border: rgba(192, 132, 252, 0.32);
+  --stat-border-hover: rgba(192, 132, 252, 0.45);
+  --stat-glow: rgba(168, 85, 247, 0.12);
 }
 
-.covenant-card-desc {
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: #475569;
-  margin: 0 0 16px 0;
-  flex-grow: 1;
+[data-theme='dark'] .about-page .covenant-pedestal-card.covenant-accent-emerald {
+  --stat-accent: #10b981;
+  --stat-ink: #34d399;
+  --stat-icon-bg: rgba(16, 185, 129, 0.14);
+  --stat-icon-border: rgba(52, 211, 153, 0.32);
+  --stat-border-hover: rgba(52, 211, 153, 0.45);
+  --stat-glow: rgba(16, 185, 129, 0.12);
 }
 
-.covenant-card-footer {
-  margin-top: auto;
-  padding-top: 10px;
+[data-theme='dark'] .about-page .covenant-pedestal-card:hover {
+  transform: none;
+  border-color: var(--stat-border-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 18px 40px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px var(--stat-border-hover);
 }
 
-.covenant-assurance-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  color: #92400e;
-  font-size: 10.5px;
-  font-weight: 750;
-  padding: 3.5px 10px;
-  border-radius: 999px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: all 0.25s ease;
+[data-theme='dark'] .about-page .covenant-big-number {
+  color: #ffffff;
 }
 
-.covenant-assurance-pill i {
-  font-size: 10px;
-  color: #b45309;
+[data-theme='dark'] .about-page h3.covenant-card-label {
+  color: #f1f5f9 !important;
 }
 
-[data-theme='dark'] .covenant-assurance-pill {
-  background: rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #fbbf24;
+[data-theme='dark'] .about-page p.covenant-card-desc {
+  color: #94a3b8 !important;
 }
 
-[data-theme='dark'] .covenant-assurance-pill i {
-  color: #f59e0b;
+[data-theme='dark'] .about-page .covenant-statute-tag {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .about-page .covenant-assurance-badge {
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] .about-page .covenant-index-code {
+  color: #94a3b8;
 }
 
 /* ============================================================
@@ -1388,223 +1559,265 @@
 }
 
 /* ============================================================
-   5. SPECIALIZED INSTITUTIONAL PRACTICE DESKS (Executive 2x2 Chambers Grid)
+   5. SPECIALIZED INSTITUTIONAL PRACTICE DESKS (Executive 2x2 Grid)
    ============================================================ */
-.about-practice-desks-section {
+.about-page .about-practice-desks-section {
   margin-bottom: 84px;
 }
 
-.practice-desks-chambers-grid {
+.about-page .practice-desks-chambers-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 26px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 22px;
 }
 
-.desk-chambers-card {
-  background: #ffffff;
-  border: 1px solid rgba(212, 175, 55, 0.28);
+.about-page .desk-chambers-card {
+  --desk-accent: #d97706;
+  --desk-ink: #b45309;
+  --desk-icon-bg: rgba(217, 119, 6, 0.1);
+  --desk-icon-border: rgba(217, 119, 6, 0.24);
+  --desk-border-hover: rgba(217, 119, 6, 0.42);
+  --desk-glow: rgba(245, 158, 11, 0.055);
+  --desk-chip-bg: #f8fafc;
+  --desk-chip-border: rgba(15, 23, 42, 0.09);
+  --desk-divider: rgba(15, 23, 42, 0.075);
+
+  background:
+    radial-gradient(circle at 12% 0%, var(--desk-glow), transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   border-radius: 18px;
-  padding: 30px 28px;
-  box-shadow: 0 8px 24px -2px rgba(15, 23, 42, 0.05);
+  padding: 26px 26px 22px 26px;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 30px -14px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
+  height: 100%;
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  transition: border-color 0.22s ease,
+              box-shadow 0.22s ease,
+              background 0.22s ease;
   box-sizing: border-box;
 }
 
-.desk-chambers-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 36px -4px rgba(15, 23, 42, 0.1), 0 0 16px rgba(212, 175, 55, 0.15);
-  border-color: rgba(212, 175, 55, 0.6);
+.about-page .desk-chambers-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, var(--desk-accent), transparent);
+  opacity: 0.45;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
 }
 
-.desk-card-header-row {
+.about-page .desk-chambers-card.desk-theme-gold {
+  --desk-accent: #d97706;
+  --desk-ink: #92400e;
+  --desk-icon-bg: rgba(217, 119, 6, 0.1);
+  --desk-icon-border: rgba(217, 119, 6, 0.26);
+  --desk-border-hover: rgba(217, 119, 6, 0.46);
+  --desk-glow: rgba(245, 158, 11, 0.06);
+}
+
+.about-page .desk-chambers-card.desk-theme-emerald {
+  --desk-accent: #059669;
+  --desk-ink: #047857;
+  --desk-icon-bg: rgba(5, 150, 105, 0.09);
+  --desk-icon-border: rgba(5, 150, 105, 0.24);
+  --desk-border-hover: rgba(5, 150, 105, 0.42);
+  --desk-glow: rgba(16, 185, 129, 0.055);
+}
+
+.about-page .desk-chambers-card.desk-theme-blue {
+  --desk-accent: #0284c7;
+  --desk-ink: #0369a1;
+  --desk-icon-bg: rgba(2, 132, 199, 0.09);
+  --desk-icon-border: rgba(2, 132, 199, 0.24);
+  --desk-border-hover: rgba(2, 132, 199, 0.42);
+  --desk-glow: rgba(14, 165, 233, 0.055);
+}
+
+.about-page .desk-chambers-card.desk-theme-purple {
+  --desk-accent: #7c3aed;
+  --desk-ink: #6d28d9;
+  --desk-icon-bg: rgba(124, 58, 237, 0.09);
+  --desk-icon-border: rgba(124, 58, 237, 0.24);
+  --desk-border-hover: rgba(124, 58, 237, 0.42);
+  --desk-glow: rgba(139, 92, 246, 0.055);
+}
+
+.about-page .desk-chambers-card:hover {
+  transform: none;
+  border-color: var(--desk-border-hover);
+  box-shadow:
+    0 18px 40px -14px rgba(15, 23, 42, 0.13),
+    0 0 0 1px var(--desk-border-hover);
+}
+
+.about-page .desk-chambers-card:hover::before {
+  opacity: 1;
+}
+
+.about-page .desk-card-header-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
-.desk-card-header-left {
+.about-page .desk-card-identity {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 13px;
+  min-width: 0;
 }
 
-.desk-code-badge {
-  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
-  font-size: 11px;
-  font-weight: 800;
-  color: #b45309;
-  background: rgba(212, 175, 55, 0.15);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  padding: 3px 10px;
-  border-radius: 6px;
-  letter-spacing: 0.06em;
-}
-
-.desk-counsel-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  color: #92400e;
-  font-size: 11px;
-  font-weight: 750;
-  padding: 3px 10px;
-  border-radius: 6px;
-  letter-spacing: 0.02em;
-}
-
-.desk-counsel-badge i {
-  font-size: 10px;
-  color: #b45309;
-}
-
-[data-theme='dark'] .desk-counsel-badge {
-  background: rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.35);
-  color: #fbbf24;
-}
-
-[data-theme='dark'] .desk-counsel-badge i {
-  color: #f59e0b;
-}
-
-.desk-icon-emblem {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+.about-page .desk-icon-emblem {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 16px;
   flex-shrink: 0;
-  transition: transform 0.25s ease;
+  background: var(--desk-icon-bg);
+  border: 1px solid var(--desk-icon-border);
+  color: var(--desk-ink);
+  transition: transform 0.22s ease;
 }
 
-.desk-chambers-card:hover .desk-icon-emblem {
-  transform: scale(1.08);
+.about-page .desk-chambers-card:hover .desk-icon-emblem {
+  transform: scale(1.05);
 }
 
-.desk-icon-emblem.accent-gold {
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.38);
-  color: #b45309;
-}
-
-.desk-icon-emblem.accent-emerald {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #059669;
-}
-
-.desk-icon-emblem.accent-blue {
-  background: rgba(2, 132, 199, 0.12);
-  border: 1px solid rgba(2, 132, 199, 0.35);
-  color: #0284c7;
-}
-
-.desk-icon-emblem.accent-purple {
-  background: rgba(124, 58, 237, 0.12);
-  border: 1px solid rgba(124, 58, 237, 0.35);
-  color: #7c3aed;
-}
-
-.desk-statute-jurisdiction {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #b45309;
-  letter-spacing: 0.05em;
-  margin-bottom: 6px;
-  text-transform: uppercase;
-}
-
-.desk-card-title {
-  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
-  font-size: 21px;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.018em;
-  line-height: 1.28;
-  margin: 0 0 8px 0;
-}
-
-.desk-card-scope {
+.about-page .desk-meta-stack {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.about-page .desk-code-tag {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--desk-ink);
+  letter-spacing: 0.09em;
+  line-height: 1.15;
+}
+
+.about-page .desk-statute-jurisdiction {
+  font-size: 11px;
   font-weight: 600;
   color: #64748b;
-  margin-bottom: 14px;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  margin: 0;
 }
 
-.desk-card-scope i {
-  color: #b45309;
-  font-size: 11px;
-}
-
-.desk-card-desc {
-  font-size: 13.5px;
-  line-height: 1.62;
-  color: #475569;
-  margin: 0 0 18px 0;
-}
-
-.desk-card-capabilities {
-  margin-bottom: 22px;
-}
-
-.capabilities-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 750;
-  color: #0f172a;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 8px;
-}
-
-.capabilities-chips-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.capability-tag {
+.about-page .desk-counsel-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--desk-chip-bg);
+  border: 1px solid var(--desk-chip-border);
+  color: #334155;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4.5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.about-page .desk-counsel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--desk-accent);
+  flex-shrink: 0;
+}
+
+.about-page h3.desk-card-title {
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: #071324;
+  letter-spacing: -0.02em;
+  line-height: 1.26;
+  margin: 0 0 10px 0;
+}
+
+.about-page p.desk-card-desc {
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: #475569;
+  margin: 0 0 20px 0;
+}
+
+.about-page .desk-card-capabilities {
+  margin-top: auto;
+  margin-bottom: 20px;
+}
+
+.about-page .capabilities-label {
+  display: block;
+  font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+  font-size: 10.5px;
+  font-weight: 750;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 9px;
+}
+
+.about-page .capabilities-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.about-page .capability-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--desk-chip-bg);
+  border: 1px solid var(--desk-chip-border);
   border-radius: 8px;
-  padding: 5px 11px;
-  font-size: 12px;
+  padding: 5px 10px;
+  font-size: 11.75px;
   font-weight: 600;
   color: #1e293b;
-  transition: all 0.2s ease;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.capability-tag i {
-  color: #10b981;
-  font-size: 11px;
+.about-page .capability-tag i {
+  color: var(--desk-ink);
+  font-size: 10.5px;
 }
 
-.desk-chambers-card:hover .capability-tag {
-  border-color: rgba(212, 175, 55, 0.4);
+.about-page .desk-chambers-card:hover .capability-tag {
+  border-color: var(--desk-icon-border);
   background: #ffffff;
 }
 
-.desk-card-footer {
-  margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid #f1f5f9;
+.about-page .desk-card-footer {
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--desk-divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1612,47 +1825,180 @@
   flex-wrap: wrap;
 }
 
-.desk-governance-note {
+.about-page .desk-governance-note {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: #059669;
+  color: #334155;
 }
 
-.btn-desk-consult {
+.about-page .desk-governance-note i {
+  color: #059669;
+  font-size: 12.5px;
+}
+
+.about-page .btn-desk-consult {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #081426;
-  color: #ffffff !important;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 8px;
-  padding: 8px 16px;
+  background: #f8fafc;
+  color: #071324 !important;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 10px;
+  padding: 9px 16px;
   font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.22s ease;
-  box-shadow: 0 2px 8px rgba(8, 20, 38, 0.15);
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.btn-desk-consult i {
-  color: #f59e0b;
+.about-page .btn-desk-consult i {
+  color: var(--desk-ink);
   font-size: 11px;
-  transition: transform 0.22s ease;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.btn-desk-consult:hover {
-  background: #0f2442;
-  border-color: #f59e0b;
-  box-shadow: 0 4px 16px rgba(8, 20, 38, 0.28);
-  transform: translateY(-1px);
+.about-page .desk-chambers-card:hover .btn-desk-consult,
+.about-page .btn-desk-consult:hover,
+.about-page .btn-desk-consult:focus-visible {
+  background: #071324;
+  color: #ffffff !important;
+  border-color: #071324;
+  box-shadow: 0 8px 18px -6px rgba(7, 19, 36, 0.28);
 }
 
-.btn-desk-consult:hover i {
+.about-page .desk-chambers-card:hover .btn-desk-consult i,
+.about-page .btn-desk-consult:hover i,
+.about-page .btn-desk-consult:focus-visible i {
+  color: #fbbf24;
+}
+
+.about-page .btn-desk-consult:hover i {
   transform: translateX(3px);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card {
+  --desk-chip-bg: rgba(255, 255, 255, 0.045);
+  --desk-chip-border: rgba(255, 255, 255, 0.095);
+  --desk-divider: rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(circle at 12% 0%, var(--desk-glow), transparent 55%),
+    linear-gradient(155deg, rgba(16, 30, 54, 0.94) 0%, rgba(8, 17, 34, 0.98) 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 14px 34px -10px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card.desk-theme-gold {
+  --desk-accent: #f5c842;
+  --desk-ink: #fbbf24;
+  --desk-icon-bg: rgba(245, 158, 11, 0.14);
+  --desk-icon-border: rgba(251, 191, 36, 0.32);
+  --desk-border-hover: rgba(251, 191, 36, 0.45);
+  --desk-glow: rgba(245, 158, 11, 0.1);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card.desk-theme-emerald {
+  --desk-accent: #10b981;
+  --desk-ink: #34d399;
+  --desk-icon-bg: rgba(16, 185, 129, 0.14);
+  --desk-icon-border: rgba(52, 211, 153, 0.32);
+  --desk-border-hover: rgba(52, 211, 153, 0.45);
+  --desk-glow: rgba(16, 185, 129, 0.1);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card.desk-theme-blue {
+  --desk-accent: #38bdf8;
+  --desk-ink: #60a5fa;
+  --desk-icon-bg: rgba(56, 189, 248, 0.14);
+  --desk-icon-border: rgba(96, 165, 250, 0.32);
+  --desk-border-hover: rgba(96, 165, 250, 0.45);
+  --desk-glow: rgba(56, 189, 248, 0.1);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card.desk-theme-purple {
+  --desk-accent: #a78bfa;
+  --desk-ink: #c084fc;
+  --desk-icon-bg: rgba(167, 139, 250, 0.14);
+  --desk-icon-border: rgba(192, 132, 252, 0.32);
+  --desk-border-hover: rgba(192, 132, 252, 0.45);
+  --desk-glow: rgba(168, 85, 247, 0.1);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card:hover {
+  border-color: var(--desk-border-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 20px 44px -12px rgba(0, 0, 0, 0.72),
+    0 0 0 1px var(--desk-border-hover);
+}
+
+[data-theme='dark'] .about-page .desk-statute-jurisdiction {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .about-page .desk-counsel-badge {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .about-page h3.desk-card-title {
+  color: #ffffff !important;
+}
+
+[data-theme='dark'] .about-page p.desk-card-desc {
+  color: #94a3b8 !important;
+}
+
+[data-theme='dark'] .about-page .capabilities-label {
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .about-page .capability-tag {
+  color: #e2e8f0;
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card:hover .capability-tag {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--desk-icon-border);
+}
+
+[data-theme='dark'] .about-page .desk-governance-note {
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .about-page .desk-governance-note i {
+  color: #34d399;
+}
+
+[data-theme='dark'] .about-page .btn-desk-consult {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .about-page .btn-desk-consult i {
+  color: var(--desk-ink);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card:hover .btn-desk-consult,
+[data-theme='dark'] .about-page .btn-desk-consult:hover,
+[data-theme='dark'] .about-page .btn-desk-consult:focus-visible {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff !important;
+  border-color: var(--desk-border-hover);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme='dark'] .about-page .desk-chambers-card:hover .btn-desk-consult i,
+[data-theme='dark'] .about-page .btn-desk-consult:hover i,
+[data-theme='dark'] .about-page .btn-desk-consult:focus-visible i {
+  color: var(--desk-accent);
 }
 
 /* ============================================================
@@ -2783,11 +3129,9 @@
 }
 
 /* Dark Theme Specific Card Inversion */
-[data-theme='dark'] .covenant-pedestal-card,
 [data-theme='dark'] .manifesto-narrative-card,
 [data-theme='dark'] .fiduciary-stack-card,
 [data-theme='dark'] .comparison-table-wrapper,
-[data-theme='dark'] .desk-chambers-card,
 [data-theme='dark'] .precedent-card,
 [data-theme='dark'] .milestone-card,
 [data-theme='dark'] .master-seal-card,
@@ -2799,43 +3143,28 @@
 }
 
 [data-theme='dark'] .section-main-heading,
-[data-theme='dark'] .covenant-big-number,
 [data-theme='dark'] .manifesto-lead-quote,
 [data-theme='dark'] .stack-title,
 [data-theme='dark'] .cell-criterion strong,
-[data-theme='dark'] .desk-card-title,
 [data-theme='dark'] .milestone-title,
 [data-theme='dark'] .seal-card-title,
 [data-theme='dark'] .accred-title,
 [data-theme='dark'] .chambers-main-heading,
 [data-theme='dark'] .spec-value,
-[data-theme='dark'] .criterion-title,
-[data-theme='dark'] .capabilities-label {
+[data-theme='dark'] .criterion-title {
   color: #ffffff;
 }
 
 [data-theme='dark'] .section-main-subtext,
-[data-theme='dark'] .covenant-card-label,
-[data-theme='dark'] .covenant-card-desc,
-[data-theme='dark'] .covenant-statute-tag,
 [data-theme='dark'] .manifesto-prose,
 [data-theme='dark'] .stack-desc,
 [data-theme='dark'] .cell-traditional,
 [data-theme='dark'] .cell-big4,
-[data-theme='dark'] .desk-card-desc,
 [data-theme='dark'] .milestone-desc,
 [data-theme='dark'] .seal-card-desc,
 [data-theme='dark'] .accred-desc,
 [data-theme='dark'] .chambers-lead-text {
   color: #94a3b8;
-}
-
-[data-theme='dark'] .desk-card-scope {
-  color: #cbd5e1;
-}
-
-[data-theme='dark'] .desk-card-footer {
-  border-top-color: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme='dark'] .comparison-table-wrapper {
@@ -2957,22 +3286,11 @@
   border: 1px solid rgba(212, 175, 55, 0.4);
 }
 
-[data-theme='dark'] .capability-tag,
 [data-theme='dark'] .seal-highlight-pill,
 [data-theme='dark'] .accred-card {
   background: #0b1c34;
   border-color: rgba(255, 255, 255, 0.08);
   color: #e2e8f0;
-}
-
-[data-theme='dark'] .desk-chambers-card:hover .capability-tag {
-  background: #0f2442;
-  border-color: rgba(212, 175, 55, 0.4);
-}
-
-[data-theme='dark'] .btn-desk-consult {
-  background: #0d223a;
-  border-color: rgba(212, 175, 55, 0.5);
 }
 
 [data-theme='dark'] .btn-visit {
@@ -3088,7 +3406,7 @@
     padding-left: 20px;
     padding-right: 20px;
   }
-  .covenants-pedestal-grid {
+  .about-page .covenants-pedestal-grid {
     gap: 16px;
   }
 }
@@ -3099,16 +3417,16 @@
     grid-template-columns: 1fr;
     gap: 28px;
   }
-  .practice-desks-chambers-grid {
-    grid-template-columns: 1fr;
-    gap: 22px;
+  .about-page .practice-desks-chambers-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
   .precedents-grid {
     grid-template-columns: 1fr;
     gap: 22px;
   }
-  .covenants-pedestal-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .about-page .covenants-pedestal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
   .unified-timeline-track {
@@ -3187,12 +3505,12 @@
     font-size: 11.5px;
     box-sizing: border-box;
   }
-  .about-covenants-section {
-    margin-top: 18px;
+  .about-page .about-covenants-section {
+    margin-top: 22px;
     margin-bottom: 48px;
   }
-  .covenants-pedestal-grid {
-    grid-template-columns: 1fr;
+  .about-page .covenants-pedestal-grid {
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
   .manifesto-sign-off {
@@ -3203,15 +3521,19 @@
   .chambers-heraldic-seal {
     align-self: flex-start;
   }
-  .desk-chambers-card {
-    padding: 22px 18px;
+  .about-page .desk-chambers-card {
+    padding: 22px 18px 18px 18px;
   }
-  .desk-card-footer {
+  .about-page .desk-card-header-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .about-page .desk-card-footer {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-  .btn-desk-consult {
+  .about-page .btn-desk-consult {
     width: 100%;
     justify-content: center;
   }
@@ -3294,7 +3616,7 @@
   }
   .manifesto-narrative-card,
   .fiduciary-stack-card,
-  .desk-chambers-card,
+  .about-page .desk-chambers-card,
   .precedent-card,
   .milestone-card,
   .master-seal-card,
@@ -3402,8 +3724,8 @@
     gap: 12px;
     margin-bottom: 20px;
   }
-  .covenant-big-number {
-    font-size: 32px;
+  .about-page .covenant-big-number {
+    font-size: 30px;
   }
   .compare-versus-card {
     padding: 16px 14px;
@@ -3431,7 +3753,7 @@
   }
   .manifesto-narrative-card,
   .fiduciary-stack-card,
-  .desk-chambers-card,
+  .about-page .desk-chambers-card,
   .precedent-card,
   .milestone-card,
   .master-seal-card,
@@ -3524,10 +3846,10 @@
   .founder-signature-title {
     font-size: 11.5px;
   }
-  .covenant-big-number {
+  .about-page .covenant-big-number {
     font-size: 28px;
   }
-  .covenant-pedestal-card {
-    padding: 18px 16px;
+  .about-page .covenant-pedestal-card {
+    padding: 18px 16px 16px 16px;
   }
 }

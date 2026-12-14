@@ -1,19 +1,81 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getBlogs, subscribeNewsletter } from '../api';
 import useFetch from '../hooks/useFetch';
 import useSEO from '../hooks/useSEO';
 import './Blog.css';
 
+const CATEGORIES = ['All', 'GST', 'Income Tax', 'Business Startups', 'Compliance', 'Saved'];
+
+const CATEGORY_META = {
+  All: { label: 'All Briefs', icon: 'fa-solid fa-layer-group' },
+  GST: { label: 'GST Law', icon: 'fa-solid fa-receipt' },
+  'Income Tax': { label: 'Income Tax', icon: 'fa-solid fa-file-invoice-dollar' },
+  'Business Startups': { label: 'Corporate', icon: 'fa-solid fa-building' },
+  Compliance: { label: 'Compliance', icon: 'fa-solid fa-shield-halved' },
+  Saved: { label: 'Saved', icon: 'fa-solid fa-bookmark' },
+};
+
+const TRENDING_TOPICS = [
+  'GST Registration',
+  'ITR Filing',
+  'LLP vs Pvt Ltd',
+  'Bookkeeping',
+  'Tax Saving',
+  'Compliance',
+];
+
+const SORT_OPTIONS = [
+  {
+    id: 'latest',
+    label: 'Newest First',
+    desc: 'Latest regulatory circulars & notifications',
+    icon: 'fa-solid fa-calendar-plus',
+  },
+  {
+    id: 'quickest',
+    label: 'Quickest Read',
+    desc: 'Concise executive briefings under 6 mins',
+    icon: 'fa-solid fa-bolt',
+  },
+  {
+    id: 'oldest',
+    label: 'Oldest First',
+    desc: 'Chronological statutory archive',
+    icon: 'fa-solid fa-clock-rotate-left',
+  },
+];
+
+const sanitizeComplianceText = (text) => {
+  if (!text) return '';
+  return text
+    .replace(/\bCA\s+Rajesh\s+Sharma\b/gi, 'Rajesh Sharma, Senior Partner')
+    .replace(/\bCA\s+Guide\b/gi, 'Expert Guide')
+    .replace(/\bCA\s+([A-Z])/g, '$1')
+    .replace(/\bCA\b\.?\s*/g, 'Tax Counsel ');
+};
+
+const formatDate = (dateString) => {
+  if (!dateString) return 'Recent Circular';
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'Recent Circular';
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
 const Blog = () => {
   useSEO({
     title: 'Knowledge Hub & Tax Articles | Shree Chamunda Associates',
-    description: 'Expert insights, Union Budget breakdowns, GST guides, and Income Tax updates from experienced Senior Tax Consultants.',
+    description:
+      'Expert insights, Union Budget breakdowns, GST guides, and Income Tax updates from experienced Senior Tax Consultants.',
   });
 
   const navigate = useNavigate();
   const { data: response, loading, error } = useFetch(getBlogs);
-  const blogs = response?.data || [];
+  const blogs = useMemo(() => response?.data || [], [response]);
 
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
@@ -21,26 +83,19 @@ const Blog = () => {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortRef = useRef(null);
 
-  const sortOptions = [
-    {
-      id: 'latest',
-      label: 'Newest First',
-      desc: 'Latest regulatory circulars & notifications',
-      icon: 'fa-calendar-plus',
-    },
-    {
-      id: 'quickest',
-      label: 'Quickest Read (< 6m)',
-      desc: 'Concise executive briefings for busy founders',
-      icon: 'fa-bolt',
-    },
-    {
-      id: 'oldest',
-      label: 'Oldest First',
-      desc: 'Chronological statutory archive',
-      icon: 'fa-clock-rotate-left',
-    },
-  ];
+  const [openingBlogId, setOpeningBlogId] = useState(null);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
+  const [newsletterError, setNewsletterError] = useState('');
+
+  const [bookmarks, setBookmarks] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('saved_blogs') || '[]');
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -61,62 +116,85 @@ const Blog = () => {
     };
   }, []);
 
-  const [openingBlogId, setOpeningBlogId] = useState(null);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
-  const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
-  const [newsletterError, setNewsletterError] = useState('');
-
-  const [bookmarks, setBookmarks] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('saved_blogs') || '[]');
-    } catch {
-      return [];
+  const categoryCounts = useMemo(() => {
+    const counts = {
+      All: blogs.length,
+      GST: 0,
+      'Income Tax': 0,
+      'Business Startups': 0,
+      Compliance: 0,
+      Saved: 0,
+    };
+    for (const blog of blogs) {
+      if (blog.category && Object.prototype.hasOwnProperty.call(counts, blog.category)) {
+        counts[blog.category] += 1;
+      }
+      if (bookmarks.includes(blog._id)) {
+        counts.Saved += 1;
+      }
     }
-  });
+    return counts;
+  }, [blogs, bookmarks]);
 
-  const categories = ['All', 'GST', 'Income Tax', 'Business Startups', 'Compliance', 'Saved'];
+  const sortedBlogs = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const filtered = blogs.filter((blog) => {
+      if (activeCategory === 'Saved') {
+        if (!bookmarks.includes(blog._id)) return false;
+      } else if (activeCategory !== 'All' && blog.category !== activeCategory) {
+        return false;
+      }
 
-  const categoryMeta = {
-    'All': { icon: 'fa-layer-group', color: 'cat-all' },
-    'GST': { icon: 'fa-receipt', color: 'cat-gst' },
-    'Income Tax': { icon: 'fa-file-invoice-dollar', color: 'cat-tax' },
-    'Business Startups': { icon: 'fa-building', color: 'cat-startup' },
-    'Compliance': { icon: 'fa-shield-halved', color: 'cat-compliance' },
-    'Saved': { icon: 'fa-bookmark', color: 'cat-saved' },
-  };
+      if (!query) return true;
+      const inTitle = (blog.title || '').toLowerCase().includes(query);
+      const inSummary = (blog.summary || '').toLowerCase().includes(query);
+      const inCategory = (blog.category || '').toLowerCase().includes(query);
+      const inTags = Array.isArray(blog.tags) && blog.tags.some((tag) => tag.toLowerCase().includes(query));
+      return inTitle || inSummary || inCategory || inTags;
+    });
 
-  const trendingTags = [
-    'GST Registration',
-    'ITR Filing',
-    'LLP vs Pvt Ltd',
-    'Bookkeeping',
-    'Tax Saving',
-    'Compliance'
-  ];
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'oldest') {
+        return new Date(a.createdAt || a.publishedAt || 0) - new Date(b.createdAt || b.publishedAt || 0);
+      }
+      if (sortBy === 'quickest') {
+        const getMinutes = (rt) => parseInt(rt, 10) || 5;
+        return getMinutes(a.readTime) - getMinutes(b.readTime);
+      }
+      return new Date(b.createdAt || b.publishedAt || 0) - new Date(a.createdAt || a.publishedAt || 0);
+    });
+  }, [blogs, activeCategory, search, sortBy, bookmarks]);
 
-  const handleCardClick = (e, blogId) => {
-    if (e.target.closest('.bookmark-btn') || e.target.closest('.card-quick-bookmark') || e.target.closest('.card-tag-pill') || e.target.closest('.spotlight-tag-chip')) {
+  const showSpotlight = Boolean(sortedBlogs.length > 0 && !search.trim() && activeCategory !== 'Saved');
+  const featuredPost = showSpotlight ? sortedBlogs[0] : null;
+  const gridPosts = featuredPost ? sortedBlogs.slice(1) : sortedBlogs;
+
+  const handleOpenArticle = (e, blogId) => {
+    if (
+      e.target.closest('.blog-bookmark-btn') ||
+      e.target.closest('.blog-tag-chip')
+    ) {
       return;
     }
     e.preventDefault();
     setOpeningBlogId(blogId);
     setTimeout(() => {
       navigate(`/blog/${blogId}`);
-    }, 220);
+    }, 200);
   };
 
   const toggleBookmark = (e, blogId) => {
     e.preventDefault();
     e.stopPropagation();
-    let updated;
-    if (bookmarks.includes(blogId)) {
-      updated = bookmarks.filter((id) => id !== blogId);
-    } else {
-      updated = [...bookmarks, blogId];
-    }
+    const updated = bookmarks.includes(blogId)
+      ? bookmarks.filter((id) => id !== blogId)
+      : [...bookmarks, blogId];
     setBookmarks(updated);
-    localStorage.setItem('saved_blogs', JSON.stringify(updated));
+    try {
+      localStorage.setItem('saved_blogs', JSON.stringify(updated));
+    } catch {
+      // Storage restricted
+    }
   };
 
   const handleNewsletterSubmit = async (e) => {
@@ -129,610 +207,615 @@ const Blog = () => {
       await subscribeNewsletter(cleanEmail);
       setNewsletterSubmitted(true);
     } catch (err) {
-      setNewsletterError(err.response?.data?.message || 'Subscription failed. Please verify your email and try again.');
+      setNewsletterError(
+        err.response?.data?.message || 'Subscription failed. Please verify your email and try again.'
+      );
     } finally {
       setNewsletterSubmitting(false);
     }
   };
 
-  const filteredBlogs = blogs.filter((blog) => {
-    if (activeCategory === 'Saved') {
-      return bookmarks.includes(blog._id);
-    }
-    const matchesCategory = activeCategory === 'All' || blog.category === activeCategory;
-    const matchesSearch =
-      blog.title.toLowerCase().includes(search.toLowerCase()) ||
-      blog.summary.toLowerCase().includes(search.toLowerCase()) ||
-      (blog.tags && blog.tags.some((tag) => tag.toLowerCase().includes(search.toLowerCase())));
-    return matchesCategory && matchesSearch;
-  });
-
-  // Sort logic
-  const sortedBlogs = [...filteredBlogs].sort((a, b) => {
-    if (sortBy === 'oldest') {
-      return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-    }
-    if (sortBy === 'quickest') {
-      const getMinutes = (rt) => parseInt(rt) || 5;
-      return getMinutes(a.readTime) - getMinutes(b.readTime);
-    }
-    // 'latest' default
-    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-  });
-
-  const featuredPost = sortedBlogs.length > 0 ? sortedBlogs[0] : null;
-  const regularPosts = featuredPost ? sortedBlogs.slice(1) : [];
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'Recent Circular';
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return 'Recent Circular';
-    return date.toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
-
-  const sanitizeComplianceText = (text) => {
-    if (!text) return '';
-    return text
-      .replace(/\bCA\s+Rajesh\s+Sharma\b/gi, 'Rajesh Sharma, Senior Partner')
-      .replace(/\bCA\s+Guide\b/gi, 'Expert Guide')
-      .replace(/\bCA\s+([A-Z])/g, '$1')
-      .replace(/\bCA\b\.?\s*/g, 'Tax Counsel ');
-  };
+  const hasFilters = Boolean(search.trim() || activeCategory !== 'All');
 
   return (
     <div className="blog-page fade-in">
-      {/* Executive Institutional Hero Banner */}
-      <div className="blog-hero">
-        <div className="blog-hero-ambient-mesh" aria-hidden="true"></div>
-        <div className="container">
-          <div className="blog-hero-badge">
-            <i className="fas fa-shield-halved text-gold"></i>
-            <span>Knowledge Repository &bull; Statutory Intelligence</span>
+      {/* ============================================================
+          1. SWISS-FINTECH INSTITUTIONAL HERO SECTION
+          ============================================================ */}
+      <section className="blog-hero" aria-labelledby="blog-hero-title">
+        <div className="blog-hero-top-hairline" aria-hidden="true" />
+        <div className="blog-hero-ambient-grid" aria-hidden="true" />
+        <div className="blog-hero-ambient-orb" aria-hidden="true" />
+
+        <div className="container blog-hero-container">
+          <span className="header-watermark" aria-hidden="true">DISPATCHES</span>
+          <div className="luxury-header-halo" aria-hidden="true" />
+
+          <div className="blog-eyebrow-badge">
+            <span className="badge-index-chip">01</span>
+            <i className="fa-solid fa-book-open-reader" aria-hidden="true" />
+            <span>KNOWLEDGE REPOSITORY &bull; STATUTORY INTELLIGENCE</span>
           </div>
-          <h1 className="blog-hero-title">
-            Tax &amp; Statutory Compliance <span className="blog-title-accent">Knowledge Hub</span>
+
+          <h1 id="blog-hero-title" className="blog-hero-title">
+            Tax &amp; Statutory Compliance{' '}
+            <span className="title-burnished-gold">Knowledge Hub.</span>
           </h1>
+
           <p className="blog-hero-subtitle">
-            Executive intelligence, statutory circular interpretations, Union Budget breakdowns, and procedural GST guides authored by senior tax practitioners.
+            Executive intelligence, CBDT &amp; GST circular interpretations, Union Budget breakdowns, and procedural filings authored by senior tax practitioners.
           </p>
 
-          {/* Authority Telemetry Strip */}
-          <div className="blog-hero-metrics-strip">
-            <div className="hero-metric-item">
-              <i className="fas fa-certificate text-gold"></i>
+          <div className="header-assurance-strip" role="list" aria-label="Editorial Verification Standards">
+            <span className="assurance-pill" role="listitem">
+              <i className="fa-solid fa-certificate" aria-hidden="true" />
               <span>Senior Partner Authored</span>
-            </div>
-            <div className="hero-metric-dot">&bull;</div>
-            <div className="hero-metric-item">
-              <i className="fas fa-shield-check text-emerald"></i>
-              <span>FY 2026-27 Assessment Ready</span>
-            </div>
-            <div className="hero-metric-dot">&bull;</div>
-            <div className="hero-metric-item">
-              <i className="fas fa-landmark text-blue"></i>
-              <span>CBDT &amp; CBIC Circulars Triage</span>
-            </div>
-            <div className="hero-metric-dot">&bull;</div>
-            <div className="hero-metric-item">
-              <i className="fas fa-scale-balanced text-purple"></i>
-              <span>Statutory Precision Standards</span>
-            </div>
-          </div>
-
-          {/* Trending Statutory Topics Bar */}
-          <div className="blog-trending-tags-bar">
-            <span className="trending-label">
-              <i className="fas fa-bolt text-gold"></i> TRENDING TOPICS:
             </span>
-            <div className="trending-tags-pills">
-              {trendingTags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  className={`trending-tag-chip ${search.toLowerCase() === tag.toLowerCase() ? 'active' : ''}`}
-                  onClick={() => {
-                    if (search.toLowerCase() === tag.toLowerCase()) setSearch('');
-                    else setSearch(tag);
-                  }}
-                >
-                  #{tag.replace(/\s+/g, '')}
-                </button>
-              ))}
-            </div>
+            <span className="assurance-pill" role="listitem">
+              <i className="fa-solid fa-circle-check" aria-hidden="true" />
+              <span>FY 2026-27 Assessment Ready</span>
+            </span>
+            <span className="assurance-pill" role="listitem">
+              <i className="fa-solid fa-landmark" aria-hidden="true" />
+              <span>CBDT &amp; CBIC Circular Triage</span>
+            </span>
+            <span className="assurance-pill" role="listitem">
+              <i className="fa-solid fa-scale-balanced" aria-hidden="true" />
+              <span>Statutory Precision Standards</span>
+            </span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Main Content Area */}
-      <div className="container blog-container-wrapper">
-        {/* Executive Editorial Navigation & Search Deck */}
-        <div className="editorial-control-deck">
-          {/* Tier 1: Practice Area Categories & Global Archive Counter */}
-          <div className="deck-nav-bar">
-            <div className="deck-categories-tabs" role="tablist" aria-label="Practice Areas">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeCategory === cat}
-                  className={`deck-category-btn ${activeCategory === cat ? 'active' : ''}`}
-                  onClick={() => setActiveCategory(cat)}
-                >
-                  <i className={`fas ${categoryMeta[cat]?.icon || 'fa-folder'}`}></i>
-                  <span>{cat === 'Business Startups' ? 'Corporate & Startups' : cat === 'All' ? 'All Dispatches' : cat}</span>
-                  {cat === 'Saved' && bookmarks.length > 0 && (
-                    <span className="tab-counter-badge">{bookmarks.length}</span>
-                  )}
-                </button>
-              ))}
+      {/* ============================================================
+          2. EDITORIAL COMMAND TOOLBAR & TOPIC RAIL
+          ============================================================ */}
+      <div className="container blog-main-container">
+        <section className="blog-command-section" aria-label="Article Filtering and Search">
+          <div className="blog-command-deck">
+            {/* Row 1: Single-line Domain Tabs + Aligned Telemetry */}
+            <div className="blog-nav-rail">
+              <div className="blog-category-tabs" role="tablist" aria-label="Practice Domains">
+                {CATEGORIES.map((cat) => {
+                  const meta = CATEGORY_META[cat] || { label: cat, icon: 'fa-solid fa-folder' };
+                  const isActive = activeCategory === cat;
+                  const count = categoryCounts[cat] ?? 0;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`blog-category-btn ${isActive ? 'active' : ''}`}
+                      onClick={() => setActiveCategory(cat)}
+                    >
+                      <i className={meta.icon} aria-hidden="true" />
+                      <span>{meta.label}</span>
+                      <span className="blog-tab-count">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="blog-telemetry-inline">
+                <span className="telemetry-dot" aria-hidden="true" />
+                <span className="telemetry-count">
+                  <strong>{sortedBlogs.length}</strong> {sortedBlogs.length === 1 ? 'Brief' : 'Briefs'}
+                </span>
+                <span className="telemetry-sep" aria-hidden="true">&middot;</span>
+                <span className="telemetry-fy">FY 2026&ndash;27 Aligned</span>
+              </div>
             </div>
 
-            <div className="deck-header-meta">
-              <span className="deck-meta-pill">
-                <i className="fas fa-newspaper text-gold"></i>
-                <span><strong>{sortedBlogs.length}</strong> {sortedBlogs.length === 1 ? 'Dispatch' : 'Dispatches'}</span>
-              </span>
-              <span className="deck-meta-sep">&bull;</span>
-              <span className="deck-meta-pill fy-pill">
-                <i className="fas fa-shield-halved text-green"></i>
-                <span>FY 2026-27 Aligned</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Tier 2: Expansive Intelligence Search & Sort Deck */}
-          <div className="deck-filter-bar">
-            <div className="deck-search-container">
-              <i className="fas fa-search search-lens-icon"></i>
-              <input
-                type="text"
-                placeholder="Search circulars, GST notifications, sections (e.g. 44ADA, 148A, GSTR-9)..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="deck-search-field"
-              />
-              {search && (
-                <button className="deck-search-clear" onClick={() => setSearch('')} title="Clear search">
-                  <i className="fas fa-times"></i>
-                </button>
-              )}
-            </div>
-
-            <div className="deck-controls-right">
-              {/* Institutional Custom Dropdown */}
-              <div className="custom-sort-dropdown" ref={sortRef}>
-                <button
-                  type="button"
-                  className={`custom-sort-trigger ${isSortOpen ? 'active' : ''}`}
-                  onClick={() => setIsSortOpen((prev) => !prev)}
-                  aria-haspopup="listbox"
-                  aria-expanded={isSortOpen}
-                  aria-label="Sort options"
-                >
-                  <span className="trigger-sort-icon">
-                    <i className="fas fa-arrow-down-short-wide"></i>
-                  </span>
-                  <span className="trigger-prefix">Sort:</span>
-                  <strong className="trigger-current-label">
-                    {sortOptions.find((opt) => opt.id === sortBy)?.label || 'Newest First'}
-                  </strong>
-                  <i className={`fas fa-chevron-down trigger-caret ${isSortOpen ? 'rotate' : ''}`}></i>
-                </button>
-
-                {isSortOpen && (
-                  <div className="custom-sort-menu anim-sort-pop" role="listbox">
-                    <div className="sort-menu-header">
-                      <span>ORDER BY DISPATCH DATE &amp; READ TIME</span>
-                    </div>
-                    <div className="sort-menu-items">
-                      {sortOptions.map((opt) => {
-                        const isSelected = sortBy === opt.id;
-                        return (
-                          <div
-                            key={opt.id}
-                            role="option"
-                            aria-selected={isSelected}
-                            className={`sort-menu-item ${isSelected ? 'selected' : ''}`}
-                            onClick={() => {
-                              setSortBy(opt.id);
-                              setIsSortOpen(false);
-                            }}
-                          >
-                            <div className="sort-item-icon">
-                              <i className={`fas ${opt.icon}`}></i>
-                            </div>
-                            <div className="sort-item-body">
-                              <div className="sort-item-title-row">
-                                <span className="sort-item-title">{opt.label}</span>
-                                {isSelected && (
-                                  <span className="sort-item-check">
-                                    <i className="fas fa-circle-check"></i>
-                                  </span>
-                                )}
-                              </div>
-                              <span className="sort-item-desc">{opt.desc}</span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+            {/* Row 2: Search Input + Sort Trigger */}
+            <div className="blog-search-rail">
+              <div className="blog-search-box">
+                <i className="fa-solid fa-magnifying-glass blog-search-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder="Search circulars, GST notifications, sections (e.g. 44ADA, 148A, GSTR-9)..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="blog-search-input"
+                  aria-label="Search tax circulars and articles"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    className="blog-search-clear"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search query"
+                    title="Clear search"
+                  >
+                    <i className="fa-solid fa-xmark" aria-hidden="true" />
+                  </button>
                 )}
               </div>
 
-              {(search || activeCategory !== 'All') && (
-                <button
-                  type="button"
-                  className="deck-reset-btn"
-                  onClick={() => { setSearch(''); setActiveCategory('All'); }}
-                  title="Reset all filters"
-                >
-                  <i className="fas fa-rotate-left"></i>
-                  <span>Reset</span>
-                </button>
-              )}
+              <div className="blog-deck-controls-right">
+                <div className="blog-sort-dropdown" ref={sortRef}>
+                  <button
+                    type="button"
+                    className={`blog-sort-trigger ${isSortOpen ? 'active' : ''}`}
+                    onClick={() => setIsSortOpen((prev) => !prev)}
+                    aria-haspopup="listbox"
+                    aria-expanded={isSortOpen}
+                    aria-label="Sort dispatches"
+                  >
+                    <span className="sort-trigger-icon">
+                      <i className="fa-solid fa-arrow-down-short-wide" aria-hidden="true" />
+                    </span>
+                    <span className="sort-trigger-prefix">Sort:</span>
+                    <strong className="sort-trigger-label">
+                      {SORT_OPTIONS.find((opt) => opt.id === sortBy)?.label || 'Newest First'}
+                    </strong>
+                    <i
+                      className={`fa-solid fa-chevron-down sort-trigger-caret ${isSortOpen ? 'rotate' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  {isSortOpen && (
+                    <div className="blog-sort-menu" role="listbox">
+                      <div className="sort-menu-header">
+                        <span>Order Briefings</span>
+                      </div>
+                      <div className="sort-menu-items">
+                        {SORT_OPTIONS.map((opt) => {
+                          const isSelected = sortBy === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              className={`sort-menu-item ${isSelected ? 'selected' : ''}`}
+                              onClick={() => {
+                                setSortBy(opt.id);
+                                setIsSortOpen(false);
+                              }}
+                            >
+                              <span className="sort-item-icon">
+                                <i className={opt.icon} aria-hidden="true" />
+                              </span>
+                              <span className="sort-item-body">
+                                <span className="sort-item-title-row">
+                                  <span className="sort-item-title">{opt.label}</span>
+                                  {isSelected && (
+                                    <span className="sort-item-check">
+                                      <i className="fa-solid fa-circle-check" aria-hidden="true" />
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="sort-item-desc">{opt.desc}</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {hasFilters && (
+                  <button
+                    type="button"
+                    className="blog-reset-btn"
+                    onClick={() => {
+                      setSearch('');
+                      setActiveCategory('All');
+                    }}
+                  >
+                    <i className="fa-solid fa-rotate-left" aria-hidden="true" />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Tier 3: Conditional Active Filter Status Ribbon (Only shown if filtered) */}
-          {(search || activeCategory !== 'All') && (
-            <div className="deck-active-ribbon">
-              <span className="active-ribbon-label">Active Filter:</span>
-              {activeCategory !== 'All' && (
-                <span className="active-tag-chip">
-                  <span>Category: <strong>{activeCategory}</strong></span>
-                  <button type="button" onClick={() => setActiveCategory('All')} aria-label="Clear category">&times;</button>
-                </span>
-              )}
-              {search && (
-                <span className="active-tag-chip">
-                  <span>Query: "<strong>{search}</strong>"</span>
-                  <button type="button" onClick={() => setSearch('')} aria-label="Clear search">&times;</button>
-                </span>
-              )}
-              <span className="active-ribbon-count">
-                ({sortedBlogs.length} {sortedBlogs.length === 1 ? 'match found' : 'matches found'})
-              </span>
+          {/* Whisper-Clean Quick Topics Strip */}
+          <div className="blog-topics-bar">
+            <span className="blog-topics-label">Popular topics:</span>
+            <div className="blog-topics-list">
+              {TRENDING_TOPICS.map((topic) => {
+                const isSelected = search.trim().toLowerCase() === topic.toLowerCase();
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    className={`blog-topic-link ${isSelected ? 'active' : ''}`}
+                    onClick={() => setSearch(isSelected ? '' : topic)}
+                  >
+                    {topic}
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </div>
+            {hasFilters && (
+              <span className="blog-active-match-note">
+                Showing <strong>{sortedBlogs.length}</strong> {sortedBlogs.length === 1 ? 'result' : 'results'}
+              </span>
+            )}
+          </div>
+        </section>
 
+        {/* Loading, Error, Empty, or Catalog */}
         {loading ? (
-          <div className="blog-loading-grid">
-            <div className="skeleton skeleton-card" style={{ height: '360px', marginBottom: '30px' }}></div>
-            <div className="editorial-cards-grid">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="skeleton skeleton-card" style={{ height: '320px' }}></div>
+          <div className="blog-loading-grid" aria-busy="true" aria-label="Loading statutory dispatches">
+            <div className="blog-skeleton blog-skeleton-hero" />
+            <div className="blog-cards-grid">
+              {[1, 2, 3].map((item) => (
+                <div key={item} className="blog-skeleton blog-skeleton-card" />
               ))}
             </div>
           </div>
         ) : error ? (
-          <div className="error-message">
-            <p>Failed to load articles. Please try again later.</p>
+          <div className="blog-error-state" role="alert">
+            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" />
+            <h3>Unable to Retrieve Dispatches</h3>
+            <p>Our knowledge server encountered a temporary connection error. Please refresh shortly.</p>
           </div>
         ) : sortedBlogs.length === 0 ? (
-          <div className="no-blogs text-center py-5">
-            <div className="no-blogs-icon-wrapper">
-              <i className="fas fa-search"></i>
+          <div className="blog-empty-state">
+            <div className="blog-empty-icon">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
             </div>
-            <h3>No Circulars Found</h3>
-            <p>We couldn't find any tax circulars matching your search criteria.</p>
-            <div className="suggested-search-chips">
-              <span>Try searching:</span>
-              <button type="button" onClick={() => setSearch('GST')}>GST</button>
-              <button type="button" onClick={() => setSearch('ITR')}>ITR</button>
-              <button type="button" onClick={() => setSearch('Startups')}>Startups</button>
-              <button type="button" onClick={() => setSearch('Compliance')}>Compliance</button>
+            <h3>{activeCategory === 'Saved' ? 'No Saved Dispatches Yet' : 'No Matching Circulars Found'}</h3>
+            <p>
+              {activeCategory === 'Saved'
+                ? 'Bookmark any statutory brief or guide to build your personalized quick-reference library.'
+                : 'We could not find tax dispatches matching your current search filter or category.'}
+            </p>
+            <div className="blog-suggested-chips">
+              <span>Popular topics:</span>
+              {['GST', 'ITR', 'Startups', 'Compliance'].map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  className="blog-suggestion-chip"
+                  onClick={() => {
+                    setActiveCategory('All');
+                    setSearch(term);
+                  }}
+                >
+                  {term}
+                </button>
+              ))}
             </div>
-            <button className="btn-reset-filters" onClick={() => { setSearch(''); setActiveCategory('All'); }}>
-              Browse All Circulars
+            <button
+              type="button"
+              className="blog-btn-browse-all"
+              onClick={() => {
+                setSearch('');
+                setActiveCategory('All');
+              }}
+            >
+              Browse All Briefings
             </button>
           </div>
         ) : (
           <>
-            {/* Grand Editorial Spotlight Card */}
-            {featuredPost && !search && activeCategory !== 'Saved' && (
-              <div
-                className={`editorial-spotlight-card ${openingBlogId === featuredPost._id ? 'card-opening' : ''}`}
-                onClick={(e) => handleCardClick(e, featuredPost._id)}
+            {/* Editorial Lead Spotlight */}
+            {featuredPost && (
+              <article
+                className={`blog-spotlight-card ${openingBlogId === featuredPost._id ? 'card-opening' : ''}`}
+                onClick={(e) => handleOpenArticle(e, featuredPost._id)}
               >
                 <div className="spotlight-visual-pane">
                   <div className="spotlight-img-wrapper">
-                    <img src={featuredPost.image || '/assets/banner_screenshot.png'} alt={featuredPost.title} />
-                    <div className="spotlight-overlay-gradient"></div>
+                    <img
+                      src={featuredPost.image || '/assets/banner_screenshot.png'}
+                      alt={sanitizeComplianceText(featuredPost.title)}
+                    />
+                    <div className="spotlight-overlay-gradient" aria-hidden="true" />
                   </div>
-                  <div className="spotlight-visual-badges">
-                    <span className="spotlight-category-pill">
-                      <i className={`fas ${categoryMeta[featuredPost.category]?.icon || 'fa-tag'}`}></i>
-                      <span>{featuredPost.category}</span>
-                    </span>
-                    <span className="spotlight-read-pill">
-                      <i className="far fa-clock"></i> {featuredPost.readTime || '5 min read'}
-                    </span>
-                  </div>
+
+                  <span className="visual-cat-pill">
+                    <i className={CATEGORY_META[featuredPost.category]?.icon || 'fa-solid fa-tag'} aria-hidden="true" />
+                    <span>{featuredPost.category}</span>
+                  </span>
+
                   <button
-                    className={`spotlight-bookmark-btn ${bookmarks.includes(featuredPost._id) ? 'bookmarked' : ''}`}
+                    type="button"
+                    className={`blog-bookmark-btn ${bookmarks.includes(featuredPost._id) ? 'bookmarked' : ''}`}
                     onClick={(e) => toggleBookmark(e, featuredPost._id)}
-                    title={bookmarks.includes(featuredPost._id) ? 'Remove bookmark' : 'Bookmark article'}
+                    title={bookmarks.includes(featuredPost._id) ? 'Remove bookmark' : 'Bookmark brief'}
+                    aria-label={bookmarks.includes(featuredPost._id) ? 'Remove bookmark' : 'Bookmark brief'}
                   >
-                    <i className={`fa${bookmarks.includes(featuredPost._id) ? 's' : 'r'} fa-bookmark`}></i>
+                    <i className={`fa-${bookmarks.includes(featuredPost._id) ? 'solid' : 'regular'} fa-bookmark`} aria-hidden="true" />
                   </button>
                 </div>
 
                 <div className="spotlight-content-pane">
-                  <div className="spotlight-eyebrow">
-                    <div className="spotlight-kicker-badge">
-                      <i className="fas fa-star text-gold"></i>
-                      <span>LEAD STATUTORY DISPATCH &bull; FY 2026-27</span>
-                    </div>
+                  <div className="spotlight-top-meta">
+                    <span className="spotlight-kicker">
+                      <span className="kicker-dot" aria-hidden="true" />
+                      <span>Featured Dispatch &middot; {featuredPost.readTime || '5 min read'}</span>
+                    </span>
                     <span className="spotlight-date">
-                      <i className="far fa-calendar-alt"></i> {formatDate(featuredPost.createdAt || featuredPost.publishedAt)}
+                      {formatDate(featuredPost.createdAt || featuredPost.publishedAt)}
                     </span>
                   </div>
 
-                  <h2 className="spotlight-title">{sanitizeComplianceText(featuredPost.title)}</h2>
+                  <h2 className="spotlight-title">
+                    <a
+                      href={`/blog/${featuredPost._id}`}
+                      onClick={(e) => handleOpenArticle(e, featuredPost._id)}
+                      className="dispatch-title-link"
+                    >
+                      {sanitizeComplianceText(featuredPost.title)}
+                    </a>
+                  </h2>
+
                   <p className="spotlight-summary">{featuredPost.summary}</p>
 
-                  {/* Highlights Strip */}
-                  <div className="spotlight-highlights-strip">
-                    <span className="highlight-pill">
-                      <i className="fas fa-certificate text-gold"></i> Statutory Practice Standard
-                    </span>
-                    <span className="highlight-pill">
-                      <i className="fas fa-shield-check text-green"></i> CBDT Aligned
-                    </span>
-                    <span className="highlight-pill">
-                      <i className="fas fa-scale-balanced text-blue"></i> Statutory Relief
-                    </span>
-                  </div>
-
-                  {/* Taxonomy Tags */}
-                  {featuredPost.tags && featuredPost.tags.length > 0 && (
+                  {Array.isArray(featuredPost.tags) && featuredPost.tags.length > 0 && (
                     <div className="spotlight-tags-row">
-                      {featuredPost.tags.map((t, idx) => (
-                        <span
+                      {featuredPost.tags.slice(0, 3).map((tag, idx) => (
+                        <button
                           key={idx}
-                          className="spotlight-tag-chip"
+                          type="button"
+                          className="blog-tag-chip"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setSearch(t);
+                            setSearch(tag);
                           }}
-                          title={`Filter by ${t}`}
+                          title={`Filter dispatches by ${tag}`}
                         >
-                          #{t}
-                        </span>
+                          #{tag}
+                        </button>
                       ))}
                     </div>
                   )}
 
                   <div className="spotlight-footer-bar">
-                    <div className="spotlight-author-info">
-                      <div className="spotlight-author-avatar">
-                        <i className="fas fa-user-tie"></i>
+                    <div className="dispatch-author-block">
+                      <div className="dispatch-author-avatar">
+                        <i className="fa-solid fa-user-tie" aria-hidden="true" />
                       </div>
-                      <div className="spotlight-author-meta">
+                      <div className="dispatch-author-meta">
                         <strong>{sanitizeComplianceText(featuredPost.author || 'Senior Practice Partner')}</strong>
-                        <span>Advisory Desk &bull; Shree Chamunda</span>
+                        <span>Senior Advisory Desk &bull; Shree Chamunda</span>
                       </div>
                     </div>
 
-                    <div className="spotlight-cta-action">
-                      <span className="btn-spotlight-read">
-                        <span>{openingBlogId === featuredPost._id ? 'Opening Dispatch...' : 'Read Full Analysis'}</span>
-                        <i className={`fas ${openingBlogId === featuredPost._id ? 'fa-circle-notch fa-spin' : 'fa-arrow-right'}`}></i>
-                      </span>
-                    </div>
+                    <a
+                      href={`/blog/${featuredPost._id}`}
+                      onClick={(e) => handleOpenArticle(e, featuredPost._id)}
+                      className="btn-spotlight-read"
+                    >
+                      <span>{openingBlogId === featuredPost._id ? 'Opening...' : 'Read Briefing'}</span>
+                      <i
+                        className={`fa-solid ${
+                          openingBlogId === featuredPost._id ? 'fa-circle-notch fa-spin' : 'fa-arrow-right'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </a>
                   </div>
                 </div>
-              </div>
+              </article>
             )}
 
-            {/* Elite Bento Article Grid */}
-            <div className="editorial-cards-grid">
-              {(search || activeCategory === 'Saved' ? sortedBlogs : regularPosts).map((blog) => (
-                <article
-                  key={blog._id}
-                  className={`editorial-card card-animate ${openingBlogId === blog._id ? 'card-opening' : ''}`}
-                  onClick={(e) => handleCardClick(e, blog._id)}
-                >
-                  <div className="card-top-accent"></div>
+            {/* Editorial Dispatches Grid */}
+            {gridPosts.length > 0 && (
+              <div className="blog-cards-grid">
+                {gridPosts.map((blog) => (
+                  <article
+                    key={blog._id}
+                    className={`blog-dispatch-card ${openingBlogId === blog._id ? 'card-opening' : ''}`}
+                    onClick={(e) => handleOpenArticle(e, blog._id)}
+                  >
+                    <div className="dispatch-card-visual">
+                      <img
+                        src={blog.image || '/assets/banner_screenshot.png'}
+                        alt={sanitizeComplianceText(blog.title)}
+                      />
+                      <div className="dispatch-visual-scrim" aria-hidden="true" />
 
-                  <div className="editorial-card-visual">
-                    <img src={blog.image || '/assets/banner_screenshot.png'} alt={blog.title} />
-                    <div className="card-visual-scrim"></div>
-
-                    <div className="card-floating-badges">
-                      <span className="card-cat-badge">
-                        <i className={`fas ${categoryMeta[blog.category]?.icon || 'fa-tag'}`}></i>
+                      <span className="visual-cat-pill">
+                        <i className={CATEGORY_META[blog.category]?.icon || 'fa-solid fa-tag'} aria-hidden="true" />
                         <span>{blog.category}</span>
                       </span>
-                      <span className="card-time-badge">
-                        <i className="far fa-clock"></i> {blog.readTime || '4m read'}
-                      </span>
-                    </div>
 
-                    <button
-                      className={`card-quick-bookmark ${bookmarks.includes(blog._id) ? 'bookmarked' : ''}`}
-                      onClick={(e) => toggleBookmark(e, blog._id)}
-                      title={bookmarks.includes(blog._id) ? 'Remove bookmark' : 'Bookmark article'}
-                      aria-label="Bookmark article"
-                    >
-                      <i className={`fa${bookmarks.includes(blog._id) ? 's' : 'r'} fa-bookmark`}></i>
-                    </button>
-                  </div>
-
-                  <div className="editorial-card-body">
-                    <div className="card-eyebrow-strip">
-                      <span className="card-kicker">{blog.category} ADVISORY</span>
-                      <span className="card-authority-badge">
-                        <i className="fas fa-certificate text-gold"></i> Statutory Practice Standard
-                      </span>
-                    </div>
-
-                    <h3 className="editorial-card-title">{sanitizeComplianceText(blog.title)}</h3>
-                    <p className="editorial-card-excerpt">{blog.summary}</p>
-
-                    {/* Tag Chips */}
-                    {blog.tags && blog.tags.length > 0 && (
-                      <div className="editorial-card-tags">
-                        {blog.tags.slice(0, 3).map((t, idx) => (
-                          <span
-                            key={idx}
-                            className="card-tag-pill"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSearch(t);
-                            }}
-                            title={`Filter by ${t}`}
-                          >
-                            #{t}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="editorial-card-footer">
-                      <div className="card-author-pill">
-                        <div className="card-author-avatar">
-                          <i className="fas fa-user-tie"></i>
-                        </div>
-                        <div className="card-author-meta">
-                          <span className="card-author-name">{sanitizeComplianceText(blog.author || 'Senior Tax Partner')}</span>
-                          <span className="card-author-date">{formatDate(blog.createdAt || blog.publishedAt)}</span>
-                        </div>
-                      </div>
-
-                      <span className={`card-read-dispatch ${openingBlogId === blog._id ? 'action-opening' : ''}`}>
-                        <span>{openingBlogId === blog._id ? 'Opening...' : 'Read Analysis'}</span>
-                        <i className={`fas ${openingBlogId === blog._id ? 'fa-circle-notch fa-spin' : 'fa-arrow-right'}`}></i>
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {/* Weekly Tax & Compliance Digest Executive Dispatch */}
-            <section className="blog-newsletter-bento" aria-labelledby="newsletter-headline">
-              {/* Background Architectural Grid & Ambient Aura */}
-              <div className="newsletter-ambient-grid" aria-hidden="true"></div>
-              <div className="newsletter-ambient-glow" aria-hidden="true"></div>
-              <div className="newsletter-watermark-icon" aria-hidden="true">
-                <i className="fas fa-landmark"></i>
-              </div>
-
-              {/* Left Column: Authoritative Editorial & Subscriber Proof */}
-              <div className="newsletter-bento-content">
-                <div className="newsletter-kicker">
-                  <i className="fas fa-paper-plane text-gold"></i>
-                  <span>WEEKLY STATUTORY DISPATCH &bull; EXECUTIVE BRIEFING</span>
-                </div>
-                <h3 id="newsletter-headline">
-                  Stay Ahead of <span className="newsletter-title-accent">CBDT, GST &amp; Ministry</span> Notifications
-                </h3>
-                <p>
-                  Direct statutory circular breakdowns, Union Budget clause interpretations, and urgent compliance filing advisories delivered every Monday morning.
-                </p>
-
-                {/* Social Proof & Trust Badges */}
-                <div className="newsletter-subscriber-strip">
-                  <div className="subscriber-avatar-stack">
-                    <span className="avatar-chip av-1"><i className="fas fa-user-tie"></i></span>
-                    <span className="avatar-chip av-2"><i className="fas fa-briefcase"></i></span>
-                    <span className="avatar-chip av-3"><i className="fas fa-user-shield"></i></span>
-                  </div>
-                  <div className="subscriber-meta">
-                    <strong>4,800+</strong>
-                    <span>CFOs, Tax Directors &amp; Corporate Leaders</span>
-                  </div>
-                </div>
-
-                <div className="newsletter-trust-tags">
-                  <span className="trust-pill"><i className="fas fa-shield-halved"></i> 100% Confidential</span>
-                  <span className="trust-pill"><i className="fas fa-ban"></i> Zero Spam Guarantee</span>
-                  <span className="trust-pill"><i className="fas fa-calendar-check"></i> Published Every Monday</span>
-                </div>
-              </div>
-
-              {/* Right Column: High-Craft Subscription Console */}
-              <div className="newsletter-bento-action">
-                <div className="newsletter-console-card">
-                  <div className="console-card-header">
-                    <div className="console-status-pill">
-                      <span className="status-indicator-live"></span>
-                      <span>DISPATCH TERMINAL &bull; LIVE</span>
-                    </div>
-                    <span className="console-frequency-tag">
-                      <i className="fas fa-bolt"></i> FREE ACCESS
-                    </span>
-                  </div>
-
-                  {newsletterSubmitted ? (
-                    <div className="newsletter-success-box">
-                      <div className="success-icon-wrap">
-                        <i className="fas fa-check"></i>
-                      </div>
-                      <h4>Priority Dispatch Activated</h4>
-                      <p>
-                        You're on the briefing list. Our next statutory digest will arrive in your inbox Monday morning.
-                      </p>
                       <button
                         type="button"
-                        className="btn-newsletter-reset"
-                        onClick={() => { setNewsletterSubmitted(false); setNewsletterEmail(''); }}
+                        className={`blog-bookmark-btn card-bookmark-corner ${bookmarks.includes(blog._id) ? 'bookmarked' : ''}`}
+                        onClick={(e) => toggleBookmark(e, blog._id)}
+                        title={bookmarks.includes(blog._id) ? 'Remove bookmark' : 'Bookmark brief'}
+                        aria-label={bookmarks.includes(blog._id) ? 'Remove bookmark' : 'Bookmark brief'}
                       >
-                        <i className="fas fa-rotate-left"></i>
-                        <span>Register another address</span>
+                        <i className={`fa-${bookmarks.includes(blog._id) ? 'solid' : 'regular'} fa-bookmark`} aria-hidden="true" />
                       </button>
                     </div>
-                  ) : (
-                    <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
-                      <label className="newsletter-form-label" htmlFor="newsletter-email-input">
-                        Official Business or Personal Email
-                      </label>
-                      <div className="newsletter-input-group">
-                        <span className="input-group-icon">
-                          <i className="far fa-envelope"></i>
-                        </span>
-                        <input
-                          id="newsletter-email-input"
-                          type="email"
-                          placeholder="name@company.com or personal email..."
-                          value={newsletterEmail}
-                          onChange={(e) => setNewsletterEmail(e.target.value)}
-                          required
-                          autoComplete="email"
-                        />
+
+                    <div className="dispatch-card-body">
+                      <div className="dispatch-meta-line">
+                        <span className="dispatch-kicker">{blog.category}</span>
+                        <span className="dispatch-meta-dot" aria-hidden="true">&middot;</span>
+                        <span className="dispatch-read-time">{blog.readTime || '5 min read'}</span>
                       </div>
 
-                      <button type="submit" className="btn-newsletter-submit" disabled={newsletterSubmitting}>
-                        <span className="btn-shine"></span>
-                        <span className="btn-text">{newsletterSubmitting ? 'Subscribing...' : 'Join Executive Dispatch'}</span>
-                        <i className={`fas ${newsletterSubmitting ? 'fa-spinner fa-spin' : 'fa-arrow-right'}`}></i>
-                      </button>
+                      <h3 className="dispatch-card-title">
+                        <a
+                          href={`/blog/${blog._id}`}
+                          onClick={(e) => handleOpenArticle(e, blog._id)}
+                          className="dispatch-title-link"
+                        >
+                          {sanitizeComplianceText(blog.title)}
+                        </a>
+                      </h3>
 
-                      {newsletterError && (
-                        <p className="newsletter-error-msg" style={{ color: '#ef4444', fontSize: '0.85rem', marginTop: '8px' }}>
-                          {newsletterError}
-                        </p>
+                      <p className="dispatch-card-excerpt">{blog.summary}</p>
+
+                      {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                        <div className="dispatch-card-tags">
+                          {blog.tags.slice(0, 2).map((tag, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              className="blog-tag-chip"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSearch(tag);
+                              }}
+                              title={`Filter dispatches by ${tag}`}
+                            >
+                              #{tag}
+                            </button>
+                          ))}
+                        </div>
                       )}
 
-                      <div className="newsletter-security-note">
-                        <i className="fas fa-lock"></i>
-                        <span>SSL Encrypted &bull; Strictly Confidential &bull; 1-Click Unsubscribe</span>
+                      <div className="dispatch-card-footer">
+                        <div className="dispatch-author-block compact">
+                          <div className="dispatch-author-avatar">
+                            <i className="fa-solid fa-user-tie" aria-hidden="true" />
+                          </div>
+                          <div className="dispatch-author-meta">
+                            <strong>{sanitizeComplianceText(blog.author || 'Senior Tax Partner')}</strong>
+                            <span>{formatDate(blog.createdAt || blog.publishedAt)}</span>
+                          </div>
+                        </div>
+
+                        <a
+                          href={`/blog/${blog._id}`}
+                          onClick={(e) => handleOpenArticle(e, blog._id)}
+                          className={`dispatch-read-action ${openingBlogId === blog._id ? 'opening' : ''}`}
+                        >
+                          <span>{openingBlogId === blog._id ? 'Opening...' : 'Read'}</span>
+                          <i
+                            className={`fa-solid ${
+                              openingBlogId === blog._id ? 'fa-circle-notch fa-spin' : 'fa-arrow-right'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </a>
                       </div>
-                    </form>
-                  )}
-                </div>
+                    </div>
+                  </article>
+                ))}
               </div>
-            </section>
+            )}
           </>
         )}
+
+        {/* ============================================================
+            3. EXECUTIVE WEEKLY BRIEFING SUBSCRIPTION BANNER
+            ============================================================ */}
+        <section className="blog-newsletter-bento" aria-labelledby="newsletter-headline">
+          <div className="newsletter-bento-content">
+            <div className="newsletter-kicker">
+              <span className="kicker-live-dot" aria-hidden="true" />
+              <span>WEEKLY STATUTORY DISPATCH &middot; MONDAY BRIEFING</span>
+            </div>
+            <h2 id="newsletter-headline">
+              Stay Ahead of <span className="newsletter-title-accent">CBDT, GST &amp; Ministry</span> Notifications
+            </h2>
+            <p>
+              Direct statutory circular breakdowns, Union Budget clause interpretations, and urgent compliance filing advisories delivered every Monday morning.
+            </p>
+
+            <div className="newsletter-meta-strip">
+              <span className="newsletter-meta-item">
+                <i className="fa-solid fa-users" aria-hidden="true" />
+                <span><strong>4,800+</strong> CFOs &amp; Tax Directors</span>
+              </span>
+              <span className="newsletter-meta-dot" aria-hidden="true">&middot;</span>
+              <span className="newsletter-meta-item">
+                <i className="fa-regular fa-calendar-check" aria-hidden="true" />
+                <span>Every Monday Morning</span>
+              </span>
+              <span className="newsletter-meta-dot" aria-hidden="true">&middot;</span>
+              <span className="newsletter-meta-item">
+                <i className="fa-solid fa-shield-halved" aria-hidden="true" />
+                <span>Zero Spam Guarantee</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="newsletter-bento-action">
+            <div className="newsletter-console-card">
+              <div className="console-masthead">
+                <div className="console-masthead-title">
+                  <span className="console-accent-bar" aria-hidden="true" />
+                  <span>DISPATCH SUBSCRIPTION</span>
+                </div>
+                <span className="console-status-tag">
+                  <span className="status-indicator-live" aria-hidden="true" />
+                  <span>Mon 08:30 IST</span>
+                </span>
+              </div>
+
+              {newsletterSubmitted ? (
+                <div className="newsletter-success-box">
+                  <div className="success-icon-wrap">
+                    <i className="fa-solid fa-check" aria-hidden="true" />
+                  </div>
+                  <h3>Priority Dispatch Activated</h3>
+                  <p>
+                    You are subscribed. Our next statutory digest will arrive in your inbox Monday morning.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-newsletter-reset"
+                    onClick={() => {
+                      setNewsletterSubmitted(false);
+                      setNewsletterEmail('');
+                    }}
+                  >
+                    <i className="fa-solid fa-rotate-left" aria-hidden="true" />
+                    <span>Register another address</span>
+                  </button>
+                </div>
+              ) : (
+                <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
+                  <label className="newsletter-form-label" htmlFor="newsletter-email-input">
+                    Official Work or Client Email
+                  </label>
+                  <div className="newsletter-input-group">
+                    <span className="input-icon-badge" aria-hidden="true">
+                      <i className="fa-regular fa-envelope" />
+                    </span>
+                    <input
+                      id="newsletter-email-input"
+                      type="email"
+                      placeholder="name@company.com or personal email..."
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      required
+                      autoComplete="email"
+                    />
+                  </div>
+
+                  <button type="submit" className="btn-newsletter-submit" disabled={newsletterSubmitting}>
+                    <span className="btn-submit-lead-icon" aria-hidden="true">
+                      <i className="fa-solid fa-paper-plane" />
+                    </span>
+                    <span className="btn-text">
+                      {newsletterSubmitting ? 'Activating Dispatch...' : 'Join Executive Dispatch'}
+                    </span>
+                    <span className="btn-submit-arrow-cap" aria-hidden="true">
+                      <i className={`fa-solid ${newsletterSubmitting ? 'fa-spinner fa-spin' : 'fa-arrow-right'}`} />
+                    </span>
+                  </button>
+
+                  {newsletterError && (
+                    <p className="newsletter-error-msg" role="alert">
+                      {newsletterError}
+                    </p>
+                  )}
+
+                  <div className="newsletter-security-note">
+                    <i className="fa-solid fa-lock" aria-hidden="true" />
+                    <span>SSL Encrypted &middot; Strictly Confidential &middot; 1-Click Unsubscribe</span>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
