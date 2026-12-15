@@ -49,6 +49,7 @@ const Contact = () => {
   const [searchParams] = useSearchParams();
   const initialTab = searchParams.get('tab') === 'consultation' ? 'consultation' : 'inquiry';
   const [activeTab, setActiveTab] = useState(initialTab); // 'inquiry' | 'consultation'
+  const [activeUrgency, setActiveUrgency] = useState('standard'); // 'standard' | 'priority' | 'urgent'
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
@@ -165,6 +166,7 @@ const Contact = () => {
 
   const handleBookUrgentSlot = () => {
     setActiveTab('consultation');
+    setActiveUrgency('urgent');
     const consoleEl = document.getElementById('booking-console');
     if (consoleEl) {
       consoleEl.scrollIntoView({ behavior: 'smooth' });
@@ -736,7 +738,12 @@ const Contact = () => {
               COLUMN 2 (7fr): Precision Intake & Consultation Console
               ======================================================== */}
           <div className="contact-col-half contact-col-sticky">
-            <ContactForm activeTab={activeTab} onTabChange={setActiveTab} />
+            <ContactForm
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              urgency={activeUrgency}
+              onUrgencyChange={setActiveUrgency}
+            />
           </div>
         </div>
       </section>

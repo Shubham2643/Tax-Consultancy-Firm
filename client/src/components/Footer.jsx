@@ -5,176 +5,280 @@ import ThemeToggle from './ThemeToggle';
 import './Footer.css';
 
 const PRACTICE_AREAS = [
-  {
-    label: 'Direct Tax & Scrutiny Assessment',
-    desc: 'Section 143(3), 148 Reassessment & CIT Appeals',
-    badge: 'Direct Tax',
-    icon: 'fa-scale-balanced',
-    color: 'gold',
-    url: '/services',
-  },
-  {
-    label: 'GST Returns & ASMT-10 Notice Defense',
-    desc: 'GSTR-9/9C Audit, DRC-01 Defense & ITC Reconciliation',
-    badge: 'GST Law',
-    icon: 'fa-file-invoice-dollar',
-    color: 'emerald',
-    url: '/services',
-  },
-  {
-    label: 'Corporate Statutory Audits & Bookkeeping',
-    desc: 'Section 44AB Tax Audits & Ind-AS Compliance',
-    badge: 'Audits',
-    icon: 'fa-calculator',
-    color: 'blue',
-    url: '/services',
-  },
-  {
-    label: 'Company & Startup SPICe+ Registration',
-    desc: 'Pvt Ltd, LLP, DPIIT 80-IAC Tax Exemption & 2 DINs',
-    badge: 'SPICe+',
-    icon: 'fa-building',
-    color: 'purple',
-    url: '/services',
-  },
-  {
-    label: 'Virtual CFO & MIS Financial Advisory',
-    desc: 'Board Reporting, Cash Runway & Tax Optimization',
-    badge: 'CFO Desk',
-    icon: 'fa-chart-pie',
-    color: 'amber',
-    url: '/services',
-  },
-  {
-    label: 'ROC & MCA Secretarial Compliance',
-    desc: 'AOC-4, MGT-7, DIR-3 KYC & Share Governance',
-    badge: 'Secretarial',
-    icon: 'fa-file-contract',
-    color: 'rose',
-    url: '/services',
-  },
+  { num: '01', title: 'Direct Tax & Scrutiny', code: '§143 / 148', path: '/services' },
+  { num: '02', title: 'GST & ASMT-10 Defense', code: 'GSTR-9 / DRC', path: '/services' },
+  { num: '03', title: 'Statutory & 44AB Audits', code: 'Sec. 44AB', path: '/services' },
+  { num: '04', title: 'SPICe+ Incorporation', code: 'MCA / DPIIT', path: '/services' },
+  { num: '05', title: 'Virtual CFO & MIS Desk', code: 'Board MIS', path: '/services' },
+  { num: '06', title: 'ROC & MCA Secretarial', code: 'AOC-4 / MGT-7', path: '/services' },
 ];
 
 const INTERNAL_PORTALS = [
-  { label: 'Client Portal & Secure Vault', url: '/login', badge: 'Client', icon: 'fa-shield-halved' },
-  { label: 'Tax Calculators (FY 2025-26)', url: '/calculators', badge: 'New', icon: 'fa-calculator' },
-  { label: 'Statutory Compliance Calendar', url: '/compliance-calendar', icon: 'fa-calendar-check' },
-  { label: 'Statutory Retainer Mandates', url: '/pricing', icon: 'fa-handshake' },
-  { label: 'Firm Profile & Practice Ethics', url: '/about', icon: 'fa-landmark' },
-  { label: 'Tax Careers & Internships', url: '/careers', icon: 'fa-user-graduate' },
+  { label: 'Client Portal & Vault', path: '/login', icon: 'shield', live: true },
+  { label: 'Tax Calculators (FY 25–26)', path: '/calculators', icon: 'calc' },
+  { label: 'Compliance Calendar', path: '/compliance-calendar', icon: 'calendar' },
+  { label: 'Retainer Mandates', path: '/pricing', icon: 'file' },
+  { label: 'Firm Profile & Ethics', path: '/about', icon: 'landmark' },
+  { label: 'Careers & Articleship', path: '/careers', icon: 'briefcase' },
 ];
 
 const OFFICIAL_PORTALS = [
-  {
-    title: 'Income Tax e-Filing',
-    domain: 'incometax.gov.in',
-    url: 'https://www.incometax.gov.in',
-    icon: 'fa-landmark',
-  },
-  {
-    title: 'GSTN Taxpayer Portal',
-    domain: 'gst.gov.in',
-    url: 'https://www.gst.gov.in',
-    icon: 'fa-file-invoice',
-  },
+  { label: 'Income Tax e-Filing', domain: 'incometax.gov.in', url: 'https://www.incometax.gov.in', icon: 'landmark' },
+  { label: 'GSTN Taxpayer Portal', domain: 'gst.gov.in', url: 'https://www.gst.gov.in', icon: 'shield' },
 ];
+
+const FIDUCIARY_STAMPS = [
+  { icon: 'shield', label: 'Mutual NDA Bound' },
+  { icon: 'file', label: 'Sec. 128 Audit-Ready' },
+  { icon: 'clock', label: '<15m Partner Triage' },
+];
+
+const FooterIcon = ({ name, className = 'sca-icon' }) => {
+  const common = {
+    className,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.8',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+  };
+
+  switch (name) {
+    case 'calendar':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="18" rx="2.5" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
+      );
+    case 'phone':
+      return (
+        <svg {...common}>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      );
+    case 'mail':
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="14" rx="2.2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>
+      );
+    case 'clock':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3.2 1.8" />
+        </svg>
+      );
+    case 'mappin':
+      return (
+        <svg {...common}>
+          <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg {...common}>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+    case 'calc':
+      return (
+        <svg {...common}>
+          <rect x="4" y="2" width="16" height="20" rx="2.5" />
+          <path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2" />
+        </svg>
+      );
+    case 'file':
+      return (
+        <svg {...common}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6M8 13h8M8 17h5" />
+        </svg>
+      );
+    case 'landmark':
+      return (
+        <svg {...common}>
+          <path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 2 7h20z" />
+        </svg>
+      );
+    case 'briefcase':
+      return (
+        <svg {...common}>
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+      );
+    case 'copy':
+      return (
+        <svg {...common}>
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg {...common}>
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      );
+    case 'arrowRight':
+      return (
+        <svg {...common}>
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      );
+    case 'arrowUpRight':
+      return (
+        <svg {...common}>
+          <path d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      );
+    case 'arrowUp':
+      return (
+        <svg {...common}>
+          <path d="M12 19V5M6 11l6-6 6 6" />
+        </svg>
+      );
+    case 'whatsapp':
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.14-.96-.32-1.65-.62-2.9-1.26-4.79-4.18-4.94-4.37-.14-.19-1.18-1.57-1.18-3s.75-2.12 1.01-2.41c.27-.29.59-.36.79-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.31.38-.44.51-.14.14-.3.3-.13.59.17.29.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.37 1.46.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.7-.17 1.38z" />
+        </svg>
+      );
+    case 'instagram':
+      return (
+        <svg {...common}>
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'facebook':
+      return (
+        <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+};
 
 const Footer = () => {
   const location = useLocation();
   const suppressPreBanner = location.pathname === '/about' || location.pathname === '/services';
+  const hasFloatingWidget =
+    location.pathname !== '/contact' &&
+    location.pathname !== '/calculators' &&
+    location.pathname !== '/compliance-calendar';
+
   const { settings, loading } = useSiteContext();
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  if (loading) {
-    return (
-      <footer className="bento-footer">
-        <div className="container" style={{ padding: '40px 24px' }}>
-          <div className="skeleton skeleton-card" style={{ height: '380px', borderRadius: '24px' }} />
-        </div>
-      </footer>
-    );
-  }
-
   const phone = settings?.phone || '+91 95109 84735';
   const rawPhone = '+919510984735';
   const email = settings?.email || 'shreechamundaassociates0905@gmail.com';
-  const address = (settings?.address && !settings.address.includes('Zaveri') && !settings.address.includes('Kathwada') && !settings.address.includes('Singarva'))
-    ? (settings.address.includes('612') ? settings.address : `612, ${settings.address}`)
-    : '612, Hill Town Square, MG Road, near Ganesh Opera, Nikol, Ahmedabad, Gujarat - 380049';
+  const address =
+    settings?.address &&
+    !settings.address.includes('Zaveri') &&
+    !settings.address.includes('Kathwada') &&
+    !settings.address.includes('Singarva')
+      ? settings.address.includes('612')
+        ? settings.address
+        : `612, ${settings.address}`
+      : '612, Hill Town Square, MG Road, near Ganesh Opera, Nikol, Ahmedabad, Gujarat - 380049';
   const workingHours = settings?.workingHours || 'Mon - Sat: 10:00 AM - 7:00 PM';
   const socialLinks = settings?.socialLinks || {};
   const currentYear = new Date().getFullYear();
 
   const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
 
-  const handleCopyText = async (e, value, setCopied) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const allSocials = [
+    { key: 'whatsapp', label: 'Direct WhatsApp Desk', href: 'https://wa.me/919510984735' },
+    { key: 'instagram', label: 'Official Instagram', href: socialLinks?.instagram || '#' },
+    { key: 'facebook', label: 'Official Facebook', href: socialLinks?.facebook || '#' },
+  ];
+
+  const handleCopy = async (text, setFlag) => {
     try {
-      await navigator.clipboard?.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
+      await navigator.clipboard.writeText(text);
+      setFlag(true);
+      setTimeout(() => setFlag(false), 2200);
     } catch {
-      // Clipboard write unavailable in non-secure context
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setFlag(true);
+      setTimeout(() => setFlag(false), 2200);
     }
+  };
+
+  const handleWhatsAppConsult = () => {
+    const text =
+      'Hello Advisory Team, I would like to consult regarding statutory compliance, scrutiny defense & corporate advisory services.';
+    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const allSocials = [
-    { key: 'whatsapp', icon: 'fa-whatsapp', label: 'Direct WhatsApp Desk', href: 'https://wa.me/919510984735' },
-    { key: 'instagram', icon: 'fa-instagram', label: 'Official Instagram', href: socialLinks?.instagram || '#' },
-    { key: 'facebook', icon: 'fa-facebook-f', label: 'Official Facebook', href: socialLinks?.facebook || '#' },
-  ];
-
-  const handleWhatsAppConsult = () => {
-    const text = 'Hello Advisory Team, I would like to consult regarding statutory compliance, scrutiny defense & corporate advisory services.';
-    window.open(`https://wa.me/919510984735?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-  };
+  if (loading) {
+    return (
+      <footer className="sca-lux-footer" id="footer-section">
+        <div className="sca-lux-container">
+          <div className="sca-lux-skeleton" aria-label="Loading footer information" />
+        </div>
+      </footer>
+    );
+  }
 
   return (
-    <footer className="bento-footer" id="footer-section">
-      {/* Top Gold Gradient Trim */}
-      <div className="bento-top-line" aria-hidden="true" />
-
-      {/* 1. Pre-Footer Action Gateway */}
+    <footer className={`sca-lux-footer ${hasFloatingWidget ? 'has-widget-dock' : ''}`} id="footer-section">
+      {/* 1. Full-Bleed Sovereign Obsidian Advisory Canopy (Hidden on About & Services) */}
       {!suppressPreBanner && (
-        <div className="bento-pre-banner-wrapper">
-          <div className="container">
-            <div className="bento-pre-banner">
-              <div className="bento-pre-left">
-                <div className="bento-pre-icon">
-                  <i className="fas fa-shield-halved" aria-hidden="true" />
-                </div>
-                <div className="bento-pre-text">
-                  <div className="bento-live-badge">
-                    <span className="live-pulse-dot" aria-hidden="true" />
-                    <span>STATUTORY ADVISORY DESK &bull; RAPID SCRUTINY DISPATCH</span>
-                  </div>
-                  <h3 className="bento-pre-heading">
-                    Facing a Scrutiny Notice or Preparing for Year-End&nbsp;Filings?
-                  </h3>
-                  <p className="bento-pre-lead">
-                    Direct, confidential consultation with Senior Tax Advisors. Immediate protection against penalties, interest, and statutory deadlines.
-                  </p>
-                </div>
+        <div className="sca-lux-canopy">
+          <div className="sca-lux-canopy-grid" aria-hidden="true" />
+          <div className="sca-lux-canopy-glow" aria-hidden="true" />
+          <div className="sca-lux-container">
+            <div className="sca-lux-canopy-inner">
+              <div className="sca-lux-canopy-copy">
+                <span className="sca-lux-eyebrow">
+                  <span className="sca-live-dot" aria-hidden="true" />
+                  STATUTORY ADVISORY DESK &bull; PARTNER DISPATCH
+                </span>
+                <h2 className="sca-lux-canopy-title">
+                  Facing a Scrutiny Notice or Year-End Filings?
+                </h2>
+                <p className="sca-lux-canopy-desc">
+                  Direct, confidential consultation with Senior Tax Advisors for penalty protection, audit defense, and statutory deadlines.
+                </p>
               </div>
 
-              <div className="bento-pre-actions">
-                <Link to="/contact" className="btn-bento-consult">
-                  <i className="fas fa-calendar-check" aria-hidden="true" />
-                  <span>Book Review</span>
-                  <i className="fas fa-arrow-right btn-bento-arrow" aria-hidden="true" />
+              <div className="sca-lux-canopy-actions">
+                <Link to="/contact" className="sca-lux-btn-gold">
+                  <FooterIcon name="calendar" className="sca-icon-sm" />
+                  <span>Book Consultation</span>
+                  <FooterIcon name="arrowRight" className="sca-icon-xs" />
                 </Link>
-                <button type="button" className="btn-bento-wa" onClick={handleWhatsAppConsult}>
-                  <i className="fab fa-whatsapp" aria-hidden="true" />
+                <button type="button" onClick={handleWhatsAppConsult} className="sca-lux-btn-glass">
+                  <FooterIcon name="whatsapp" className="sca-icon-sm" />
                   <span>WhatsApp Desk</span>
                 </button>
-                <a href={`tel:${rawPhone}`} className="btn-bento-call">
-                  <i className="fas fa-phone" aria-hidden="true" />
+                <a href={`tel:${rawPhone}`} className="sca-lux-btn-outline">
+                  <FooterIcon name="phone" className="sca-icon-sm" />
                   <span>{phone}</span>
                 </a>
               </div>
@@ -183,435 +287,295 @@ const Footer = () => {
         </div>
       )}
 
-      {/* 2. Main Swiss-FinTech Bento Grid */}
-      <div className="bento-main-section">
-        <div className="container">
-          {/* Row 1: Brand Anchor + Direct Advisory Desk + Chambers & Vector Location Map */}
-          <div className="bento-grid-row bento-row-top">
-            {/* Card 1: Brand & Charter */}
-            <div className="bento-card bento-card-brand">
-              <div className="bento-card-header">
-                <span className="bento-pill-tag">
-                  <i className="fas fa-shield-halved" aria-hidden="true" />
-                  <span>Corporate Tax &amp; Advisory Practice</span>
-                </span>
-                <span className="bento-accent-dot" aria-hidden="true" />
-              </div>
+      {/* 2. Illuminated Hairline-Framed Architectural Stage */}
+      <div className="sca-lux-stage">
+        <div className="sca-lux-stage-mesh" aria-hidden="true" />
+        <div className="sca-lux-container">
+          <div className="sca-lux-monolith">
+            <div className="sca-monolith-rim" aria-hidden="true" />
 
-              <div className="brand-split-body">
-                <div className="brand-identity-pane">
-                  <Link to="/" className="bento-brand-hero" aria-label="Shree Chamunda Associates Home">
-                    <div className="bento-logo-badge">
+            {/* Upper Split Header: Brand Monograph + Direct Partner Concierge */}
+            <div className="sca-monolith-head">
+              <div className="sca-head-brand">
+                <Link to="/" className="sca-lux-brand" aria-label="Shree Chamunda Associates Home">
+                  <div className="sca-lux-emblem-ring">
+                    <div className="sca-lux-emblem">
                       <img
                         src="/assets/logo_circle_full.png?v=8"
                         alt="Shree Chamunda Associates Logo"
-                        className="bento-logo-img"
+                        className="sca-lux-logo"
                       />
-                      <span className="bento-logo-halo" aria-hidden="true" />
-                    </div>
-                    <div className="bento-brand-typography">
-                      <span className="bento-firm-title">SHREE CHAMUNDA ASSOCIATES</span>
-                      <div className="bento-firm-tagline">
-                        <span className="tag-part">TAX</span>
-                        <span className="tag-sep" aria-hidden="true">&bull;</span>
-                        <span className="tag-part">AUDIT</span>
-                        <span className="tag-sep" aria-hidden="true">&bull;</span>
-                        <span className="tag-part">ADVISORY</span>
-                      </div>
-                    </div>
-                  </Link>
-
-                  <p className="bento-brand-manifesto">
-                    Premier Corporate Tax &amp; Regulatory Advisory practice delivering precision direct taxation, GST scrutiny defense, statutory ROC filings, and audit assurance under senior compliance ethics.
-                  </p>
-                </div>
-
-                <div className="brand-trust-pane">
-                  <div className="bento-credentials-cluster">
-                    <div className="bento-credential-item item-statutory">
-                      <i className="fas fa-circle-check" aria-hidden="true" />
-                      <span>Statutory Compliance Practice</span>
-                    </div>
-                    <div className="bento-credential-item item-security">
-                      <i className="fas fa-lock" aria-hidden="true" />
-                      <span>Encrypted Vault Custody</span>
                     </div>
                   </div>
-
-                  <div className="brand-charter-strip" aria-label="Practice Scope">
-                    <div className="brand-charter-cell">
-                      <span className="charter-kicker">Bench &amp; Practice</span>
-                      <span className="charter-val">Direct Tax, GST &amp; ROC</span>
-                    </div>
-                    <div className="brand-charter-divider" aria-hidden="true" />
-                    <div className="brand-charter-cell">
-                      <span className="charter-kicker">Books Standard</span>
-                      <span className="charter-val">Sec. 128 Audit-Ready</span>
-                    </div>
+                  <div className="sca-lux-brand-meta">
+                    <span className="sca-lux-brand-name">SHREE CHAMUNDA ASSOCIATES</span>
+                    <span className="sca-lux-brand-sub">TAX &bull; AUDIT &bull; ADVISORY</span>
                   </div>
-                </div>
-              </div>
-
-              <div className="bento-social-row">
-                <span className="bento-social-label">Official Channels</span>
-                <div className="bento-social-icons">
-                  {allSocials.map(({ key, icon, label, href }) => (
-                    <a
-                      key={key}
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      className={`bento-social-btn social-${key}`}
-                      title={label}
-                    >
-                      <i className={`fa-brands ${icon}`} aria-hidden="true" />
-                    </a>
+                </Link>
+                <p className="sca-lux-lead">
+                  Precision corporate tax representation, GST litigation defense, ROC governance, and statutory assurance under senior partner fiduciary privilege.
+                </p>
+                <div className="sca-fiduciary-stamps">
+                  {FIDUCIARY_STAMPS.map((stamp) => (
+                    <span key={stamp.label} className="sca-stamp-chip">
+                      <FooterIcon name={stamp.icon} className="sca-icon-xs" />
+                      <span>{stamp.label}</span>
+                    </span>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Card 2: Direct Advisory Desk */}
-            <div className="bento-card bento-card-advisory">
-              <div className="bento-card-header">
-                <span className="bento-pill-tag">
-                  <i className="fas fa-headset" aria-hidden="true" />
-                  <span>Direct Advisory Desk</span>
-                </span>
-                <span className="bento-status-live">
-                  <span className="status-ping" aria-hidden="true" />
-                  <span>Active</span>
-                </span>
-              </div>
+              <div className="sca-head-concierge">
+                <div className="sca-concierge-spotlight" aria-hidden="true" />
+                <div className="sca-concierge-top">
+                  <span className="sca-micro-kicker">DIRECT PARTNER CONCIERGE</span>
+                  <div className="sca-concierge-status-group">
+                    <span className="sca-status-pill">
+                      <span className="sca-live-dot" aria-hidden="true" />
+                      Active &bull; {workingHours}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleWhatsAppConsult}
+                      className="sca-chip-wa"
+                      aria-label="Express WhatsApp Consultation"
+                    >
+                      <FooterIcon name="whatsapp" className="sca-icon-xs" />
+                      <span>WhatsApp</span>
+                    </button>
+                  </div>
+                </div>
 
-              <div className="bento-advisory-items">
-                {/* Phone Hotline */}
-                <a href={`tel:${rawPhone}`} className="bento-advisory-row bento-advisory-link" title="Call Direct Advisory Helpline">
-                  <div className="bento-row-icon icon-phone">
-                    <i className="fas fa-phone-volume" aria-hidden="true" />
-                  </div>
-                  <div className="bento-row-details">
-                    <span className="bento-row-kicker">DIRECT ADVISORY HELPLINE</span>
-                    <span className="bento-row-val">{phone}</span>
-                    <span className="bento-row-sub">Tap to Call &bull; Partner Escalation</span>
-                  </div>
-                  <span className="bento-action-arrow">
-                    <i className="fas fa-chevron-right" aria-hidden="true" />
-                  </span>
-                </a>
-
-                {/* Email Inbox with Top-Right Copy Action (zero email truncation) */}
-                <div className="bento-advisory-row bento-inbox-row">
-                  <div className="bento-row-icon icon-email">
-                    <i className="fas fa-envelope-open-text" aria-hidden="true" />
-                  </div>
-                  <div className="bento-row-details">
-                    <div className="bento-inbox-top">
-                      <span className="bento-row-kicker">ADVISORY INBOX</span>
-                      <div className="bento-copy-wrap">
-                        <button
-                          type="button"
-                          className={`btn-bento-copy-pill ${copiedEmail ? 'copied' : ''}`}
-                          onClick={(e) => handleCopyText(e, email, setCopiedEmail)}
-                          title="Copy Email Address"
-                          aria-label="Copy Email Address"
-                        >
-                          <i className={copiedEmail ? 'fas fa-check' : 'fas fa-copy'} aria-hidden="true" />
-                          <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                        </button>
-                        {copiedEmail && <span className="bento-copy-tooltip">Email Copied!</span>}
-                      </div>
-                    </div>
-                    <a href={`mailto:${email}`} className="bento-row-val bento-email-val" title={`Email ${email}`}>
-                      {email.includes('@') ? (
-                        <>
-                          {email.split('@')[0]}
-                          <wbr />@{email.split('@').slice(1).join('@')}
-                        </>
-                      ) : (
-                        email
-                      )}
+                <div className="sca-concierge-metrics">
+                  <div className="sca-concierge-block">
+                    <span className="sca-field-label">PARTNER HELPLINE</span>
+                    <a href={`tel:${rawPhone}`} className="sca-concierge-phone">
+                      {phone}
                     </a>
-                    <span className="bento-row-sub">Confidential Statutory Inquiries</span>
                   </div>
-                </div>
 
-                {/* Practice Hours */}
-                <div className="bento-advisory-row bento-hours-row">
-                  <div className="bento-row-icon icon-clock">
-                    <i className="fas fa-clock" aria-hidden="true" />
-                  </div>
-                  <div className="bento-row-details">
-                    <span className="bento-row-kicker">PRACTICE HOURS</span>
-                    <span className="bento-row-val">{workingHours}</span>
-                    <span className="bento-row-sub">Sun: Urgent Partner Review (Prior Appt.)</span>
+                  <div className="sca-concierge-block sca-concierge-inbox">
+                    <div className="sca-field-row">
+                      <span className="sca-field-label">OFFICIAL INBOX</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(email, setCopiedEmail)}
+                        className={`sca-chip-copy ${copiedEmail ? 'copied' : ''}`}
+                        aria-label="Copy Email Address"
+                      >
+                        <FooterIcon name={copiedEmail ? 'check' : 'copy'} className="sca-icon-xs" />
+                        <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                    <a href={`mailto:${email}`} className="sca-concierge-email" title={email}>
+                      {email}
+                    </a>
                   </div>
                 </div>
               </div>
-
-              <button type="button" className="bento-wa-consult-btn" onClick={handleWhatsAppConsult}>
-                <i className="fab fa-whatsapp" aria-hidden="true" />
-                <span>Direct WhatsApp Consultation</span>
-              </button>
             </div>
 
-            {/* Card 3: Ahmedabad Chambers & Custom Vector Street Map */}
-            <div className="bento-card bento-card-chambers">
-              <div className="bento-card-header">
-                <span className="bento-pill-tag">
-                  <i className="fas fa-landmark" aria-hidden="true" />
-                  <span>Registered Chambers</span>
-                </span>
-                <span className="bento-region-badge">Nikol &bull; Ahmedabad</span>
+            {/* Lower Hairline-Divided 4-Cell Grid */}
+            <div className="sca-monolith-cells">
+              {/* Cell 1: Practice Disciplines (Numbered + Right Statutory Codes) */}
+              <div className="sca-cell">
+                <div className="sca-cell-head">
+                  <h3 className="sca-cell-title">Practice Disciplines</h3>
+                  <Link to="/services" className="sca-cell-more">
+                    <span>24+ Areas</span>
+                    <FooterIcon name="arrowRight" className="sca-icon-xs" />
+                  </Link>
+                </div>
+                <ul className="sca-num-list">
+                  {PRACTICE_AREAS.map((area) => (
+                    <li key={area.num}>
+                      <Link to={area.path} className="sca-num-link">
+                        <span className="sca-link-num">{area.num}</span>
+                        <span className="sca-link-text">{area.title}</span>
+                        <span className="sca-link-code">{area.code}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <div className="bento-chambers-address">
-                <strong className="chambers-building">612, Hill Town Square</strong>
-                <p className="chambers-street">
-                  MG Road, Near Ganesh Opera, Nikol,<br />
-                  Ahmedabad, Gujarat &ndash; 380049
-                </p>
+              {/* Cell 2: Client Portals & Resources (Icon-Guided Nav) */}
+              <div className="sca-cell">
+                <div className="sca-cell-head">
+                  <h3 className="sca-cell-title">Portals &amp; Resources</h3>
+                </div>
+                <ul className="sca-clean-list">
+                  {INTERNAL_PORTALS.map((portal) => (
+                    <li key={portal.path}>
+                      <Link to={portal.path} className="sca-clean-link">
+                        <span className="sca-portal-ico">
+                          <FooterIcon name={portal.icon} className="sca-icon-xs" />
+                        </span>
+                        <span className="sca-clean-label">{portal.label}</span>
+                        {portal.live ? (
+                          <span className="sca-live-tag">
+                            <span className="sca-inline-dot" aria-hidden="true" />
+                            LIVE
+                          </span>
+                        ) : (
+                          <FooterIcon name="arrowRight" className="sca-link-arrow" />
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Architectural Vector Location Map (zero third-party embed blanks) */}
-              <a
-                href={mapsDirectionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="chambers-vector-map"
-                aria-label="Open Shree Chamunda Associates chambers on Google Maps"
-              >
-                <svg className="chambers-map-svg" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <defs>
-                    <pattern id="footerGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.16" />
-                    </pattern>
-                    <radialGradient id="footerPinGlow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.45" />
-                      <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
-                    </radialGradient>
-                  </defs>
-                  <rect width="320" height="120" fill="url(#footerGrid)" />
-                  {/* Corridor Roads */}
-                  <path d="M -10 86 Q 90 74, 165 56 T 335 32" fill="none" stroke="currentColor" strokeWidth="3.5" opacity="0.22" />
-                  <path d="M -10 86 Q 90 74, 165 56 T 335 32" fill="none" stroke="#d4af37" strokeWidth="1" strokeDasharray="4 4" opacity="0.55" />
-                  <path d="M 110 -5 L 188 125" fill="none" stroke="currentColor" strokeWidth="2.2" opacity="0.18" />
-                  <path d="M 235 0 L 210 125" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.14" />
-                  {/* Chambers Reticle */}
-                  <circle cx="165" cy="56" r="28" fill="url(#footerPinGlow)" />
-                  <circle cx="165" cy="56" r="14" fill="none" stroke="#d4af37" strokeWidth="1" opacity="0.5" />
-                  <circle cx="165" cy="56" r="5" fill="#fbbf24" />
-                </svg>
+              {/* Cell 3: Official e-Filing & Practice Credentials */}
+              <div className="sca-cell">
+                <div className="sca-cell-head">
+                  <h3 className="sca-cell-title">Statutory Gateways</h3>
+                </div>
+                <div className="sca-gov-stack">
+                  {OFFICIAL_PORTALS.map((gov) => (
+                    <a
+                      key={gov.domain}
+                      href={gov.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sca-gov-row"
+                    >
+                      <span className="sca-gov-crest">
+                        <FooterIcon name={gov.icon} className="sca-icon-sm" />
+                      </span>
+                      <div className="sca-gov-info">
+                        <span className="sca-gov-title">{gov.label}</span>
+                        <span className="sca-gov-host">{gov.domain}</span>
+                      </div>
+                      <FooterIcon name="arrowUpRight" className="sca-gov-arrow" />
+                    </a>
+                  ))}
+                </div>
 
-                <span className="map-coords-chip">23.0469&deg; N &bull; 72.6621&deg; E</span>
-                <span className="bento-map-pill">
-                  <span>Open Maps</span>
-                  <i className="fas fa-arrow-up-right-from-square" aria-hidden="true" />
-                </span>
-                <span className="map-corridor-caption">
-                  <span className="corridor-dot" aria-hidden="true" />
-                  <span>MG Road Corridor &bull; Near Ganesh Opera</span>
-                </span>
-              </a>
+                <div className="sca-spec-plaque">
+                  <div className="sca-spec-item">
+                    <span className="sca-field-label">BENCH &amp; JURISDICTION</span>
+                    <span className="sca-spec-text">Direct Tax, GST &amp; ITAT</span>
+                  </div>
+                  <div className="sca-spec-item">
+                    <span className="sca-field-label">ETHICS STANDARD</span>
+                    <span className="sca-spec-text">Sec. 128 Audit-Ready</span>
+                  </div>
+                </div>
+              </div>
 
-              <div className="bento-chambers-buttons">
-                <a
-                  href={mapsDirectionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-bento-directions"
-                >
-                  <i className="fas fa-location-arrow" aria-hidden="true" />
-                  <span>Get Directions</span>
-                </a>
-                <div className="bento-copy-wrap bento-copy-wrap-addr">
-                  <button
-                    type="button"
-                    className={`btn-bento-address-copy ${copiedAddress ? 'copied' : ''}`}
-                    onClick={(e) => handleCopyText(e, address, setCopiedAddress)}
-                  >
-                    <i className={copiedAddress ? 'fas fa-check' : 'fas fa-copy'} aria-hidden="true" />
-                    <span>{copiedAddress ? 'Copied' : 'Copy'}</span>
-                  </button>
-                  {copiedAddress && <span className="bento-copy-tooltip">Address Copied!</span>}
+              {/* Cell 4: Architectural Registered Chambers & Dispatch Channels */}
+              <div className="sca-cell sca-cell-chambers">
+                <div className="sca-cell-head">
+                  <h3 className="sca-cell-title">Ahmedabad Chambers</h3>
+                  <span className="sca-coord-tag">23.0469&deg; N &bull; 72.6621&deg; E</span>
+                </div>
+
+                <div className="sca-chambers-plate">
+                  <div className="sca-chambers-pin-row">
+                    <span className="sca-chambers-pin">
+                      <FooterIcon name="mappin" className="sca-icon-xs" />
+                      <span>Nikol HQ &bull; Ahmedabad</span>
+                    </span>
+                    <span className="sca-verified-hub">Verified</span>
+                  </div>
+                  <p className="sca-chambers-addr">{address}</p>
+                  <div className="sca-chambers-cta">
+                    <a
+                      href={mapsDirectionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sca-chambers-dir"
+                    >
+                      <span>Get Directions</span>
+                      <FooterIcon name="arrowUpRight" className="sca-icon-xs" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(address, setCopiedAddress)}
+                      className={`sca-chambers-copy ${copiedAddress ? 'copied' : ''}`}
+                    >
+                      <FooterIcon name={copiedAddress ? 'check' : 'copy'} className="sca-icon-xs" />
+                      <span>{copiedAddress ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="sca-social-footer-row">
+                  <span className="sca-field-label">OFFICIAL CHANNELS</span>
+                  <div className="sca-social-pills">
+                    {allSocials.map((item) => (
+                      <a
+                        key={item.key}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`sca-social-btn social-${item.key}`}
+                        aria-label={item.label}
+                        title={item.label}
+                      >
+                        <FooterIcon name={item.key} className="sca-icon-sm" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Row 2: Practice Disciplines + Portals & Knowledge */}
-          <div className="bento-grid-row bento-row-bottom">
-            {/* Card 4: Practice Disciplines */}
-            <div className="bento-card bento-card-disciplines">
-              <div className="bento-card-header">
-                <div className="bento-title-group">
-                  <span className="bento-gold-indicator" aria-hidden="true" />
-                  <h4 className="bento-section-title">Practice Disciplines</h4>
-                </div>
-                <span className="bento-card-sublabel">Statutory Advisory</span>
-              </div>
-
-              <div className="bento-disciplines-list">
-                {PRACTICE_AREAS.map((item, idx) => (
-                  <Link key={idx} to={item.url} className="bento-discipline-row">
-                    <div className="discipline-row-left">
-                      <div className={`discipline-icon-box icon-${item.color}`}>
-                        <i className={`fas ${item.icon}`} aria-hidden="true" />
-                      </div>
-                      <div className="discipline-row-text">
-                        <strong className="discipline-row-title">{item.label}</strong>
-                        <span className="discipline-row-desc">{item.desc}</span>
-                      </div>
-                    </div>
-                    <div className="discipline-row-right">
-                      <span className={`discipline-spec-badge badge-${item.color}`}>{item.badge}</span>
-                      <i className="fas fa-chevron-right discipline-row-arrow" aria-hidden="true" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-
-              <div className="bento-disciplines-footer">
-                <Link to="/services" className="btn-disciplines-more">
-                  <div className="disciplines-more-left">
-                    <i className="fas fa-layer-group" aria-hidden="true" />
-                    <span>Explore All 24+ Practice Areas &amp; Retainer Mandates</span>
-                  </div>
-                  <i className="fas fa-arrow-right disciplines-more-arrow" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Card 5: Portals & Knowledge */}
-            <div className="bento-card bento-card-portals">
-              <div className="bento-card-header">
-                <div className="bento-title-group">
-                  <span className="bento-gold-indicator" aria-hidden="true" />
-                  <h4 className="bento-section-title">Portals &amp; Knowledge</h4>
-                </div>
-                <span className="bento-card-sublabel">Client Vault &amp; Resources</span>
-              </div>
-
-              <div className="bento-portals-list">
-                {INTERNAL_PORTALS.map((item, idx) => (
-                  <Link key={idx} to={item.url} className="bento-portal-item">
-                    <div className="portal-item-left">
-                      <span className="portal-icon-chip">
-                        <i className={`fas ${item.icon}`} aria-hidden="true" />
-                      </span>
-                      <span className="portal-item-label">{item.label}</span>
-                    </div>
-                    <div className="portal-item-right">
-                      {item.badge && (
-                        <span className={`bento-micro-badge badge-${item.badge.toLowerCase()}`}>
-                          {item.badge}
-                        </span>
-                      )}
-                      <i className="fas fa-chevron-right chevron-icon" aria-hidden="true" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-
-              {/* Paired Official Government Gateways */}
-              <div className="bento-gov-portals-footer">
-                {OFFICIAL_PORTALS.map((portal, idx) => (
-                  <a
-                    key={idx}
-                    href={portal.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bento-gov-portal-card"
-                  >
-                    <div className="gov-portal-top">
-                      <span className="gov-portal-kicker">
-                        <i className={`fas ${portal.icon}`} aria-hidden="true" />
-                        <span>Official Portal</span>
-                      </span>
-                      <i className="fas fa-arrow-up-right-from-square gov-portal-ext" aria-hidden="true" />
-                    </div>
-                    <strong className="gov-portal-title">{portal.title}</strong>
-                    <span className="gov-portal-domain">{portal.domain}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
+          {/* 3. Sculptural Metallic Wordmark Horizon */}
+          <div className="sca-wordmark-band" aria-hidden="true">
+            <span className="sca-wordmark-display">SHREE CHAMUNDA ASSOCIATES</span>
           </div>
         </div>
       </div>
 
-      {/* 3. Bottom Regulatory & Legal Clearance Bar */}
-      <div className="bento-bottom-bar">
-        <div className="container bento-bottom-inner">
-          {/* Tier 1: Legal Ownership & Utility Dock */}
-          <div className="bottom-meta-row">
-            <div className="bottom-firm-attribution">
-              <div className="firm-copyright-cluster">
-                <span className="firm-c-mark">&copy;</span>
-                <span className="firm-c-year">{currentYear}</span>
-                <span className="firm-c-entity">Shree Chamunda Associates.</span>
-                <span className="firm-c-rights">All Rights Reserved.</span>
-              </div>
-              <p className="firm-rights-caption">
-                Professional tax consultancy, corporate compliance, and statutory financial advisory services.
-              </p>
+      {/* 4. Symmetrical Governance, Legal & Utility Floor */}
+      <div className="sca-lux-floor">
+        <div className="sca-lux-container">
+          <div className="sca-floor-primary">
+            <div className="sca-floor-copy">
+              <span className="sca-floor-seal" aria-hidden="true">
+                <FooterIcon name="shield" className="sca-icon-xs" />
+              </span>
+              <span>&copy; {currentYear}</span>
+              <strong>Shree Chamunda Associates.</strong>
+              <span>All rights reserved.</span>
             </div>
 
-            <div className="bottom-utility-dock">
-              <nav className="bottom-legal-nav" aria-label="Legal and Regulatory Agreements">
-                <Link to="/privacy-policy" className="legal-nav-anchor">Privacy Policy</Link>
-                <span className="legal-nav-pipe" aria-hidden="true" />
-                <Link to="/terms-conditions" className="legal-nav-anchor">Terms &amp; Conditions</Link>
-                <span className="legal-nav-pipe" aria-hidden="true" />
-                <Link to="/refund-policy" className="legal-nav-anchor">Refund Policy</Link>
-              </nav>
+            <nav className="sca-floor-legal" aria-label="Legal & Compliance Links">
+              <Link to="/privacy-policy">Privacy Policy</Link>
+              <span className="sca-floor-sep" aria-hidden="true" />
+              <Link to="/terms-conditions">Terms &amp; Conditions</Link>
+              <span className="sca-floor-sep" aria-hidden="true" />
+              <Link to="/refund-policy">Refund Policy</Link>
+            </nav>
 
-              <div className="bottom-dock-sep" aria-hidden="true" />
-
-              <div className="bottom-theme-capsule">
-                <span className="capsule-label">Theme</span>
+            <div className="sca-floor-dock">
+              <div className="sca-theme-wrap">
+                <span className="sca-theme-caption">THEME</span>
                 <ThemeToggle />
               </div>
-
-              <div className="bottom-dock-sep" aria-hidden="true" />
-
               <button
                 type="button"
-                className="bottom-back-to-top"
                 onClick={scrollToTop}
+                className="sca-top-btn"
                 aria-label="Scroll back to top of page"
-                title="Back to Top"
               >
-                <i className="fa-solid fa-arrow-up" aria-hidden="true" />
-                <span className="back-to-top-label">Top</span>
+                <FooterIcon name="arrowUp" className="sca-icon-xs" />
+                <span>TOP</span>
               </button>
             </div>
           </div>
 
-          {/* Tier 2: Statutory Compliance & Judicial Jurisdiction Strip */}
-          <div className="bottom-statutory-strip">
-            <div className="statutory-badges-group">
-              <div className="statutory-badge">
-                <i className="fa-solid fa-scale-balanced" aria-hidden="true" />
-                <span>Statutory Tax &amp; Corporate Regulatory Compliance</span>
-              </div>
-              <span className="statutory-dot" aria-hidden="true">&bull;</span>
-              <div className="statutory-badge">
-                <i className="fa-solid fa-shield-halved" aria-hidden="true" />
-                <span>Sec. 128 Companies Act Compliant Books</span>
-              </div>
-            </div>
-
-            <div
-              className="statutory-bench-badge"
-              title="Judicial Bench Active • In-Person & Digital Filings Maintained Across Gujarat High Court & ITAT"
-            >
-              <span className="statutory-bench-dot" aria-hidden="true">
-                <span className="pulse-ring" aria-hidden="true" />
-              </span>
-              <span>Jurisdiction: Ahmedabad &bull; High Court of Gujarat &amp; ITAT&nbsp;Bench</span>
-            </div>
+          <div className="sca-floor-statutory">
+            <p className="sca-floor-note">
+              Statutory Tax &amp; Corporate Regulatory Compliance &bull; Sec. 128 Companies Act Compliant Books
+            </p>
+            <p className="sca-floor-juris">
+              <span className="sca-live-dot" aria-hidden="true" />
+              <span>Jurisdiction: Ahmedabad &bull; High Court of Gujarat &amp; ITAT Bench</span>
+            </p>
           </div>
         </div>
       </div>

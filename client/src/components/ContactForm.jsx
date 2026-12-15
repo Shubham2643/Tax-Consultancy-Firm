@@ -4,7 +4,12 @@ import { submitContact } from '../api';
 import ExecutiveSelect from './ExecutiveSelect';
 import './ContactForm.css';
 
-const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
+const ContactForm = ({
+  activeTab: externalTab,
+  onTabChange,
+  urgency: externalUrgency,
+  onUrgencyChange,
+}) => {
   const location = useLocation();
   const [internalTab, setInternalTab] = useState('inquiry'); // 'inquiry' | 'consultation'
   const activeTab = externalTab !== undefined ? externalTab : internalTab;
@@ -18,7 +23,15 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
 
   const [consultationMode, setConsultationMode] = useState('office'); // 'office' | 'virtual' | 'phone'
   const [preferredSlot, setPreferredSlot] = useState('morning'); // 'morning' | 'afternoon' | 'evening'
-  const [urgency, setUrgency] = useState('standard'); // 'standard' | 'priority' | 'urgent'
+  const [internalUrgency, setInternalUrgency] = useState('standard'); // 'standard' | 'priority' | 'urgent'
+  const urgency = externalUrgency !== undefined ? externalUrgency : internalUrgency;
+
+  const handleUrgencyChange = useCallback((val) => {
+    if (onUrgencyChange) {
+      onUrgencyChange(val);
+    }
+    setInternalUrgency(val);
+  }, [onUrgencyChange]);
   const [refId, setRefId] = useState('');
   const [submissionMeta, setSubmissionMeta] = useState({
     email: '',
@@ -225,73 +238,62 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
     ? 'Afternoon · 2:00 PM – 5:00 PM'
     : 'Evening · 5:00 PM – 7:00 PM';
 
+  const urgencyMetaHint = urgency === 'urgent'
+    ? 'Urgent triage (< 30m)'
+    : urgency === 'priority'
+    ? 'Priority queue (< 2h)'
+    : 'Business hours (< 4h)';
+
   return (
     <div className="contact-bento-form-wrap">
-      {/* Flush Architectural Mode Switcher */}
-      <div className="contact-mode-tabs" role="tablist" aria-label="Consultation or General Inquiry">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'inquiry'}
-          className={`mode-tab-btn ${activeTab === 'inquiry' ? 'active' : ''}`}
-          onClick={() => handleTabSwitch('inquiry')}
-        >
-          <span className="tab-icon-wrap" aria-hidden="true">
-            <i className="fas fa-file-invoice"></i>
-          </span>
-          <span className="tab-text-stack">
-            <span className="tab-text-title">General Inquiry</span>
-            <span className="tab-text-sub">Written brief &amp; fee quote</span>
-          </span>
-          <span className="tab-pill-badge fast-response">Quick Intake</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'consultation'}
-          className={`mode-tab-btn ${activeTab === 'consultation' ? 'active' : ''}`}
-          onClick={() => handleTabSwitch('consultation')}
-        >
-          <span className="tab-icon-wrap" aria-hidden="true">
-            <i className="fas fa-calendar-check"></i>
-          </span>
-          <span className="tab-text-stack">
-            <span className="tab-text-title">1-on-1 Session</span>
-            <span className="tab-text-sub">Schedule partner calendar</span>
-          </span>
-          <span className="tab-pill-badge direct-partner">Priority</span>
-        </button>
+      {/* Compact Pill Mode Switcher */}
+      <div className="contact-mode-tabs-wrap">
+        <div className="contact-mode-tabs" role="tablist" aria-label="Consultation or General Inquiry">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'inquiry'}
+            className={`mode-tab-btn ${activeTab === 'inquiry' ? 'active' : ''}`}
+            onClick={() => handleTabSwitch('inquiry')}
+          >
+            General Inquiry
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'consultation'}
+            className={`mode-tab-btn ${activeTab === 'consultation' ? 'active' : ''}`}
+            onClick={() => handleTabSwitch('consultation')}
+          >
+            1-on-1 Session
+          </button>
+        </div>
       </div>
 
       <div className="contact-bento-form-header executive-intake-header">
-        <div className="form-header-left">
-          <div className={`contact-bento-icon ${activeTab === 'consultation' ? 'partner-consultation-icon' : ''}`} aria-hidden="true">
-            <i className={activeTab === 'consultation' ? 'fas fa-scale-balanced' : 'fas fa-paper-plane'}></i>
-          </div>
-          <div className="contact-bento-title-wrap">
-            <span className="contact-bento-kicker">
-              {activeTab === 'consultation'
-                ? 'SENIOR PARTNER ADVISORY CHAMBERS • 100% CONFIDENTIAL'
-                : 'OFFICIAL INQUIRY DESK • CONFIDENTIAL INTAKE'}
-            </span>
-            <h3>
-              {activeTab === 'consultation'
-                ? 'Reserve 1-on-1 Senior Advisory Consultation'
-                : 'Send an Official Inquiry'}
-            </h3>
-          </div>
+        <div className="contact-bento-title-wrap">
+          <h3>
+            {activeTab === 'consultation'
+              ? 'Reserve Partner Consultation'
+              : 'Send an Official Inquiry'}
+          </h3>
+          <p className="contact-form-subtitle">
+            {activeTab === 'consultation'
+              ? 'Select your preferred format, date, and advisory window for a confidential session.'
+              : 'Transmit your compliance question or scrutiny brief directly to our Senior Tax Partners.'}
+          </p>
         </div>
 
-        <div className="header-triage-badge">
+        <span className="header-triage-badge">
           <span className="triage-dot" aria-hidden="true"></span>
-          <span>{activeTab === 'consultation' ? 'Partner Direct' : 'Active Intake'}</span>
-        </div>
+          <span>{activeTab === 'consultation' ? 'Partner Direct' : 'Desk Online'}</span>
+        </span>
       </div>
 
       <div className="contact-bento-form-body">
         {status.success ? (
           /* ============================================================
-             10/10 EXECUTIVE CONFIRMATION CARD (Post-Submission)
+             EXECUTIVE CONFIRMATION CARD (Post-Submission)
              ============================================================ */
           <div className="consultation-success-card fade-in">
             <div className="success-pulse-ring">
@@ -389,44 +391,9 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
           </div>
         ) : (
           /* ============================================================
-             EXECUTIVE INQUIRY / CONSULTATION FORM
+             COMPACT EXECUTIVE INQUIRY / CONSULTATION FORM
              ============================================================ */
           <>
-            <p className="contact-form-subtitle">
-              {activeTab === 'consultation'
-                ? 'Select your preferred channel, calendar date, and consultation window. A designated Senior Tax Practice Consultant will lead your session.'
-                : 'Direct transmission to our Senior Tax Partners. Every inquiry is analyzed for compliance deadlines, notice liabilities, and tax optimization.'}
-            </p>
-
-            {/* Consultation Deliverables & Session Scope Strip */}
-            {activeTab === 'consultation' && (
-              <div className="session-scope-ribbon fade-in">
-                <div className="scope-item">
-                  <i className="fas fa-file-invoice-dollar"></i>
-                  <div className="scope-text">
-                    <strong>Pre-Session Audit</strong>
-                    <span>Notice DIN &amp; filings review</span>
-                  </div>
-                </div>
-                <div className="scope-divider"></div>
-                <div className="scope-item">
-                  <i className="fas fa-user-shield"></i>
-                  <div className="scope-text">
-                    <strong>Partner-Led (30–45m)</strong>
-                    <span>Direct Partner Oversight</span>
-                  </div>
-                </div>
-                <div className="scope-divider"></div>
-                <div className="scope-item">
-                  <i className="fas fa-clipboard-check"></i>
-                  <div className="scope-text">
-                    <strong>Written Action Memo</strong>
-                    <span>Legal opinion &amp; roadmaps</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {status.error && (
               <div className="contact-error-banner fade-in">
                 <i className="fas fa-exclamation-triangle"></i>
@@ -435,16 +402,14 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
             )}
 
             <form onSubmit={handleSubmit} className="contact-form-elements">
-              {/* Consultation Specific Selectors (Channel, Date, Slot) */}
+              {/* Consultation Specific Selectors (Format, Date, Window) */}
               {activeTab === 'consultation' && (
                 <div className="consultation-compact-stack fade-in">
-                  {/* Step 1: Channel Selector */}
+                  {/* Step 1: Session Format */}
                   <div className="compact-selector-block">
                     <div className="compact-header-row">
-                      <span className="compact-step-label">1. CONSULTATION CHANNEL</span>
-                      <span className="compact-tag-pill">
-                        <i className="fas fa-shield-halved"></i> 100% Partner-Led
-                      </span>
+                      <span className="compact-step-label">1. Session Format</span>
+                      <span className="compact-tag-pill">Partner-Led</span>
                     </div>
                     <div className="consultation-mode-grid-3">
                       <button
@@ -452,12 +417,8 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                         className={`compact-mode-card ${consultationMode === 'office' ? 'active' : ''}`}
                         onClick={() => setConsultationMode('office')}
                       >
-                        <div className="compact-card-icon"><i className="fas fa-building-columns"></i></div>
-                        <div className="compact-card-info">
-                          <strong>In-Person Chambers</strong>
-                          <span>Nikol, Ahmedabad</span>
-                        </div>
-                        {consultationMode === 'office' && <i className="fas fa-check-circle compact-check"></i>}
+                        <strong>In-Person Chambers</strong>
+                        <span>Nikol, Ahmedabad</span>
                       </button>
 
                       <button
@@ -465,12 +426,8 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                         className={`compact-mode-card ${consultationMode === 'virtual' ? 'active' : ''}`}
                         onClick={() => setConsultationMode('virtual')}
                       >
-                        <div className="compact-card-icon"><i className="fas fa-video"></i></div>
-                        <div className="compact-card-info">
-                          <strong>Virtual Video</strong>
-                          <span>Google Meet HD</span>
-                        </div>
-                        {consultationMode === 'virtual' && <i className="fas fa-check-circle compact-check"></i>}
+                        <strong>Virtual Video</strong>
+                        <span>Google Meet HD</span>
                       </button>
 
                       <button
@@ -478,23 +435,17 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                         className={`compact-mode-card ${consultationMode === 'phone' ? 'active' : ''}`}
                         onClick={() => setConsultationMode('phone')}
                       >
-                        <div className="compact-card-icon"><i className="fas fa-phone-volume"></i></div>
-                        <div className="compact-card-info">
-                          <strong>Direct Advisory Line</strong>
-                          <span>Immediate Triage</span>
-                        </div>
-                        {consultationMode === 'phone' && <i className="fas fa-check-circle compact-check"></i>}
+                        <strong>Direct Phone Call</strong>
+                        <span>Immediate Triage</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Step 2: Preferred Consultation Date (Next 5 Business Days) */}
+                  {/* Step 2: Consultation Date (Next 5 Business Days) */}
                   <div className="compact-selector-block">
                     <div className="compact-header-row">
-                      <span className="compact-step-label">2. PREFERRED CONSULTATION DATE</span>
-                      <span className="compact-tag-pill">
-                        <i className="far fa-calendar-check"></i> Mon – Sat Available
-                      </span>
+                      <span className="compact-step-label">2. Consultation Date</span>
+                      <span className="compact-tag-pill">Mon &ndash; Sat</span>
                     </div>
                     <div className="consultation-dates-grid-5">
                       {businessDays.map((d) => {
@@ -506,10 +457,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                             className={`compact-date-card ${isSelected ? 'active' : ''} ${d.isFastest ? 'is-fastest' : ''}`}
                             onClick={() => setSelectedDateId(d.id)}
                           >
-                            <span className="date-card-top">
-                              <span className="date-card-label">{d.isFastest ? 'Earliest' : d.label}</span>
-                              {isSelected && <i className="fas fa-check-circle date-check-icon" aria-hidden="true"></i>}
-                            </span>
+                            <span className="date-card-label">{d.isFastest ? 'EARLIEST' : d.label}</span>
                             <strong className="date-card-num">{d.dateStr}</strong>
                             <span className="date-card-sub">{d.dayName}</span>
                           </button>
@@ -518,13 +466,11 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                     </div>
                   </div>
 
-                  {/* Step 3: Timing Slot Selector */}
+                  {/* Step 3: Advisory Window */}
                   <div className="compact-selector-block">
                     <div className="compact-header-row">
-                      <span className="compact-step-label">3. PREFERRED ADVISORY WINDOW</span>
-                      <span className="compact-tag-pill">
-                        <i className="far fa-clock"></i> IST Timezone
-                      </span>
+                      <span className="compact-step-label">3. Advisory Window</span>
+                      <span className="compact-tag-pill">IST</span>
                     </div>
                     <div className="consultation-slot-grid-3">
                       <button
@@ -532,9 +478,8 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                         className={`compact-slot-card ${preferredSlot === 'morning' ? 'active' : ''}`}
                         onClick={() => setPreferredSlot('morning')}
                       >
-                        <i className="fas fa-sun"></i>
                         <span className="slot-title">Morning</span>
-                        <span className="slot-time">10:30 AM – 1:00 PM</span>
+                        <span className="slot-time">10:30 AM &ndash; 1:00 PM</span>
                       </button>
 
                       <button
@@ -542,9 +487,8 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                         className={`compact-slot-card ${preferredSlot === 'afternoon' ? 'active' : ''}`}
                         onClick={() => setPreferredSlot('afternoon')}
                       >
-                        <i className="fas fa-cloud-sun"></i>
                         <span className="slot-title">Afternoon</span>
-                        <span className="slot-time">2:00 PM – 5:00 PM</span>
+                        <span className="slot-time">2:00 PM &ndash; 5:00 PM</span>
                       </button>
 
                       <button
@@ -552,57 +496,20 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                         className={`compact-slot-card ${preferredSlot === 'evening' ? 'active' : ''}`}
                         onClick={() => setPreferredSlot('evening')}
                       >
-                        <i className="fas fa-moon"></i>
                         <span className="slot-title">Evening</span>
-                        <span className="slot-time">5:00 PM – 7:00 PM</span>
+                        <span className="slot-time">5:00 PM &ndash; 7:00 PM</span>
                       </button>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Urgency Level Chips */}
-              <div className="urgency-selector-block">
-                <div className="urgency-header-row">
-                  <label className="form-sub-label">Statutory Notice Urgency &amp; Deadline</label>
-                  <span className="urgency-tip">Enables immediate priority partner triage</span>
-                </div>
-                <div className="urgency-chips-row">
-                  <button
-                    type="button"
-                    className={`urgency-chip ${urgency === 'standard' ? 'active standard' : ''}`}
-                    onClick={() => setUrgency('standard')}
-                  >
-                    <span className="dot standard"></span> Standard Inquiry
-                  </button>
-                  <button
-                    type="button"
-                    className={`urgency-chip ${urgency === 'priority' ? 'active priority' : ''}`}
-                    onClick={() => setUrgency('priority')}
-                  >
-                    <span className="dot priority"></span> Filing Due &lt; 7 Days
-                  </button>
-                  <button
-                    type="button"
-                    className={`urgency-chip ${urgency === 'urgent' ? 'active urgent' : ''}`}
-                    onClick={() => setUrgency('urgent')}
-                  >
-                    <span className="dot urgent"></span> <i className="fas fa-triangle-exclamation"></i> Urgent Notice &lt; 48h
-                  </button>
-                </div>
-              </div>
-
-              {/* Core Contact Inputs */}
-              <div className="form-section-divider">
-                <span>Client Credentials &amp; Matter Scope</span>
-              </div>
-
-              <div className="contact-form-group">
-                <label htmlFor="contact-name" className="luxury-input-label">
-                  Full Name or Organization <span className="req-star">*</span>
-                </label>
-                <div className="input-with-icon">
-                  <i className="fas fa-user input-icon" aria-hidden="true"></i>
+              {/* Row 1: Name & Email Side-by-Side */}
+              <div className="contact-form-row">
+                <div className="contact-form-group">
+                  <label htmlFor="contact-name" className="luxury-input-label">
+                    Full Name / Company <span className="req-star">*</span>
+                  </label>
                   <input
                     type="text"
                     id="contact-name"
@@ -610,39 +517,37 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    placeholder="e.g. Rajesh Patel / Enterprise Group"
-                    className="contact-custom-input with-left-icon"
+                    placeholder="Rajesh Patel / Enterprise Group"
+                    className="contact-custom-input"
+                  />
+                </div>
+
+                <div className="contact-form-group">
+                  <label htmlFor="contact-email" className="luxury-input-label">
+                    Official Email <span className="req-star">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    id="contact-email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    placeholder="client@enterprise.com"
+                    className="contact-custom-input"
                   />
                 </div>
               </div>
 
+              {/* Row 2: Phone & Statutory Priority Side-by-Side */}
               <div className="contact-form-row">
-                <div className="contact-form-group">
-                  <label htmlFor="contact-email" className="luxury-input-label">
-                    Official Email Address <span className="req-star">*</span>
-                  </label>
-                  <div className="input-with-icon">
-                    <i className="fas fa-envelope input-icon" aria-hidden="true"></i>
-                    <input
-                      type="email"
-                      id="contact-email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      placeholder="client@enterprise.com"
-                      className="contact-custom-input with-left-icon"
-                    />
-                  </div>
-                </div>
-
                 <div className="contact-form-group">
                   <div className="field-label-row">
                     <label htmlFor="contact-phone" className="luxury-input-label">
-                      Phone Number
+                      Mobile / WhatsApp
                     </label>
                     <span className="field-meta-hint">
-                      <span className="wa-dot" aria-hidden="true"></span> WhatsApp active
+                      <span className="wa-dot" aria-hidden="true"></span> Active
                     </span>
                   </div>
                   <div className="unified-phone-box">
@@ -666,25 +571,60 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                     />
                   </div>
                 </div>
+
+                <div className="contact-form-group">
+                  <div className="field-label-row">
+                    <span className="luxury-input-label">Statutory Priority</span>
+                    <span className={`priority-meta-hint ${urgency}`}>{urgencyMetaHint}</span>
+                  </div>
+                  <div className="urgency-chips-row" role="group" aria-label="Statutory Priority">
+                    <button
+                      type="button"
+                      className={`urgency-chip ${urgency === 'standard' ? 'active standard' : ''}`}
+                      onClick={() => handleUrgencyChange('standard')}
+                    >
+                      <span className="dot standard"></span>
+                      <span>Standard</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`urgency-chip ${urgency === 'priority' ? 'active priority' : ''}`}
+                      onClick={() => handleUrgencyChange('priority')}
+                    >
+                      <span className="dot priority"></span>
+                      <span>&lt; 7 Days</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`urgency-chip ${urgency === 'urgent' ? 'active urgent' : ''}`}
+                      onClick={() => handleUrgencyChange('urgent')}
+                    >
+                      <span className="dot urgent"></span>
+                      <span>&lt; 48h Notice</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
+              {/* Practice Domain */}
               <div className="contact-form-group">
                 <label htmlFor="contact-service" className="luxury-input-label">
-                  Primary Practice Domain or Service Needed
+                  Practice Area or Service Needed
                 </label>
                 <ExecutiveSelect
                   id="contact-service"
                   name="service"
                   value={formData.service}
                   onChange={handleChange}
-                  placeholder="Select a practice area or advisory domain"
+                  placeholder="Select a practice domain or statutory service"
                 />
               </div>
 
+              {/* Matter Brief */}
               <div className="contact-form-group">
                 <div className="field-label-row">
                   <label htmlFor="contact-message" className="luxury-input-label">
-                    Case Details or Business Inquiry <span className="req-star">*</span>
+                    Matter Brief &amp; Inquiry Details <span className="req-star">*</span>
                   </label>
                   <span className={`char-counter ${formData.message.length > 1800 ? 'near-limit' : ''}`}>
                     {formData.message.length} / 2000
@@ -701,8 +641,8 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                   rows="4"
                   placeholder={
                     activeTab === 'consultation'
-                      ? 'Please briefly outline your business structure, notice DIN, assessment year, or specific questions for our senior advisors...'
-                      : 'Describe your requirements, annual turnover, filing status, or questions for our senior partners...'
+                      ? 'Briefly share your entity structure, notice DIN, assessment year, or key discussion points...'
+                      : 'Outline your tax filing, GST notice, incorporation, or retainer requirements...'
                   }
                   className="contact-custom-textarea"
                 ></textarea>
@@ -710,9 +650,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
 
               {activeTab === 'consultation' && (
                 <div className="booking-live-summary fade-in" aria-live="polite">
-                  <span className="summary-label">
-                    <i className="fas fa-calendar-check" aria-hidden="true"></i> Selected Slot
-                  </span>
+                  <span className="summary-label">SELECTED SLOT</span>
                   <div className="summary-values">
                     <span>{modeDisplay}</span>
                     <span className="summary-dot" aria-hidden="true">&bull;</span>
@@ -736,7 +674,7 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
                 ) : (
                   <>
                     <span>
-                      {activeTab === 'consultation' ? 'Confirm & Reserve Advisory Consultation' : 'Submit Official Inquiry'}
+                      {activeTab === 'consultation' ? 'Confirm Advisory Session' : 'Submit Official Inquiry'}
                     </span>
                     <i className="fas fa-arrow-right btn-cta-arrow" aria-hidden="true"></i>
                   </>
@@ -745,17 +683,11 @@ const ContactForm = ({ activeTab: externalTab, onTabChange }) => {
             </form>
 
             <div className="form-assurance-bar">
-              <span className="assurance-token">
-                <i className="fas fa-lock" aria-hidden="true"></i> 256-Bit Encrypted
-              </span>
+              <span className="assurance-token">256-Bit Encrypted</span>
               <span className="assurance-sep" aria-hidden="true">&bull;</span>
-              <span className="assurance-token">
-                <i className="fas fa-scale-balanced" aria-hidden="true"></i> Mutual NDA Privilege
-              </span>
+              <span className="assurance-token">Mutual NDA Privilege</span>
               <span className="assurance-sep" aria-hidden="true">&bull;</span>
-              <span className="assurance-token">
-                <i className="fas fa-clock" aria-hidden="true"></i> Partner Triage &lt; 30m
-              </span>
+              <span className="assurance-token">Partner Triage &lt; 30m</span>
             </div>
           </>
         )}
